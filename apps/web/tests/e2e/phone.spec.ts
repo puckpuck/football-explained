@@ -26,11 +26,14 @@ test("the tab bar is the main navigation", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "11 personnel" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(bar).toBeInViewport({ ratio: 1 });
-  // Terms opens on the same page, so the reader keeps the formation.
-  await page.getByRole("button", { name: "Next formation" }).tap();
   await bar.getByRole("link", { name: "Terms" }).tap();
-  await expect(page.getByRole("heading", { name: "Terms" })).toBeInViewport();
-  await expect(page).toHaveURL(/12-personnel\/#terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Terms" })).toBeVisible();
+  await expect(bar.getByRole("link", { name: "Terms" })).toHaveAttribute("aria-current", "true");
+  // Back returns to the same formation.
+  await page.goBack();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Next formation" }).tap();
+  await page.evaluate(() => scrollTo(0, 500));
   // The current tab returns to the top.
   await bar.getByRole("link", { name: "Formations" }).tap();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -188,4 +191,35 @@ test("a swipe and a near touch work on the position pages", async ({ page }) => 
   await expect(page.getByRole("dialog")).toContainText("Split end (X)");
   await page.getByRole("link", { name: "More about this position" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wide receiver");
+});
+
+test("on a small phone, the formation summary starts on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "formations/cover-3/");
+  const sum = (await page.locator("#sum").boundingBox())!;
+  const bar = (await page.locator(".tabbar").boundingBox())!;
+  expect(sum.y + 40).toBeLessThan(bar.y);
+});
+
+for (const path of ["formations/11-personnel/", "routes/smash/", "run-game/", "positions/guard/", "basics/"])
+  for (const [width, height] of [
+    [740, 360],
+    [932, 430],
+  ])
+    test(`sideways at ${width}x${height}, the whole field shows: ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, path);
+      const field = (await page.locator(".field:visible").first().boundingBox())!;
+      expect(field.y).toBeGreaterThanOrEqual(0);
+      expect(field.y + field.height).toBeLessThanOrEqual(height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+
+test("sideways, the text sits beside the field on a start screen", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await open(page, "run-game/");
+  const field = (await page.locator(".field").boundingBox())!;
+  const play = (await page.locator(".player button").boundingBox())!;
+  expect(play.x).toBeGreaterThan(field.x + field.width);
+  expect(play.y + play.height).toBeLessThanOrEqual(360);
 });

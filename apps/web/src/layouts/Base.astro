@@ -71,7 +71,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
               Astro.url.pathname.startsWith(viewHref({ kind: "topic", id: t.id })) ? "true" : undefined
             }
           >
-            {t.name}
+            {t.short}
           </a>
         ))}
       </nav>

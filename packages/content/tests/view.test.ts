@@ -57,3 +57,8 @@ it("ignores unknown addresses and opponents", () => {
     id: "cover-3",
   });
 });
+
+it("opens the terms page", () => {
+  expect(viewToPath({ kind: "terms" })).toBe("terms/");
+  expect(pathToView("terms/")).toEqual({ kind: "terms" });
+});

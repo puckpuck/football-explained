@@ -272,7 +272,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   }
 
   return (
-    <div className="screen">
+    <div className="screen formation">
       <div className="bar">
         <nav className="tabs" aria-label="Phase of the game">
           {(Object.keys(SIDES) as Side[]).map((s) => (
@@ -283,7 +283,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
         </nav>
         <div className="more">
           <a href="#stats">Stats</a>
-          <a href="#terms">Terms</a>
+          <a href={viewHref({ kind: "terms" })}>Terms</a>
           <a href="#sources">Sources</a>
         </div>
       </div>

@@ -16,20 +16,14 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
 const home = viewHref({ kind: "home" });
 const topics = TOPICS.filter((t) => t.live && t.tab).map((t) => {
   const link = viewHref({ kind: "topic", id: t.id });
-  return { name: t.tab, link, icon: ICONS[t.id], current: path.startsWith(link) };
+  return { name: t.short, link, icon: ICONS[t.id], current: path.startsWith(link) };
 });
-const formations = viewHref({ kind: "topic", id: "formations" });
+const terms = viewHref({ kind: "terms" });
 const tabs = [
   // The other topics start from Home, so its tab stays marked there.
-  { name: "Home", link: home, icon: HOME, current: !topics.some((t) => t.current) },
+  { name: "Home", link: home, icon: HOME, current: path !== terms && !topics.some((t) => t.current) },
   ...topics,
-  // Inside Formations, this link must not reload the page or lose the reader's place.
-  {
-    name: "Terms",
-    link: path.startsWith(formations) ? "#terms" : `${formations}#terms`,
-    icon: TERMS,
-    current: false,
-  },
+  { name: "Terms", link: terms, icon: TERMS, current: path === terms },
 ];
 ---
 

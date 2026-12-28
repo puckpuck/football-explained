@@ -60,7 +60,7 @@
 .shown {
   margin-bottom: 0.7rem;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
   .shown a {
     display: inline-flex;
     align-items: center;

@@ -27,6 +27,8 @@ const DEEPEST = 22.6;
 type Mover = (time: number) => Point;
 
 export interface Motion {
+  /** Id of the offensive player who ends the play with the ball. */
+  carrier?: string;
   /** The part of the field to show. */
   view: Box;
   teams: Teams;
@@ -177,7 +179,9 @@ export function buildMotion(version: Version): Motion {
   const shown = (f: Formation, ids?: string[]) =>
     ids ? { ...f, players: f.players.filter((p) => ids.includes(p.id)) } : f;
 
+  const holder = last ? last.to : "qb";
   return {
+    carrier: typeof holder === "string" ? holder : undefined,
     view: isPass ? PLAY_VIEW : RUN_VIEW,
     teams: {
       offense: shown(offense, version.only?.offense),

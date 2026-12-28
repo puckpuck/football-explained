@@ -143,6 +143,11 @@ export default function Field(props: FieldProps) {
   const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
   const isLine = selection === "line";
 
+  const isLit = (m: Marker) => !!(m.team === ownTeam ? highlight : highlightOpponent)?.includes(m.id);
+  // Players crowd together during a play. The ball carrier is on top, then the players to watch.
+  const rank = (m: Marker) => (m.team === 0 && m.id === play?.motion.carrier ? 2 : isLit(m) ? 1 : 0);
+  const markers = play ? [...scene.markers].sort((a, b) => rank(a) - rank(b)) : scene.markers;
+
   const isSelected = (m: Marker) =>
     !!selection && selection !== "line" && selection.team === m.team && selection.id === m.id;
 
@@ -240,8 +245,14 @@ export default function Field(props: FieldProps) {
         <g pointerEvents="none">
           <Shapes shapes={scene.under} />
         </g>
-        {scene.markers.map((m) => {
-          const lit = !!(m.team === ownTeam ? highlight : highlightOpponent)?.includes(m.id);
+        {/* In a moving play the paths go under the players, so that no line crosses a letter. */}
+        {play && !!arrows?.length && (
+          <g pointerEvents="none" aria-hidden="true">
+            <Shapes shapes={arrows} />
+          </g>
+        )}
+        {markers.map((m) => {
+          const lit = isLit(m);
           return (
             <PlayerMarker
               key={m.key}
@@ -252,7 +263,7 @@ export default function Field(props: FieldProps) {
             />
           );
         })}
-        {!!arrows?.length && (
+        {!play && !!arrows?.length && (
           <g pointerEvents="none" aria-hidden="true">
             <Shapes shapes={arrows} />
             {scene.markers.map((m) => (

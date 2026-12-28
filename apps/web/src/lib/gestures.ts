@@ -43,8 +43,8 @@ export function swipeProps(
   };
 }
 
-/** The width where the phone layout starts. Keep it the same as in the style sheets. */
-export const PHONE = "(max-width: 860px)";
+/** Where the phone layout starts, upright or sideways. Keep it the same as in the style sheets. */
+export const PHONE = "(max-width: 860px), (max-width: 960px) and (max-height: 500px)";
 export const isPhone = () => matchMedia(PHONE).matches;
 export const scrollStyle = (): ScrollBehavior =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";

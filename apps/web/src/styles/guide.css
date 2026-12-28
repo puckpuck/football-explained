@@ -242,7 +242,7 @@
     overflow-y: auto;
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
   .guide-tabs {
     margin-inline: calc(-1 * var(--side));
     padding: 3px var(--side);

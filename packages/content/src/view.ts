@@ -11,6 +11,7 @@ export const NO_OPPONENT = "none";
 /** A screen in any of the apps. Add a kind when a section needs it. Ids are permanent. */
 export type View =
   | { kind: "home" }
+  | { kind: "terms" }
   | { kind: "topic"; id: string }
   /** One play of the example drive in the basics topic. */
   | { kind: "drive"; playId: string }
@@ -37,6 +38,8 @@ export function viewToPath(view: View): string {
   switch (view.kind) {
     case "home":
       return "";
+    case "terms":
+      return "terms/";
     case "topic":
       return `${view.id}/`;
     case "drive":
@@ -71,6 +74,7 @@ export function pathToView(path: string): View | null {
   );
   if (parts.length === 1 && topicId === "basics" && playIndex(query.play) >= 0)
     return { kind: "drive", playId: query.play };
+  if (parts.length === 1 && topicId === "terms") return { kind: "terms" };
   if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
   if (parts.length > 2) return null;
   // Anything in the query that doesn't fit this view is ignored, so the link still opens.
