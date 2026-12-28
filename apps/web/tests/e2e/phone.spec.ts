@@ -99,7 +99,8 @@ test("targets are at least 44 pixels, and form fields do not zoom the page", asy
     await open(page, path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
-        .filter((e) => e.checkVisibility())
+        // Links inside a sentence are as tall as the text.
+        .filter((e) => e.checkVisibility() && !e.closest("p.note"))
         .filter((e) => {
           const { width, height } = e.getBoundingClientRect();
           const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;

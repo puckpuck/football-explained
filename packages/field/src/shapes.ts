@@ -1,3 +1,5 @@
+import type { Point } from "@football/content";
+
 /** Colors by role. Each app maps them to its own light and dark theme. */
 export type Color =
   | "turf"
@@ -30,7 +32,31 @@ interface Paint {
 export type Shape =
   | ({ type: "rect"; x: number; y: number; width: number; height: number; radius?: number } & Paint)
   | ({ type: "ellipse"; x: number; y: number; rx: number; ry: number } & Paint)
-  | ({ type: "line"; from: Point; to: Point; arrow?: boolean } & Paint)
-  | { type: "label"; x: number; y: number; text: string };
+  /** A line through two or more points. */
+  | ({ type: "line"; points: Point[]; arrow?: boolean } & Paint)
+  | {
+      type: "text";
+      x: number;
+      y: number;
+      text: string;
+      size: number;
+      anchor: "start" | "middle";
+      fill: Color;
+    };
 
-export type Point = [x: number, y: number];
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Something the reader can select. */
+export interface Target {
+  id: string;
+  /** What a screen reader says. */
+  spoken: string;
+  shapes: Shape[];
+  /** The area that reacts to a touch. */
+  tap: Shape;
+}

@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   FORMATIONS,
+  NO_OPPONENT,
+  ROLES,
+  against,
   formationById,
   hasLine,
   isOffense,
   lineReport,
   pathToView,
-  positionNote,
   type Formation,
   type Kind,
   type Side,
+  type View,
+  sourceById,
 } from "@football/content";
-import { formationHref, sitePath } from "../lib/url";
+import { formationHref, sitePath, viewHref } from "../lib/url";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { keepPage } from "../lib/offline";
 import Field, { type Selection } from "./Field";
@@ -75,7 +79,7 @@ function Legend({ formation: f }: { formation: Formation }) {
   return (
     <div className="key">
       {(Object.keys(KINDS) as Kind[]).map((k) => {
-        const n = f.pos.filter((p) => p[3] === k).length;
+        const n = f.players.filter((p) => p.kind === k).length;
         return (
           n > 0 && (
             <span key={k}>
@@ -89,13 +93,62 @@ function Legend({ formation: f }: { formation: Formation }) {
   );
 }
 
+/** The same letter can mean different jobs, so spell out each one. It also works without JavaScript. */
+function Letters({ formation: f }: { formation: Formation }) {
+  const seen = new Map(f.players.map((p) => [p.role, p.label]));
+  return (
+    <details className="letters">
+      <summary>What each letter means</summary>
+      <dl>
+        {[...seen].map(([role, label]) => (
+          <div key={role}>
+            <dt>
+              {label}: {ROLES[role].name}
+            </dt>
+            <dd>{ROLES[role].job}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+function Cites({ formation: f }: { formation: Formation }) {
+  if (!f.cites) return null;
+  // One source can support several claims. Name it once, with all its rule numbers.
+  const ids = [...new Set(f.cites.map((c) => c.source))];
+  return (
+    <p className="note">
+      {ids.length > 1 ? "Sources: " : "Source: "}
+      {ids.map((id, i) => {
+        const cites = f.cites!.filter((c) => c.source === id);
+        const rules = [...new Set(cites.flatMap((c) => c.rule ?? []))];
+        const { publisher, page, url } = sourceById[id];
+        return (
+          <span key={id}>
+            {i > 0 && "; "}
+            <a href={url}>
+              {publisher}, {page}
+            </a>
+            {rules.length > 0 && `, rule ${rules.join(" and ")}`}
+          </span>
+        );
+      })}
+      . The rest is general football knowledge.
+    </p>
+  );
+}
+
 export default function FormationExplorer({ initialId }: { initialId: string }) {
   const [id, setId] = useState(initialId);
-  const formation = formationById[id];
-  const [opponentId, setOpponentId] = useState(formation.vs[0]);
+  const base = formationById[id];
+  const [opponentId, setOpponentId] = useState(base.vs[0]);
+  const [highlight, setHighlight] = useState<string[]>();
+  // A defense moves to match the offense across from it, whichever of the two the reader is studying.
+  const formation = against(base, opponentId);
+  const opponent = opponentId === NO_OPPONENT ? null : against(formationById[opponentId], id);
   const [selection, setSelection] = useState<Selection>(null);
   const [last, setLast] = useState({ ...FIRST, [formation.side]: id });
-  const opponent = formationById[opponentId] ?? null;
   const list = useRef<HTMLElement>(null);
   const info = useRef<HTMLElement>(null);
   const touch = useRef(null);
@@ -106,10 +159,12 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
     shown.current = location.pathname;
   }, [id]);
 
-  const show = useCallback((next: string, against?: string) => {
+  const show = useCallback((next: string, view?: View | null) => {
     const f = formationById[next];
+    const extra = view?.kind === "formation" ? view : undefined;
     setId(next);
-    setOpponentId(against ?? f.vs[0]);
+    setOpponentId(extra?.opponentId ?? f.vs[0]);
+    setHighlight(extra?.highlight);
     setSelection(null);
     setLast((l) => ({ ...l, [f.side]: next }));
     document.title = pageTitle(f);
@@ -126,6 +181,13 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
     },
     [id, show],
   );
+  /** Keep the opponent in the address, so that a reload or a shared link shows the same picture. */
+  const changeOpponent = (next: string) => {
+    setOpponentId(next);
+    setSelection(null);
+    const opponentId = next === base.vs[0] ? undefined : next;
+    history.replaceState(null, "", viewHref({ kind: "formation", id, opponentId, highlight }));
+  };
   const link = (next: string) => ({
     href: formationHref(next),
     onClick: (e: MouseEvent) => {
@@ -136,17 +198,17 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   });
   const step = useCallback(
     (by: number) => {
-      const all = onSide(formation.side);
-      go(all[(all.indexOf(formation) + by + all.length) % all.length].id);
+      const all = onSide(base.side);
+      go(all[(all.indexOf(base) + by + all.length) % all.length].id);
     },
-    [formation, go],
+    [base, go],
   );
 
-  // The page is static HTML, so an opponent in the address applies after it loads.
+  // The page is static HTML, so an opponent or players named in the address apply after it loads.
   useEffect(() => {
     const view = pathToView(sitePath(location));
-    if (view?.kind === "formation" && view.opponentId) setOpponentId(view.opponentId);
-  }, []);
+    if (view?.kind === "formation" && (view.opponentId || view.highlight)) show(view.id, view);
+  }, [show]);
 
   useEffect(() => {
     const onPop = () => {
@@ -154,10 +216,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
       if (location.pathname === shown.current) return;
       shown.current = location.pathname;
       const view = pathToView(sitePath(location));
-      show(
-        view?.kind === "formation" ? view.id : initialId,
-        view?.kind === "formation" ? view.opponentId : undefined,
-      );
+      show(view?.kind === "formation" ? view.id : initialId, view);
     };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
@@ -166,7 +225,12 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelection(null);
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as Element).closest?.("select, input, textarea"))
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        (e.target as Element).closest?.("select, input, textarea, .p, .los, #pop")
+      )
         return;
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
@@ -211,12 +275,10 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
       ),
     };
   } else if (selection && selection !== "line") {
-    const ownTeam = isOffense(formation.pos[0][3]) ? 0 : 1;
+    const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
     const f = selection.team === ownTeam ? formation : opponent;
-    if (f) {
-      const [title, body] = positionNote(f.pos[selection.index], f.side);
-      popup = { title, body };
-    }
+    const player = f?.players.find((p) => p.id === selection.id);
+    if (player) popup = { title: ROLES[player.role].name, body: <p>{ROLES[player.role].job}</p> };
   }
 
   return (
@@ -263,7 +325,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
               <p className="muted">{formation.aka}</p>
             </div>
             <div className="ctrl">
-              <div className="picks">
+              <div className="picks needs-js">
                 <label htmlFor="jump">Formation</label>{" "}
                 <select id="jump" value={id} onChange={(e) => go(e.target.value)}>
                   {groupsOf(formation.side).map((g) => (
@@ -283,8 +345,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
                   id="vs"
                   value={opponentId}
                   onChange={(e) => {
-                    setOpponentId(e.target.value);
-                    setSelection(null);
+                    changeOpponent(e.target.value);
                   }}
                 >
                   {formation.vs.map((v) => (
@@ -292,10 +353,10 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
                       {formationById[v].name}
                     </option>
                   ))}
-                  <option value="">Hide opponent</option>
+                  <option value={NO_OPPONENT}>Hide opponent</option>
                 </select>
               </div>
-              <div className="steps">
+              <div className="steps needs-js">
                 {" "}
                 <button type="button" aria-label="Previous formation" onClick={() => step(-1)}>
                   ←
@@ -310,16 +371,20 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
             formation={formation}
             opponent={opponent}
             selection={selection}
+            highlight={highlight}
             onSelect={setSelection}
             popup={popup}
           />
           <Legend formation={formation} />
           <p id="hint">
-            {(formation.zones || formation.man) &&
-              "Shaded areas are zones, dashed white lines are man coverage, and arrows show where defenders go. "}
-            Select a player to see his job
-            {lineTeam ? ", or the dashed yellow line to see how the offense meets the line rules." : "."}
-            <span className="phone"> Swipe left or right to change the formation.</span>
+            {[formation, opponent].some((f) => f?.zones || f?.man) &&
+              "Shaded areas are zones, and dashed white lines are man coverage. White arrows lead to zones, and yellow arrows are pass rushers. "}
+            {formation.drawing && `${formation.drawing} `}
+            <span className="needs-js">
+              Select a player to see his job
+              {lineTeam ? ", or the dashed yellow line to see how the offense meets the line rules." : "."}
+              <span className="phone"> Swipe left or right to change the formation.</span>
+            </span>
           </p>
         </div>
         <aside id="info" aria-label="About this formation" tabIndex={0} ref={info}>
@@ -332,6 +397,8 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
               </div>
             ))}
           </div>
+          <Letters formation={formation} />
+          <Cites formation={formation} />
         </aside>
       </div>
     </div>

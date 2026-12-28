@@ -6,13 +6,13 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import type { Formation } from "@football/content";
-import { VIEW_BOX, buildScene, pickTarget, type Marker } from "@football/field";
+import { isOffense, type Formation } from "@football/content";
+import { SNAP_VIEW, buildScene, pickTarget, type Marker } from "@football/field";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
-import { ArrowHead, Shapes, color } from "./Shapes";
+import { ArrowHeads, Shapes } from "./Shapes";
 
 /** What the reader selected: the line rules, or one player on one team. */
-export type Selection = "line" | { team: 0 | 1; index: number } | null;
+export type Selection = "line" | { team: 0 | 1; id: string } | null;
 
 const onActivate = (fn: () => void) => ({
   onClick: fn,
@@ -24,22 +24,20 @@ const onActivate = (fn: () => void) => ({
   },
 });
 
-function PlayerMarker(props: { marker: Marker; selected: boolean; onSelect: () => void }) {
-  const { marker: m, selected, onSelect } = props;
+function PlayerMarker(props: { marker: Marker; selected: boolean; lit: boolean; onSelect: () => void }) {
+  const { marker: m, selected, lit, onSelect } = props;
   return (
     <g
-      className={`p${selected ? " on" : ""}${m.hidden ? " off" : ""}`}
+      className={`p${selected ? " on" : ""}${lit ? " lit" : ""}${m.hidden ? " off" : ""}`}
       style={{ transform: `translate(${m.at[0]}px, ${m.at[1]}px)` }}
       role="button"
       tabIndex={m.hidden ? -1 : 0}
       aria-hidden={m.hidden}
-      aria-label={m.name}
+      aria-label={m.spoken}
       {...onActivate(onSelect)}
     >
-      <Shapes shapes={[m.shape]} className="mark" />
-      <text y={0.31} fill={color(m.ink)}>
-        {m.label}
-      </text>
+      <Shapes shapes={m.shapes} className="mark" />
+      <Shapes shapes={[m.tap]} />
     </g>
   );
 }
@@ -48,12 +46,14 @@ interface FieldProps {
   formation: Formation;
   opponent: Formation | null;
   selection: Selection;
+  /** Ids of players in this formation to point out. */
+  highlight?: string[];
   onSelect: (s: Selection) => void;
   /** Popup content for the current selection. */
   popup: { title: string; body: ReactNode } | null;
 }
 
-export default function Field({ formation, opponent, selection, onSelect, popup }: FieldProps) {
+export default function Field({ formation, opponent, selection, highlight, onSelect, popup }: FieldProps) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -63,10 +63,11 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
   const lastOpponent = useRef(opponent);
   if (opponent) lastOpponent.current = opponent;
   const scene = buildScene(formation, opponent, lastOpponent.current);
+  const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
   const isLine = selection === "line";
 
   const isSelected = (m: Marker) =>
-    !!selection && selection !== "line" && selection.team === m.team && selection.index === m.index;
+    !!selection && selection !== "line" && selection.team === m.team && selection.id === m.id;
 
   useLayoutEffect(() => {
     const place = () => {
@@ -79,7 +80,7 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
       const player = isLine ? null : scene.markers.find(isSelected);
       const { clientWidth: W, clientHeight: H } = svg.current;
       const { offsetWidth: w, offsetHeight: h } = pop.current;
-      const unit = Math.min(W / VIEW_BOX.width, H / VIEW_BOX.height);
+      const unit = Math.min(W / SNAP_VIEW.width, H / SNAP_VIEW.height);
       const x = W / 2 + (player ? player.at[0] : 0) * unit;
       const y = H / 2 + (2.8 + (player ? player.at[1] : 0)) * unit;
       const gap = (player ? 1.3 : 0.4) * unit;
@@ -112,8 +113,15 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     const target = pickTarget(scene, [at.x, at.y], 22 / matrix.a);
     e.stopPropagation();
-    onSelect(target && target !== "line" ? { team: target.team, index: target.index } : target);
+    onSelect(target && target !== "line" ? { team: target.team, id: target.id } : target);
   };
+
+  // After Enter or Space on a player, move into the popup. Close returns to the player.
+  const byKeyboard = useRef(false);
+  useEffect(() => {
+    if (byKeyboard.current) pop.current?.querySelector("button")?.focus({ preventScroll: true });
+    byKeyboard.current = false;
+  }, [selection]);
 
   const close = () => {
     const selected = root.current?.querySelector<SVGGElement>(".on");
@@ -126,35 +134,39 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
       <svg
         ref={svg}
         onClickCapture={onTouchSelect}
-        viewBox={`${VIEW_BOX.left} ${VIEW_BOX.top} ${VIEW_BOX.width} ${VIEW_BOX.height}`}
+        onKeyDownCapture={(e) => (byKeyboard.current = e.key === "Enter" || e.key === " ")}
+        viewBox={`${SNAP_VIEW.left} ${SNAP_VIEW.top} ${SNAP_VIEW.width} ${SNAP_VIEW.height}`}
         role="group"
         aria-label={`${formation.name} diagram`}
       >
-        <ArrowHead />
+        <ArrowHeads />
         <Shapes shapes={scene.ground} />
         {scene.lineRule && (
           <g
             className={`los${isLine ? " on" : ""}`}
             role="button"
             tabIndex={0}
-            aria-label="Dashed line at the center's waist: how this formation meets the line rules"
+            aria-label={scene.lineRule.spoken}
             {...onActivate(() => onSelect("line"))}
           >
-            <Shapes shapes={scene.lineRule} />
+            <Shapes shapes={[...scene.lineRule.shapes, scene.lineRule.tap]} />
           </g>
         )}
-        {scene.ball && <Shapes shapes={[scene.ball]} />}
         <g pointerEvents="none">
-          <Shapes shapes={scene.assignments} />
+          <Shapes shapes={scene.under} />
         </g>
         {scene.markers.map((m) => (
           <PlayerMarker
             key={m.key}
             marker={m}
             selected={isSelected(m)}
-            onSelect={() => onSelect({ team: m.team, index: m.index })}
+            lit={m.team === ownTeam && !!highlight?.includes(m.id)}
+            onSelect={() => onSelect({ team: m.team, id: m.id })}
           />
         ))}
+        <g pointerEvents="none">
+          <Shapes shapes={scene.over} />
+        </g>
       </svg>
       {popup && (
         <div

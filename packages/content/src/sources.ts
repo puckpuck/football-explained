@@ -1,4 +1,6 @@
 export interface Source {
+  /** Permanent. Citations use it. */
+  id: string;
   publisher: string;
   page: string;
   url: string;
@@ -7,45 +9,110 @@ export interface Source {
 
 export const FORMATION_SOURCES: Source[] = [
   {
+    id: "pff-personnel",
     publisher: "PFF",
     page: "Offensive personnel trends",
     url: "https://www.pff.com/news/fantasy-football-nfl-personnel-trends-how-heavier-groupings-are-shrinking-the-fantasy-flex-pool",
     usedFor: "Share of plays by offensive personnel",
   },
   {
+    id: "pff-packages",
     publisher: "PFF",
     page: "Base, nickel, and dime trends",
     url: "https://www.pff.com/news/fantasy-football-tracking-base-nickel-and-dime-trends-to-exploit-2026-fantasy-matchups",
     usedFor: "Share of plays by defensive package",
   },
   {
+    id: "nfl-formations-101",
     publisher: "NFL Football Operations",
     page: "Formations 101",
     url: "https://operations.nfl.com/learn-the-game/nfl-basics/formations-101/",
     usedFor: "Formation basics",
   },
   {
-    publisher: "Wikipedia",
-    page: "Line of scrimmage",
-    url: "https://en.wikipedia.org/wiki/Line_of_scrimmage",
-    usedFor: "Seven players on the line",
+    id: "rulebook",
+    publisher: "NFL",
+    page: "2026 rulebook",
+    url: "https://static.www.nfl.com/image/upload/fl_attachment/league/tqivdkzt9mu6wdgsh1ku.pdf",
+    usedFor: "Rules, including seven players on the line (7-5-1)",
   },
   {
+    id: "nfl-kickoff-2024",
     publisher: "NFL.com",
     page: "The dynamic kickoff",
     url: "https://www.nfl.com/news/2024-nfl-season-explaining-rules-for-new-dynamic-kickoff",
     usedFor: "Kickoff alignment and landing zone",
   },
   {
+    id: "bucs-kickoff-2026",
     publisher: "Buccaneers.com",
     page: "2026 kickoff changes",
     url: "https://www.buccaneers.com/news/kickoffs-tweaked-again-in-nfl-short-list-2026-rules-changes",
     usedFor: "Setup zone and onside kick changes",
   },
   {
+    id: "fox-rules-2026",
     publisher: "FOX Sports",
     page: "2026 rule changes",
     url: "https://www.foxsports.com/stories/nfl/2026-nfl-rule-changes-tush-push-stay-5-proposals-voted",
     usedFor: "Tush push status",
   },
+  {
+    id: "cbs-onside",
+    publisher: "CBS Sports",
+    page: "Onside kick recovery rate",
+    url: "https://www.cbssports.com/nfl/news/nfl-plans-to-boost-onside-kick-success-rate-after-all-time-low-excitement",
+    usedFor: "Onside kick results",
+  },
+  {
+    id: "fos-tush-push",
+    publisher: "Front Office Sports",
+    page: "The tush push in 2025",
+    url: "https://frontofficesports.com/article/nfl-sees-no-new-calls-to-ban-controversial-tush-push/",
+    usedFor: "Tush push first down rate",
+  },
+  {
+    id: "mq-cover-6",
+    publisher: "MatchQuarters",
+    page: "Cover 6 and Cover 8",
+    url: "https://www.matchquarters.com/p/what-is-cover-6-vs-cover-8-nfl-defense-explained-vic-fangio",
+    usedFor: "Which side plays quarters",
+  },
+  {
+    id: "apc-penny",
+    publisher: "Acme Packing Company",
+    page: "The Penny package",
+    url: "https://www.acmepackingcompany.com/green-bay-packers-analysis/85251/explaining-the-green-bay-packers-new-3-safety-package",
+    usedFor: "Penny with five on the line",
+  },
+  {
+    id: "usaf-mug",
+    publisher: "USA Football",
+    page: "The Vikings' third-down pressures",
+    url: "https://blogs.usafootball.com/blog/7167/a-grade-a-defense-the-minnesota-vikings-and-their-third-down-a-gap-pressures",
+    usedFor: "Mug look",
+  },
+  {
+    id: "itp-punt",
+    publisher: "Scouting Academy",
+    page: "Spread punt formation",
+    url: "https://scoutingacademy.com/itp-glossary-spread-punt-formation/",
+    usedFor: "Depth of the punt protector",
+  },
+  {
+    id: "wiki-wildcat",
+    publisher: "Wikipedia",
+    page: "Wildcat formation",
+    url: "https://en.wikipedia.org/wiki/Wildcat_formation",
+    usedFor: "Miami in 2008",
+  },
+  {
+    id: "wiki-seattle",
+    publisher: "Wikipedia",
+    page: "Seattle Cover 3",
+    url: "https://en.wikipedia.org/wiki/Seattle_Cover_3_defense",
+    usedFor: "Seattle's front",
+  },
 ];
+
+export const sourceById: Record<string, Source> = Object.fromEntries(FORMATION_SOURCES.map((s) => [s.id, s]));

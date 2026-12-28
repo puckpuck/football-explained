@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
-import { FORMATIONS, TOPICS, pathToView, viewToPath, type View } from "../src";
+import { FORMATIONS, NO_OPPONENT, TOPICS, pathToView, viewToPath, type View } from "../src";
 
 const views: View[] = [
   { kind: "home" },
   ...TOPICS.map((t): View => ({ kind: "topic", id: t.id })),
   ...FORMATIONS.flatMap((f): View[] => [
     { kind: "formation", id: f.id },
+    { kind: "formation", id: f.id, opponentId: NO_OPPONENT, highlight: [f.players[0].id, f.players[1].id] },
     ...f.vs.map((opponentId): View => ({ kind: "formation", id: f.id, opponentId })),
   ]),
 ];
@@ -23,5 +24,8 @@ it("keeps the addresses that are already published", () => {
 it("ignores unknown addresses and opponents", () => {
   for (const path of ["nothing/", "formations/nothing/", "formations/toString/", "routes/cover-3/", "a/b/c/"])
     expect(pathToView(path), path).toBeNull();
-  expect(pathToView("formations/cover-3/?vs=nothing#terms")).toEqual({ kind: "formation", id: "cover-3" });
+  expect(pathToView("formations/cover-3/?vs=nothing&show=nobody#terms")).toEqual({
+    kind: "formation",
+    id: "cover-3",
+  });
 });

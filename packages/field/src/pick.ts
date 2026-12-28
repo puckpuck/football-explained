@@ -1,6 +1,5 @@
-import { BELT, MARKER_RADIUS } from "@football/content";
-import type { Marker, Scene } from "./scene";
-import type { Point } from "./shapes";
+import type { Point } from "@football/content";
+import { BELT, MARKER_RADIUS, type Marker, type Scene } from "./scene";
 
 /**
  * Find what a fingertip meant to touch. Players are smaller than a finger on a phone, so take the nearest

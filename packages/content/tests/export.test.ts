@@ -16,13 +16,14 @@ it("keeps the version 1 shape", () => {
   expect(Object.keys(CONTENT_FILES)).toEqual(["topics", "formations", "personnel", "terms", "sources"]);
   expect(fields(FORMATIONS)).toEqual(
     // prettier-ignore
-    ["aka", "answer", "group", "id", "lines", "man", "name", "pos", "risk", "rush", "side", "spot", "sum", "vs", "when", "why", "zones"],
+    ["adjust", "aka", "answer", "cites", "drawing", "group", "id", "lines", "man", "name", "players", "risk", "rush", "side", "spot", "sum", "vs", "when", "why", "zones"],
   );
 });
 
 it("links each personnel group to a formation with the same players", () => {
   for (const p of OFFENSE_PERSONNEL) {
-    const count = (kind: string) => formationById[p.formationId].pos.filter((x) => x[3] === kind).length;
+    const count = (kind: string) =>
+      formationById[p.formationId].players.filter((x) => x.kind === kind).length;
     expect([count("RB"), count("TE"), count("WR")], p.code).toEqual([p.backs, p.ends, p.receivers]);
   }
 });

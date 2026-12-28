@@ -1,51 +1,48 @@
-import {
-  BELT,
-  MARKER_RADIUS,
-  hasLine,
-  isOffense,
-  positionNote,
-  type Formation,
-  type Player,
-} from "@football/content";
-import type { Color, Point, Shape } from "./shapes";
+import { ROLES, hasLine, isOffense, type Formation, type Player, type Point } from "@football/content";
+import type { Box, Color, Shape, Target } from "./shapes";
 
-/** The part of the field that must stay visible. */
-export const VIEW_BOX = { left: -19, top: -15, width: 38, height: 24.4 };
+/** The part of the field around the ball, where every formation fits. */
+export const SNAP_VIEW: Box = { left: -19, top: -15, width: 38, height: 24.4 };
+
+/* The center is at the ball. Everyone else on the line has his front edge past BELT, the center's waist.
+   Players off the line stay fully behind BELT. */
+export const BELT = -1.75;
+export const MARKER_RADIUS = 0.93;
 
 /** Turf and lines run this far past the view box so that wide windows stay filled. */
 const EDGE = 90;
 
-export interface Marker {
+export interface Marker extends Target {
   /** Stays the same across formations, so that markers can slide to their new places. */
   key: string;
-  /** 0 is the offense or kicking team, and 1 is the other team. */
+  /** 0 is the offense or kicking team, and 1 is the other team. Player ids can repeat between teams. */
   team: 0 | 1;
-  index: number;
-  /** Position name for screen readers. */
-  name: string;
-  label: string;
+  /** The center of the marker. Its shapes are drawn around this point. */
   at: Point;
-  shape: Shape;
-  ink: Color;
   /** True for a team that the reader has hidden. */
   hidden: boolean;
 }
 
 export interface Scene {
+  /** The area that must stay visible. */
+  view: Box;
   /** Turf and yard lines. Draw them first. */
   ground: Shape[];
-  /** The line at the center's waist that explains the line rules. The last shape is its touch area. */
-  lineRule: Shape[] | null;
-  ball: Shape | null;
-  /** Zones, coverage lines, and rush arrows. */
-  assignments: Shape[];
+  /** The line at the center's waist that explains the line rules. */
+  lineRule: Target | null;
+  /** Zones and coverage lines, under the players. */
+  under: Shape[];
   markers: Marker[];
+  /** Arrows for rushers, over the players. */
+  over: Shape[];
 }
 
 const across = (y: number, strokeWidth: number, opacity = 0.75): Shape => ({
   type: "line",
-  from: [-EDGE, -y],
-  to: [EDGE, -y],
+  points: [
+    [-EDGE, -y],
+    [EDGE, -y],
+  ],
   stroke: "chalk",
   strokeWidth,
   opacity,
@@ -53,8 +50,17 @@ const across = (y: number, strokeWidth: number, opacity = 0.75): Shape => ({
 
 function yardLine(y: number, text?: string, opts: { width?: number; x?: number; below?: number } = {}) {
   const { width = 0.09, x = -18.6, below } = opts;
-  const shapes = [across(y, width)];
-  if (text) shapes.push({ type: "label", x, y: below ? -y + below : -y - 0.3, text });
+  const shapes: Shape[] = [across(y, width)];
+  if (text)
+    shapes.push({
+      type: "text",
+      x,
+      y: below ? -y + below : -y - 0.3,
+      text,
+      size: 0.85,
+      anchor: "start",
+      fill: "chalk",
+    });
   return shapes;
 }
 
@@ -85,6 +91,7 @@ function yardLines(f: Formation): Shape[] {
     return [
       ...yardLine(-1.9, "Kicking team's 35"),
       ...yardLine(3.9, "45: ball must travel this far", { below: 0.95 }),
+      ...yardLine(12.6, "40: first 15 yards end here", { width: 0.05, below: 0.95 }),
     ];
   return [
     ...[-5, 5, 10].flatMap((y) => yardLine(y, undefined, { width: 0.05 })),
@@ -92,10 +99,9 @@ function yardLines(f: Formation): Shape[] {
   ];
 }
 
-/** An arrow between two football points. It leaves room for the marker it starts from. */
-function arrow(from: Point, to: Point, man = false): Shape[] {
-  const dx = to[0] - from[0];
-  const dy = to[1] - from[1];
+/** A line from one player to a point or another player. It leaves room for the markers. */
+function link(from: Point, to: Point, man = false): Shape[] {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const length = Math.hypot(dx, dy);
   if (length < 1.5) return [];
   const start = 1 / length;
@@ -103,8 +109,10 @@ function arrow(from: Point, to: Point, man = false): Shape[] {
   return [
     {
       type: "line",
-      from: [from[0] + dx * start, -(from[1] + dy * start)],
-      to: [from[0] + dx * end, -(from[1] + dy * end)],
+      points: [
+        [from[0] + dx * start, -(from[1] + dy * start)],
+        [from[0] + dx * end, -(from[1] + dy * end)],
+      ],
       stroke: "chalk",
       strokeWidth: 0.13,
       ...(man ? { dash: [0.4, 0.3] } : { arrow: true }),
@@ -112,10 +120,23 @@ function arrow(from: Point, to: Point, man = false): Shape[] {
   ];
 }
 
-function assignments(f: Formation, opponent: Formation | null): Shape[] {
-  const at = (i: number): Point => [f.pos[i][1], f.pos[i][2]];
+/** An arrow that stays readable on top of players and grass. */
+export function boldArrow(points: Point[]): Shape[] {
+  const path = points.map(([x, y]): Point => [x, -y]);
   return [
-    ...(f.zones ?? []).flatMap(([i, x, y, rx, ry]): Shape[] => [
+    { type: "line", points: path, stroke: "light-ink", strokeWidth: 0.42, opacity: 0.75 },
+    { type: "line", points: path, stroke: "pick", strokeWidth: 0.2, arrow: true },
+  ];
+}
+
+const placeOf = (f: Formation, id: string): Point => {
+  const p = f.players.find((o) => o.id === id)!;
+  return [p.x, p.y];
+};
+
+function coverage(f: Formation, opponent: Formation | null): Shape[] {
+  return [
+    ...(f.zones ?? []).flatMap(([id, x, y, rx, ry]): Shape[] => [
       {
         type: "ellipse",
         x,
@@ -127,53 +148,72 @@ function assignments(f: Formation, opponent: Formation | null): Shape[] {
         strokeWidth: 0.08,
         dash: [0.5, 0.35],
       },
-      ...arrow(at(i), [x, y]),
+      ...link(placeOf(f, id), [x, y]),
     ]),
-    ...Object.entries(f.man ?? {}).flatMap(([i, label]) => {
-      const target = opponent?.pos.find((p) => p[0] === label);
-      return target ? arrow(at(Number(i)), [target[1], target[2]], true) : [];
-    }),
-    ...(f.rush ?? []).flatMap((i) => {
-      const [x, y] = at(i);
-      return arrow([x, y], [x * 0.72, y - 3.4]);
-    }),
+    ...Object.entries(f.man ?? {}).flatMap(([id, target]) =>
+      opponent?.players.some((p) => p.id === target)
+        ? link(placeOf(f, id), placeOf(opponent, target), true)
+        : [],
+    ),
   ];
 }
 
-function marker(player: Player, f: Formation, team: 0 | 1, index: number, hidden: boolean): Marker {
-  const [label, x, y, kind] = player;
+/** Each rusher heads for the quarterback, and the arrow ends just past the blockers. */
+function rush(f: Formation): Shape[] {
+  return (f.rush ?? []).flatMap((id) => {
+    const [x, y] = placeOf(f, id);
+    const share = (y + 3.1) / (y + 5.4);
+    return boldArrow([
+      [x, y - 0.95],
+      [x * (1 - share), -3.1],
+    ]);
+  });
+}
+
+function marker(player: Player, team: 0 | 1, index: number, hidden: boolean): Marker {
+  const { id, label, x, y, kind, role } = player;
   const offense = isOffense(kind);
   const fill = kind.toLowerCase() as Color;
   return {
     key: `${team}-${index}`,
     team,
-    index,
-    name: positionNote(player, f.side)[0],
-    label,
+    id,
+    spoken: ROLES[role].name,
     at: [x, -y],
-    shape: offense
-      ? {
-          type: "ellipse",
-          x: 0,
-          y: 0,
-          rx: MARKER_RADIUS,
-          ry: MARKER_RADIUS,
-          fill,
-          stroke: "light-ink",
-          strokeWidth: 0.08,
-        }
-      : {
-          type: "rect",
-          x: -0.87,
-          y: -0.87,
-          width: 1.74,
-          height: 1.74,
-          radius: 0.25,
-          fill,
-          stroke: "chalk",
-          strokeWidth: 0.08,
-        },
-    ink: offense ? "light-ink" : "dark-ink",
+    tap: { type: "ellipse", x: 0, y: 0, rx: MARKER_RADIUS, ry: MARKER_RADIUS, fill: "transparent" },
+    shapes: [
+      offense
+        ? {
+            type: "ellipse",
+            x: 0,
+            y: 0,
+            rx: MARKER_RADIUS,
+            ry: MARKER_RADIUS,
+            fill,
+            stroke: "light-ink",
+            strokeWidth: 0.08,
+          }
+        : {
+            type: "rect",
+            x: -0.87,
+            y: -0.87,
+            width: 1.74,
+            height: 1.74,
+            radius: 0.25,
+            fill,
+            stroke: "chalk",
+            strokeWidth: 0.08,
+          },
+      {
+        type: "text",
+        x: 0,
+        y: 0.31,
+        text: label,
+        size: 0.82,
+        anchor: "middle",
+        fill: offense ? "light-ink" : "dark-ink",
+      },
+    ],
     hidden,
   };
 }
@@ -188,33 +228,39 @@ export function buildScene(
   lastOpponent: Formation | null = null,
 ): Scene {
   const other = opponent ?? lastOpponent;
-  const teams = isOffense(formation.pos[0][3]) ? [formation, other] : [other, formation];
+  const teams = isOffense(formation.players[0].kind) ? [formation, other] : [other, formation];
   const withLine = [formation, opponent].some((f) => f && hasLine(f));
   const scrimmage = !formation.lines;
+  const ball: Shape = {
+    type: "ellipse",
+    x: 0,
+    y: -0.02,
+    rx: 0.26,
+    ry: 0.42,
+    fill: "dl",
+    stroke: "chalk",
+    strokeWidth: 0.08,
+  };
   return {
+    view: SNAP_VIEW,
     ground: [...turf(), ...yardLines(formation)],
     lineRule:
       scrimmage && withLine
-        ? [
-            { ...across(BELT, 0.09, 0.9), stroke: "pick", dash: [0.35, 0.3] } as Shape,
-            { type: "rect", x: -EDGE, y: 0.5, width: EDGE * 2, height: 2.5, fill: "transparent" },
-          ]
+        ? {
+            id: "line-rule",
+            spoken: "Dashed line at the center's waist: how this formation meets the line rules",
+            shapes: [{ ...across(BELT, 0.09, 0.9), stroke: "pick", dash: [0.35, 0.3] } as Shape],
+            tap: { type: "rect", x: -EDGE, y: 0.5, width: EDGE * 2, height: 2.5, fill: "transparent" },
+          }
         : null,
-    ball: scrimmage
-      ? {
-          type: "ellipse",
-          x: 0,
-          y: -0.02,
-          rx: 0.26,
-          ry: 0.42,
-          fill: "dl",
-          stroke: "chalk",
-          strokeWidth: 0.08,
-        }
-      : null,
-    assignments: assignments(formation, opponent),
+    under: [
+      ...(scrimmage ? [ball] : []),
+      ...coverage(formation, opponent),
+      ...(opponent ? coverage(opponent, formation) : []),
+    ],
     markers: teams.flatMap((f, team) =>
-      f ? f.pos.map((p, i) => marker(p, f, team as 0 | 1, i, f !== formation && !opponent)) : [],
+      f ? f.players.map((p, i) => marker(p, team as 0 | 1, i, f !== formation && !opponent)) : [],
     ),
+    over: [formation, opponent].flatMap((f) => (f ? rush(f) : [])),
   };
 }

@@ -16,6 +16,10 @@ test.describe("without JavaScript", () => {
     await expect(page).toHaveTitle(/Cover 3/);
     await expect(page.getByRole("heading", { level: 1, name: "Cover 3" })).toBeVisible();
     await expect(page.getByText("Four vertical routes can overload")).toBeVisible();
+    // The player notes are on the page too, and nothing asks the reader to select a player.
+    await page.getByText("What each letter means").click();
+    await expect(page.getByText("Covers the outside receivers.")).toBeVisible();
+    await expect(page.getByText("Select a player")).toBeHidden();
   });
 });
 
@@ -87,4 +91,28 @@ test("desktop explorer fits one screen", async ({ page, isMobile }) => {
   await page.goto("formations/");
   const box = (await page.locator(".screen").boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(801);
+});
+
+test("the opponent and pointed-out players live in the address", async ({ page }) => {
+  await page.goto("formations/11-personnel/?vs=dime&show=x,h");
+  const opponent = page.getByLabel("Opponent");
+  await expect(opponent).toHaveValue("dime");
+  await expect(page.locator(".p.lit")).toHaveCount(2);
+  await opponent.selectOption({ label: "Hide opponent" });
+  await expect(page).toHaveURL(/\?vs=none&show=x,h$/);
+  await page.reload();
+  await expect(opponent).toHaveValue("none");
+});
+
+test("the popup works by keyboard", async ({ page }) => {
+  await page.goto("formations/11-personnel/");
+  await page.waitForLoadState("networkidle");
+  const player = page.getByRole("button", { name: "Quarterback", exact: true });
+  await player.press("Enter");
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(player).toBeFocused();
+  // Arrow keys must not take the reader away from the player.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("11 personnel");
 });

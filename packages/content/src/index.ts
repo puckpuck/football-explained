@@ -2,6 +2,7 @@ export * from "./types";
 export * from "./formations";
 export * from "./lineRules";
 export * from "./personnel";
+export * from "./roles";
 export * from "./sources";
 export * from "./terms";
 export * from "./topics";

@@ -2,15 +2,15 @@ import type { Color, Shape } from "@football/field";
 
 export const color = (c: Color) => (c === "transparent" ? c : `var(--${c})`);
 
-/** Draw shapes from `@football/field` as SVG. An arrow needs `ArrowHead` in the same SVG. */
+/** Draw shapes from `@football/field` as SVG. An arrow needs `ArrowHeads` in the same SVG. */
 export function Shapes({ shapes, className }: { shapes: Shape[]; className?: string }) {
   return shapes.map((s, i) => <ShapeView key={i} shape={s} className={className} />);
 }
 
 function ShapeView({ shape: s, className }: { shape: Shape; className?: string }) {
-  if (s.type === "label")
+  if (s.type === "text")
     return (
-      <text className="yard" x={s.x} y={s.y}>
+      <text x={s.x} y={s.y} fontSize={s.size} textAnchor={s.anchor} fill={color(s.fill)}>
         {s.text}
       </text>
     );
@@ -29,32 +29,37 @@ function ShapeView({ shape: s, className }: { shape: Shape; className?: string }
       return <ellipse cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} {...paint} />;
     case "line":
       return (
-        <line
-          x1={s.from[0]}
-          y1={s.from[1]}
-          x2={s.to[0]}
-          y2={s.to[1]}
-          markerEnd={s.arrow ? "url(#arrow)" : undefined}
+        <polyline
+          points={s.points.map((p) => p.join()).join(" ")}
+          markerEnd={s.arrow ? `url(#arrow-${s.stroke})` : undefined}
+          strokeLinejoin="round"
           {...paint}
+          fill="none"
         />
       );
   }
 }
 
-export function ArrowHead() {
+const ARROW_COLORS: Color[] = ["chalk", "pick"];
+
+/** The heads for arrows in the same SVG. Older browsers can't copy the color of the line, so each has its own. */
+export function ArrowHeads() {
   return (
     <defs>
-      <marker
-        id="arrow"
-        viewBox="0 0 6 6"
-        refX={5}
-        refY={3}
-        markerWidth={4.5}
-        markerHeight={4.5}
-        orient="auto"
-      >
-        <path d="M0 0L6 3L0 6z" fill="var(--chalk)" />
-      </marker>
+      {ARROW_COLORS.map((c) => (
+        <marker
+          key={c}
+          id={`arrow-${c}`}
+          viewBox="0 0 6 6"
+          refX={5}
+          refY={3}
+          markerWidth={4.5}
+          markerHeight={4.5}
+          orient="auto"
+        >
+          <path d="M0 0L6 3L0 6z" fill={color(c)} />
+        </marker>
+      ))}
     </defs>
   );
 }

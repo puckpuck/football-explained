@@ -168,18 +168,19 @@ label[for="jump"] {
   outline: none;
 }
 .p:focus-visible .mark,
-.p.on .mark {
+.p.on .mark,
+.p.lit .mark {
   stroke: var(--pick);
   stroke-width: 0.28;
 }
-.yard {
-  font: 600 0.85px var(--sans);
-  fill: var(--chalk);
+.field text {
+  font-family: var(--sans);
+  font-weight: 600;
   letter-spacing: 0.04px;
 }
 .p text {
-  font: 700 0.82px var(--sans);
-  text-anchor: middle;
+  font-weight: 700;
+  letter-spacing: 0;
   pointer-events: none;
 }
 .p.off {
@@ -294,6 +295,26 @@ label[for="jump"] {
   font-size: 0.95rem;
 }
 .facts p {
+  color: var(--text-soft);
+}
+.letters {
+  margin-top: 1rem;
+  font-size: 0.92em;
+}
+.letters summary {
+  padding: 0.4rem 0;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.letters dl {
+  margin: 0;
+}
+.letters dt {
+  font-weight: 600;
+}
+.letters dd {
+  margin: 0 0 0.5rem;
   color: var(--text-soft);
 }
 .below section {
@@ -449,6 +470,9 @@ th {
   .more {
     order: 1;
     margin-top: 1.4rem;
+  }
+  .letters summary {
+    padding: 0.65rem 0;
   }
   .more a {
     flex: 1;

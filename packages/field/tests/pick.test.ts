@@ -1,6 +1,6 @@
-import { BELT, formationById } from "@football/content";
+import { formationById } from "@football/content";
 import { expect, it } from "vitest";
-import { buildScene, pickTarget } from "../src";
+import { BELT, buildScene, pickTarget } from "../src";
 
 const f = formationById["11-personnel"];
 const scene = buildScene(f, formationById[f.vs[0]]);
@@ -11,7 +11,7 @@ it("picks every player when the touch is on his marker", () => {
 });
 
 it("picks the nearest player when the touch is a little off", () => {
-  const x = scene.markers.find((m) => m.label === "X")!;
+  const x = scene.markers.find((m) => m.id === "x")!;
   expect(pickTarget(scene, [x.at[0] - 1.5, x.at[1] + 1.2], REACH)).toBe(x);
 });
 
