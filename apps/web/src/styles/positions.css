@@ -83,7 +83,8 @@
   color: var(--bg);
 }
 .caption {
-  margin-top: 0.7rem;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
   color: var(--text-soft);
 }
 @media (min-width: 1080px) {
@@ -140,5 +141,14 @@
     border-top: 1px solid var(--border);
     border-radius: 0;
     color: var(--accent);
+  }
+}
+
+.field.close svg {
+  aspect-ratio: 21 / 13.5;
+}
+@media (min-width: 1080px) {
+  .field.close svg {
+    aspect-ratio: auto;
   }
 }

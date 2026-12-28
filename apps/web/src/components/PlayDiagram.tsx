@@ -66,7 +66,7 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
       className="diagram"
       {...swipeProps(touch, (direction, target) => {
         if (!isPhone() || direction === "down" || target.closest("input")) return;
-        location.assign(direction === "left" ? next : previous);
+        location.replace(direction === "left" ? next : previous);
       })}
     >
       <Field
@@ -95,6 +95,9 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
           }}
         />
       </div>
+      <p className="caption">
+        One example play. Yellow is the offense, and white is the defender to watch. Distances are not exact.
+      </p>
       <div className="looks" role="group" aria-label="What happens">
         {versions.map((v) =>
           versions.length > 1 ? (

@@ -6,6 +6,7 @@ import { LESSONS, TOPICS, lessonsIn } from "@football/content";
 import Cites from "../../components/Cites";
 import LessonList from "../../components/LessonList.astro";
 import PlayDiagram from "../../components/PlayDiagram";
+import StepLinks from "../../components/StepLinks.astro";
 import Base from "../../layouts/Base.astro";
 import { viewHref } from "../../lib/url";
 
@@ -38,14 +39,7 @@ const topic = TOPICS.find((t) => t.id === l.topic)!;
             {l.aka && <p class="muted">Also called: {l.aka}</p>}
           </div>
           <div class="ctrl">
-            <div class="steps">
-              <a href={previous} aria-label="Previous play">
-                ←
-              </a>
-              <a href={next} aria-label="Next play">
-                →
-              </a>
-            </div>
+            <StepLinks previous={previous} next={next} what="play" />
           </div>
         </div>
         <PlayDiagram client:load topic={l.topic} id={l.id} previous={previous} next={next} />

@@ -4,6 +4,9 @@ import type { Box, Color, Shape, Target } from "./shapes";
 /** The part of the field around the ball, where every formation fits. */
 export const SNAP_VIEW: Box = { left: -19, top: -15, width: 38, height: 24.4 };
 
+/** Only the players around the ball, so that linemen are large enough to read on a phone. */
+export const LINE_VIEW: Box = { left: -10.5, top: -5.8, width: 21, height: 13.5 };
+
 /** SNAP_VIEW with room for deep routes. */
 export const PLAY_VIEW: Box = { left: -19, top: -24.4, width: 38, height: 34 };
 

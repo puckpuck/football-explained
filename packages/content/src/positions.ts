@@ -10,6 +10,8 @@ export interface Look {
   play: string;
   /** Ids of the players at this position. Their paths are drawn boldly. */
   players: string[];
+  /** Show only the area around the ball, where the linemen are. */
+  close?: boolean;
   /** Other paths that help the picture make sense, by team. */
   also?: { offense?: string[]; defense?: string[] };
 }
@@ -35,7 +37,7 @@ export interface Position {
   cites: Citation[];
 }
 
-type Extra = Partial<Pick<Look, "also">>;
+type Extra = Partial<Pick<Look, "also" | "close">>;
 const run = (text: string, players: string[], extra: Extra = {}, play = "run"): Look => ({
   id: "run",
   name: "On a run",
@@ -104,12 +106,12 @@ export const POSITIONS: Position[] = [
       run(
         "He snaps, then blocks a nose tackle, helps a guard, or moves up to block a linebacker. Here he blocks the tackle on his left, which frees the left guard to run.",
         ["c"],
-        { also: { offense: ["lg"] } },
+        { close: true, also: { offense: ["lg"] } },
       ),
       pass(
         "He steps back, helps whichever guard needs it, and picks up a blitzer, an extra rusher, if one comes up the middle.",
         ["c"],
-        { also: { defense: ["dt-left", "dt-right"] } },
+        { close: true, also: { defense: ["dt-left", "dt-right"] } },
       ),
     ],
     good: "Clean snaps, reading how the defense is lined up, staying low, and blocking an instant after he lets go of the ball.",
@@ -130,9 +132,10 @@ export const POSITIONS: Position[] = [
       run(
         "He pushes an inside defender, or he pulls: he steps back and runs along the line to lead the runner. Here the left guard pulls to the right.",
         ["lg", "rg"],
-        { also: { offense: ["rb"] } },
+        { close: true, also: { offense: ["rb"] } },
       ),
       pass("He stops the defensive tackles from pushing the middle of the pocket back.", ["lg", "rg"], {
+        close: true,
         also: { defense: ["dt-left", "dt-right"] },
       }),
     ],
@@ -262,18 +265,18 @@ export const POSITIONS: Position[] = [
         { also: { offense: ["rb"] } },
       ),
       pass(
-        "He runs a planned path, called a route, to get open. These routes attack three different depths.",
+        "He runs a planned path, called a route, to get open. Here the slot receiver stays short, and the two outside receivers go deeper.",
         ["x", "z", "h"],
         { also: { offense: ["qb"] } },
       ),
     ],
     good: "Beating the first shove, precise routes, sure hands, speed, and gaining yards after the catch.",
     watch:
-      "X is usually alone on one side. Z is often the one who moves before the snap, which is called motion. The slot receiver is inside, a step off the line.",
+      "X is usually alone on one side. In this diagram, the slot receiver is on his side. Z is often the one who moves before the snap, which is called motion. The slot receiver is inside, a step off the line.",
     works:
       "Receivers run routes together that cross or stretch the defense. The slot receiver has more room on both sides, and faces a slot corner, a safety, or a linebacker.",
-    also: "A defender can shove X right away because he is on the line. Z is harder to reach. A defender can bump a receiver only within five yards of the line, while the passer is in the pocket. The slot receiver is often labeled H or S, but letters vary by team.",
-    cites: [...cite("where", "wiki-wide-receiver", "wiki-h-back"), rule("also", "8-4-1")],
+    also: "A defender can shove X right away because he is on the line. Z is harder to reach. While the passer is in the pocket, a defender can't start contact more than five yards past the line. The slot receiver is often labeled H or S, but letters vary by team.",
+    cites: [...cite("where", "wiki-wide-receiver", "wiki-h-back"), rule("also", "8-4-3")],
   },
   /* ---------- Defense ---------- */
   {
@@ -289,13 +292,14 @@ export const POSITIONS: Position[] = [
       run(
         "He holds his ground, often against two blockers. If they both stay on him, neither one reaches a linebacker.",
         ["nt"],
-        { also: { offense: ["c", "rg"], defense: ["ilb-left"] } },
+        { close: true, also: { offense: ["c", "rg"], defense: ["ilb-left"] } },
         "three-four-run",
       ),
       pass(
         "He pushes the center back, so the quarterback can't step forward.",
         ["nt"],
         {
+          close: true,
           also: { offense: ["qb"] },
         },
         "three-four-pass",
@@ -317,9 +321,11 @@ export const POSITIONS: Position[] = [
     where: "Inside, on or near a guard.",
     looks: [
       run("He fills a gap, the space between two blockers, or shoots through it.", ["dt-left", "dt-right"], {
+        close: true,
         also: { offense: ["rb"] },
       }),
       pass("He rushes through the middle, the shortest path to the quarterback.", ["dt-left", "dt-right"], {
+        close: true,
         also: { offense: ["qb"] },
       }),
     ],
@@ -371,7 +377,7 @@ export const POSITIONS: Position[] = [
       "Outside the offensive tackle, with a hand on the ground or standing. This diagram shows the outside linebackers in a 3-4.",
     looks: [
       run(
-        "He sets the edge, which means he keeps the runner from getting outside.",
+        "The one on the side of the run sets the edge, which means he keeps the runner from getting outside. The other one chases from behind.",
         ["olb-left", "olb-right"],
         { also: { offense: ["rb"] } },
         "three-four-run",
@@ -401,7 +407,7 @@ export const POSITIONS: Position[] = [
       "A few yards behind the line. In a 4-3, shown here, Mike is in the middle, Sam is on the tight end's side, and Will is on the other side.",
     looks: [
       run(
-        "He finds the ball, fills a gap between blockers, and tackles. Mike and Will flow to the run while Sam takes on a block.",
+        "He finds the ball, fills a gap between blockers, and tackles. Here Mike and Will run to the ball while Sam goes outside to keep the runner in.",
         ["w", "m", "s"],
         { also: { offense: ["rb"] } },
         "linebackers-run",
@@ -418,7 +424,7 @@ export const POSITIONS: Position[] = [
       "Mike is usually the one pointing and shouting before the snap. Will often runs from sideline to sideline.",
     works:
       "Mike usually calls the defense and wears the helmet speaker. Sam is the one who most often leaves the field for a fifth defensive back.",
-    also: "Mike, Will, and Sam stand for middle, weak side, and strong side. The strong side is the tight end's side. A 3-4 has two inside linebackers, and its outside linebackers are mainly edge rushers.",
+    also: "Mike, Will, and Sam stand for middle, weak side, and strong side. The strong side is the tight end's side. In nickel, the two linebackers divide the field between them, so Will can be on the tight end's side. A 3-4 has two inside linebackers, and its outside linebackers are mainly edge rushers.",
     cites: [
       ...cite("where", "wiki-linebacker"),
       ...cite("works", "wiki-linebacker", "bucs-linebackers"),
@@ -466,9 +472,13 @@ export const POSITIONS: Position[] = [
       run("He has to tackle like a small linebacker, because he starts close to the ball.", ["nb"], {
         also: { offense: ["rb", "h"] },
       }),
-      pass("He covers the slot. Sometimes he blitzes, because he is close to the quarterback.", ["nb"], {
-        also: { offense: ["h"] },
-      }),
+      pass(
+        "He covers the slot. Here he guards a short area on that side, and does not follow one man. Sometimes he blitzes, because he is close to the quarterback.",
+        ["nb"],
+        {
+          also: { offense: ["h"] },
+        },
+      ),
     ],
     good: "Quickness with space on both sides of him, tackling, and well-timed blitzes.",
     watch: "Count the defensive backs. Five is nickel. Six is dime, and the sixth is the dime back.",
@@ -546,7 +556,7 @@ export const POSITIONS: Position[] = [
       {
         id: "kickoff",
         name: "On a kickoff",
-        text: "He aims for the landing zone, between the 20 and the goal line. He can't cross midfield until the ball lands or is touched.",
+        text: "He aims for the landing zone, between the 20 and the goal line. He can't cross midfield until the ball touches the ground or a player in the landing zone or the end zone.",
         play: "kickoff",
         players: ["k"],
         also: { defense: ["kr-left"] },
@@ -611,7 +621,7 @@ export const POSITIONS: Position[] = [
     good: "A fast, accurate snap, every time.",
     watch: "You mostly notice him when a snap is bad.",
     works: "He works with the punter, the holder, and the kicker.",
-    also: "On these kicks, a defender near the line must stand outside the snapper's shoulders, because his head is down.",
+    also: "On these kicks, a defender near the line must stand outside the snapper's shoulders.",
     cites: [...cite("looks", "wiki-long-snapper"), rule("also", "9-1-3")],
   },
   {
@@ -675,9 +685,9 @@ export const POSITIONS: Position[] = [
         id: "punt",
         name: "On a punt",
         text: "He slows the gunner at the snap, then runs with him and stays between him and the returner.",
-        play: "punt",
+        play: "punt-jam",
         players: ["vi-1", "vi-2", "vi-3", "vi-4"],
-        also: { defense: ["pr"] },
+        also: { offense: ["gn-left", "gn-right"], defense: ["pr"] },
       },
     ],
     good: "Staying in front of a faster player.",

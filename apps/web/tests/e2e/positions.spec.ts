@@ -3,9 +3,10 @@ import { expect, test } from "@playwright/test";
 test("a player on the start screen opens his page, for the same kind of play", async ({ page }) => {
   await page.goto("positions/");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator(".field a.p")).toHaveCount(22);
+  await expect(page.locator(".field g.p[role=button]")).toHaveCount(22);
   await page.getByRole("button", { name: "Pass" }).click();
-  await page.locator(".field").getByRole("link", { name: "Left tackle" }).click();
+  await page.locator(".field").getByRole("button", { name: "Left tackle" }).click();
+  await page.getByRole("link", { name: "More about this position" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Offensive tackle");
   await expect(page).toHaveURL(/positions\/tackle\/\?play=pass$/);
   await expect(page.getByRole("button", { name: /On a pass/ })).toHaveAttribute("aria-pressed", "true");
@@ -27,11 +28,17 @@ test("the run and pass switch changes the picture and the address", async ({ pag
 });
 
 test("next and previous walk through the positions", async ({ page }) => {
+  await page.goto("positions/");
   await page.goto("positions/quarterback/");
   await page.getByRole("link", { name: "Next position" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Center");
+  await page.getByRole("link", { name: "Next position" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guard");
   await page.getByRole("link", { name: "Previous position" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quarterback");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Center");
+  // The steps replace each other, so Back leaves the list at once.
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Positions");
 });
 
 test("a formation leads to the position pages", async ({ page }) => {

@@ -7,7 +7,9 @@ do today may be lost.
 
 ## Learning topics
 
-`packages/content/src/topics.ts` holds the list and order. Build in this order, because each topic uses the one before:
+`packages/content/src/topics.ts` holds the list in menu order, which is the order to
+learn in: it starts with How the game works. The build order is different, because each section reuses code from the
+one before:
 
 1. **Positions.** Turns the short popup notes into full pages. Teams and players link to them.
 2. **How the game works.** Field, downs, and scoring.
