@@ -1,0 +1,15 @@
+{
+  // For packages that must run in a browser, on a server, and in React Native.
+  // With no DOM library and no global types, any use of a browser or Node global is a type error.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": [],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  }
+}

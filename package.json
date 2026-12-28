@@ -7,29 +7,19 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "typecheck": "astro check",
+    "dev": "pnpm --filter @football/web dev",
+    "dev:stop": "pnpm --filter @football/web exec astro dev stop",
+    "build": "pnpm --filter @football/web build",
+    "preview": "pnpm --filter @football/web preview",
+    "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm --filter @football/web test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e"
   },
-  "dependencies": {
-    "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",

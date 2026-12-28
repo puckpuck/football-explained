@@ -1,0 +1,31 @@
+---
+import { TOPICS } from "@football/content";
+import Base from "../layouts/Base.astro";
+import { viewHref } from "../lib/url";
+---
+
+<Base
+  title="Football Explained: understand the NFL beyond the basics"
+  description="A free, interactive guide to how NFL football works: positions, formations, routes, penalties, and clock management, explained in plain language."
+>
+  <div class="home">
+    <h1>Understand what you're watching</h1>
+    <p class="lead">
+      NFL football is complicated. This guide goes past the basic rules to show who the players are, where
+      they line up, and why coaches make the calls they do.
+    </p>
+    <a class="cta" href={viewHref({ kind: "topic", id: "formations" })}>
+      Explore formations
+    </a>
+    <h2>Topics</h2>
+    <ul class="topics">
+      {TOPICS.map((t) => (
+        <li>
+          <h3>{t.live ? <a href={viewHref({ kind: "topic", id: t.id })}>{t.name}</a> : t.name}</h3>
+          <p>{t.summary}</p>
+          {!t.live && <p class="note">Not ready yet</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

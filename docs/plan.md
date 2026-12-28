@@ -7,7 +7,7 @@ do today may be lost.
 
 ## Learning topics
 
-`src/data/topics.ts` holds the list and order. Build in this order, because each topic uses the one before:
+`packages/content/src/topics.ts` holds the list and order. Build in this order, because each topic uses the one before:
 
 1. **Positions.** Turns the short popup notes into full pages. Teams and players link to them.
 2. **How the game works.** Field, downs, and scoring.

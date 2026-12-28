@@ -1,0 +1,133 @@
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import type { Formation } from "@football/content";
+import { VIEW_BOX, buildScene, type Marker } from "@football/field";
+import { ArrowHead, Shapes, color } from "./Shapes";
+
+/** What the reader selected: the line rules, or one player on one team. */
+export type Selection = "line" | { team: 0 | 1; index: number } | null;
+
+const onActivate = (fn: () => void) => ({
+  onClick: fn,
+  onKeyDown: (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fn();
+    }
+  },
+});
+
+function PlayerMarker(props: { marker: Marker; selected: boolean; onSelect: () => void }) {
+  const { marker: m, selected, onSelect } = props;
+  return (
+    <g
+      className={`p${selected ? " on" : ""}${m.hidden ? " off" : ""}`}
+      style={{ transform: `translate(${m.at[0]}px, ${m.at[1]}px)` }}
+      role="button"
+      tabIndex={m.hidden ? -1 : 0}
+      aria-hidden={m.hidden}
+      aria-label={m.name}
+      {...onActivate(onSelect)}
+    >
+      <Shapes shapes={[m.shape]} className="mark" />
+      <text y={0.31} fill={color(m.ink)}>
+        {m.label}
+      </text>
+    </g>
+  );
+}
+
+interface FieldProps {
+  formation: Formation;
+  opponent: Formation | null;
+  selection: Selection;
+  onSelect: (s: Selection) => void;
+  /** Popup content for the current selection. */
+  popup: { title: string; body: ReactNode } | null;
+}
+
+export default function Field({ formation, opponent, selection, onSelect, popup }: FieldProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+
+  // The hidden team keeps its last places so that it fades out where it stood.
+  const lastOpponent = useRef(opponent);
+  if (opponent) lastOpponent.current = opponent;
+  const scene = buildScene(formation, opponent, lastOpponent.current);
+  const isLine = selection === "line";
+
+  const isSelected = (m: Marker) =>
+    !!selection && selection !== "line" && selection.team === m.team && selection.index === m.index;
+
+  useLayoutEffect(() => {
+    const place = () => {
+      if (!selection || !pop.current || !svg.current) return;
+      const player = isLine ? null : scene.markers.find(isSelected);
+      const { clientWidth: W, clientHeight: H } = svg.current;
+      const { offsetWidth: w, offsetHeight: h } = pop.current;
+      const unit = Math.min(W / VIEW_BOX.width, H / VIEW_BOX.height);
+      const x = W / 2 + (player ? player.at[0] : 0) * unit;
+      const y = H / 2 + (2.8 + (player ? player.at[1] : 0)) * unit;
+      const gap = (player ? 1.3 : 0.4) * unit;
+      const clamp = (v: number, max: number) => Math.max(8, Math.min(v, max - 8));
+      const below = player && (H - y - gap - 8 >= h || H - y > y);
+      pop.current.style.left = `${clamp(x - w / 2, W - w)}px`;
+      pop.current.style.top = `${clamp(below ? y + gap : y - gap - h, H - h)}px`;
+    };
+    place();
+    addEventListener("resize", place);
+    return () => removeEventListener("resize", place);
+  });
+
+  const close = () => {
+    const selected = root.current?.querySelector<SVGGElement>(".on");
+    onSelect(null);
+    selected?.focus();
+  };
+
+  return (
+    <div className="field" ref={root}>
+      <svg
+        ref={svg}
+        viewBox={`${VIEW_BOX.left} ${VIEW_BOX.top} ${VIEW_BOX.width} ${VIEW_BOX.height}`}
+        role="group"
+        aria-label={`${formation.name} diagram`}
+      >
+        <ArrowHead />
+        <Shapes shapes={scene.ground} />
+        {scene.lineRule && (
+          <g
+            className={`los${isLine ? " on" : ""}`}
+            role="button"
+            tabIndex={0}
+            aria-label="Dashed line at the center's waist: how this formation meets the line rules"
+            {...onActivate(() => onSelect("line"))}
+          >
+            <Shapes shapes={scene.lineRule} />
+          </g>
+        )}
+        {scene.ball && <Shapes shapes={[scene.ball]} />}
+        <g pointerEvents="none">
+          <Shapes shapes={scene.assignments} />
+        </g>
+        {scene.markers.map((m) => (
+          <PlayerMarker
+            key={m.key}
+            marker={m}
+            selected={isSelected(m)}
+            onSelect={() => onSelect({ team: m.team, index: m.index })}
+          />
+        ))}
+      </svg>
+      {popup && (
+        <div id="pop" ref={pop} className={isLine ? "wide" : ""} role="dialog" aria-labelledby="popName">
+          <h3 id="popName">{popup.title}</h3>
+          <div id="popText">{popup.body}</div>
+          <button id="popClose" type="button" aria-label="Close" onClick={close}>
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
