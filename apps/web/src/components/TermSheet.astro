@@ -1,0 +1,66 @@
+---
+import { viewHref } from "../lib/url";
+
+/* The definition of a word, over the page. It is a sheet on a phone, and a small box by the word on a computer. */
+---
+
+<dialog id="term" aria-labelledby="termName">
+  <h3 id="termName"></h3>
+  <p id="termMeaning"></p>
+  <p class="links">
+    <a id="termSee"></a>
+    <a href={viewHref({ kind: "terms" })}>All terms</a>
+  </p>
+  <button type="button" aria-label="Close">
+    ×
+  </button>
+</dialog>
+<script>
+  import { isPhone, swipeDirection } from "../lib/gestures";
+
+  const sheet = document.querySelector<HTMLDialogElement>("#term")!;
+  const see = sheet.querySelector<HTMLAnchorElement>("#termSee")!;
+
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>("a.term");
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const { term, meaning, see: href, seeName } = link.dataset;
+    sheet.querySelector("#termName")!.textContent = term!;
+    sheet.querySelector("#termMeaning")!.textContent = meaning!;
+    // A link to the page that is already open would do nothing.
+    see.hidden = !href || new URL(href, location.href).pathname === location.pathname;
+    if (href) see.href = href;
+    see.textContent = `See it in ${seeName}`;
+    sheet.style.left = sheet.style.top = "";
+    sheet.showModal();
+    if (isPhone()) return;
+    const word = link.getClientRects()[0];
+    const { offsetWidth: w, offsetHeight: h } = sheet;
+    const below = word.bottom + 6 + h < innerHeight;
+    sheet.style.left = `${Math.max(8, Math.min(word.left, innerWidth - w - 8))}px`;
+    sheet.style.top = `${Math.max(8, below ? word.bottom + 6 : word.top - h - 6)}px`;
+  });
+
+  sheet.addEventListener("click", (e) => {
+    // A click on the dialog itself, and not on what is in it, is a click outside the box.
+    const { left, right, top, bottom } = sheet.getBoundingClientRect();
+    const inside = e.clientX >= left && e.clientX <= right && e.clientY >= top && e.clientY <= bottom;
+    const button = (e.target as Element).closest("button");
+    if (button || (e.target === sheet && !inside)) sheet.close();
+  });
+  // The arrow keys change the page behind the box.
+  sheet.addEventListener("keydown", (e) => e.stopPropagation());
+  addEventListener("resize", () => sheet.close());
+
+  let from: { x: number; y: number; time: number } | null = null;
+  const point = (e: TouchEvent) => {
+    const { clientX: x, clientY: y } = e.changedTouches[0];
+    return { x, y, time: e.timeStamp };
+  };
+  sheet.addEventListener("touchstart", (e) => (from = point(e)), { passive: true });
+  sheet.addEventListener("touchend", (e) => {
+    if (from && isPhone() && swipeDirection(from, point(e)) === "down") sheet.close();
+    from = null;
+  });
+</script>

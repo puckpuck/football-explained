@@ -9,11 +9,14 @@ import {
   pathToView,
   penaltyById,
   placeName,
+  termMarker,
   type Answer,
   type FlagCall,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
 import Cites from "./Cites";
+import NextLink from "./NextLink";
+import Text from "./Text";
 import WholeField from "./WholeField";
 
 const GUIDE = guideById["accept-or-decline"];
@@ -32,6 +35,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
   const [at, setAt] = useState(0);
   const [answer, setAnswer] = useState<Answer>();
   const result = useRef<HTMLHeadingElement>(null);
+  const mark = termMarker();
   const call = FLAG_CALLS[at];
   const next = outcomes(call);
   const team = chooserOf(call);
@@ -84,7 +88,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
               {downLabel(call.before)} at {placeName(call.before.yard)}
             </h2>
             <p>
-              {call.text} <b>You coach {team}. Do you take the penalty?</b>
+              <Text parts={mark(call.text)} /> <b>You coach {team}. Do you take the penalty?</b>
             </p>
           </div>
           <div className="answers" role="group" aria-label={`${team}'s choice`}>
@@ -103,7 +107,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
               </h3>
               {ANSWERS.map(({ id, name }) => (
                 <p key={id}>
-                  <b>{name}:</b> {call.why[id]}
+                  <b>{name}:</b> <Text parts={mark(call.why[id])} />
                 </p>
               ))}
               <button type="button" className="next" onClick={() => go(last ? 0 : at + 1)}>
@@ -134,7 +138,9 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
             <section key={s.heading}>
               <h2>{s.heading}</h2>
               {s.text.map((t) => (
-                <p key={t}>{t}</p>
+                <p key={t}>
+                  <Text parts={mark(t)} />
+                </p>
               ))}
             </section>
           ))}
@@ -143,9 +149,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
               (s.rules ?? []).map((rule) => ({ field: "sections", source: "rulebook", rule })),
             )}
           />
-          <a className="onward" href={viewHref({ kind: "topic", id: "penalties" })}>
-            Back to Penalties
-          </a>
+          <NextLink topic="penalties" id={GUIDE.id} />
         </aside>
       </div>
     </div>

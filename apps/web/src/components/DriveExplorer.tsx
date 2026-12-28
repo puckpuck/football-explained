@@ -7,10 +7,13 @@ import {
   pathToView,
   playIndex,
   stepFigure,
+  termMarker,
 } from "@football/content";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
 import Cites from "./Cites";
+import NextLink from "./NextLink";
+import Text from "./Text";
 import WholeField from "./WholeField";
 
 /** The ball waits at the snap, then moves. The scoreboard changes when it stops. Times are in milliseconds. */
@@ -74,6 +77,7 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
     if (box && item && !isPhone()) box.scrollTop = item.offsetTop - box.clientHeight / 2;
   }, [index]);
 
+  const mark = termMarker();
   return (
     <div className="screen guide drive">
       <div className="bar">{children}</div>
@@ -142,9 +146,13 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
             </h2>
             <p className="result">{play.result}</p>
             <p className="why">
-              <b>Why?</b> {play.why}
+              <b>Why?</b> <Text parts={mark(play.why)} />
             </p>
-            {play.learn && <p className="learn">{play.learn}</p>}
+            {play.learn && (
+              <p className="learn">
+                <Text parts={mark(play.learn)} />
+              </p>
+            )}
             {index === 0 && (
               <>
                 <p className="note">
@@ -171,6 +179,7 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
               </li>
             ))}
           </ol>
+          <NextLink topic="basics" />
         </aside>
       </div>
     </div>

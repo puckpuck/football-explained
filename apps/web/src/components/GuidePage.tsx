@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
-import { GUIDES, TOPICS, guideById } from "@football/content";
-import { viewHref } from "../lib/url";
+import { guideById, termMarker } from "@football/content";
 import Cites from "./Cites";
+import NextLink from "./NextLink";
+import Text from "./Text";
 import WholeField from "./WholeField";
 
 /** A guide. A phone shows each picture with its text. A computer shows one large picture beside all the text. */
 export default function GuidePage({ id, children }: { id: string; children?: ReactNode }) {
   const { name, summary, sections, topicId } = guideById[id];
-  const pages = GUIDES.filter((l) => l.topicId === topicId);
-  const next = pages[pages.findIndex((l) => l.id === id) + 1];
+  const mark = termMarker();
   const figures = sections.flatMap((s, i) => (s.figure ? [i] : []));
   const [shown, setShown] = useState(figures[0]);
   const cites = [
@@ -44,12 +44,16 @@ export default function GuidePage({ id, children }: { id: string; children?: Rea
                 </div>
               )}
               {s.text.map((t) => (
-                <p key={t}>{t}</p>
+                <p key={t}>
+                  <Text parts={mark(t)} />
+                </p>
               ))}
               {s.points && (
                 <ul>
                   {s.points.map((p) => (
-                    <li key={p}>{p}</li>
+                    <li key={p}>
+                      <Text parts={mark(p)} />
+                    </li>
                   ))}
                 </ul>
               )}
@@ -66,12 +70,7 @@ export default function GuidePage({ id, children }: { id: string; children?: Rea
             </section>
           ))}
           <Cites cites={cites} />
-          <a
-            className="onward"
-            href={viewHref(next ? { kind: "guide", id: next.id } : { kind: "topic", id: topicId })}
-          >
-            {next ? `Next: ${next.name}` : `Back to ${TOPICS.find((t) => t.id === topicId)!.name}`}
-          </a>
+          <NextLink topic={topicId} id={id} />
         </aside>
       </div>
     </div>

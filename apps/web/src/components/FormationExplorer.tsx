@@ -10,6 +10,7 @@ import {
   isOffense,
   lineReport,
   pathToView,
+  termMarker,
   type Formation,
   type Kind,
   type Side,
@@ -19,6 +20,8 @@ import { formationHref, sitePath, viewHref } from "../lib/url";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { keepPage } from "../lib/offline";
 import Cites from "./Cites";
+import NextLink from "./NextLink";
+import Text from "./Text";
 import { rolePopup } from "./rolePopup";
 import Field, { type Selection } from "./Field";
 
@@ -271,6 +274,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
     if (player) popup = rolePopup(player);
   }
 
+  const mark = termMarker();
   return (
     <div className="screen formation">
       <div className="bar">
@@ -378,12 +382,16 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
           </p>
         </div>
         <aside id="info" aria-label="About this formation" tabIndex={0} ref={info}>
-          <p id="sum">{formation.sum}</p>
+          <p id="sum">
+            <Text parts={mark(formation.sum)} />
+          </p>
           <div className="facts">
             {FACTS[formation.side].map(([key, heading]) => (
               <div key={key}>
                 <h2>{heading}</h2>
-                <p>{formation[key]}</p>
+                <p>
+                  <Text parts={mark(formation[key] ?? "")} />
+                </p>
               </div>
             ))}
           </div>
@@ -402,6 +410,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
             </details>
           )}
           <Cites cites={formation.cites ?? []} />
+          <NextLink topic="formations" id={formation.id} />
         </aside>
       </div>
     </div>

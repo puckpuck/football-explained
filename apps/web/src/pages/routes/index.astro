@@ -5,6 +5,28 @@ import "../../styles/plays.css";
 import LessonList from "../../components/LessonList.astro";
 import RouteTree from "../../components/RouteTree";
 import Base from "../../layouts/Base.astro";
+import Facts from "../../components/Facts.astro";
+import NextLink from "../../components/NextLink";
+
+const sum = "A route is the path a receiver runs to get open. These nine are the route tree.";
+const facts = [
+  {
+    title: "Where routes go",
+    text: "A route is short, middle, or deep. It can turn inside, toward the middle of the field, or outside, toward the sideline. The turn is called the break.",
+  },
+  {
+    title: "Why timing matters",
+    text: "The quarterback often throws before the receiver turns. The ball and the receiver arrive together.",
+  },
+  {
+    title: "How routes work together",
+    text: "A concept is two or more routes that put one defender in a bind. If he covers one, the other is open. The quarterback reads him, which means he watches him to choose where to throw.",
+  },
+  {
+    title: "Where to start",
+    text: "Learn the slant and the flat. Then see them work together in slant-flat.",
+  },
+];
 ---
 
 <Base
@@ -28,38 +50,12 @@ import Base from "../../layouts/Base.astro";
         </div>
       </div>
       <aside id="info" aria-label="How passing plays work" tabindex="0">
-        <p id="sum">A route is the path a receiver runs to get open. These nine are the route tree.</p>
-        <div class="facts">
-          <div>
-            <h2>Where routes go</h2>
-            <p>
-              A route is short, middle, or deep. It can turn inside, toward the middle of the field, or
-              outside, toward the sideline. The turn is called the break.
-            </p>
-          </div>
-          <div>
-            <h2>Why timing matters</h2>
-            <p>
-              The quarterback often throws before the receiver turns. The ball and the receiver arrive
-              together.
-            </p>
-          </div>
-          <div>
-            <h2>How routes work together</h2>
-            <p>
-              A concept is two or more routes that put one defender in a bind. If he covers one, the other is
-              open. The quarterback reads him, which means he watches him to choose where to throw.
-            </p>
-          </div>
-          <div>
-            <h2>Where to start</h2>
-            <p>Learn the slant and the flat. Then see them work together in slant-flat.</p>
-          </div>
-        </div>
+        <Facts sum={sum} facts={facts} />
         <p class="note">
           These are teaching drawings made for this site. The numbers are a common system, and some teams use
           another one.
         </p>
+        <NextLink topic="routes" />
       </aside>
     </div>
   </div>

@@ -123,20 +123,6 @@
   color: var(--bg);
   font-weight: 600;
 }
-.onward {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  margin-top: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.onward:hover {
-  border-color: var(--border-strong);
-}
 .list-title {
   margin: 0 0 0.4rem;
   font-size: 1rem;

@@ -9,6 +9,7 @@ import {
   type Penalty,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
+import NextLink from "./NextLink";
 import SignalDrawing from "./SignalDrawing";
 
 const GROUPS = [...new Set(PENALTIES.map((p) => p.group))];
@@ -132,6 +133,7 @@ export default function PenaltyFinder({ children }: { children?: ReactNode }) {
           {!all && !found.length && (
             <p>Nothing matches “{text}”. Try one word, such as “holding”, or look for his signal.</p>
           )}
+          <NextLink topic="penalties" />
         </aside>
       </div>
     </div>
