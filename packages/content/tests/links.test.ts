@@ -36,6 +36,7 @@ describe("defined words", () => {
       "Run the curl-flat concept.",
       "The holder kneels there.",
       "A nickel back covers him.",
+      "The fifth defensive back is a safety.",
     ])
       expect(marked(text), text).toEqual([]);
     expect(marked("On third down, he runs to the flat.")).toEqual(["down: third down", "flat: flat"]);

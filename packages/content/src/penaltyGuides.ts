@@ -58,6 +58,27 @@ export const PENALTY_GUIDES: Guide[] = [
         rules: ["14-1-2"],
       },
       {
+        heading: "Where the yards start",
+        text: [
+          "Before the snap and on a pass, the yards usually count from where the play started. On a run, a foul by the defense usually counts from where the run ended. After a catch, the play counts as a run.",
+          "So an 8-yard run with a face mask foul moves the ball 23 yards: 8 for the run, and 15 for the foul.",
+          "If the offense holds past the line on a run, the yards count from the foul or from the end of the run, whichever is worse for the offense.",
+        ],
+        figure: {
+          alt: "Blue runs 8 yards from its own 45 to Gold's 47. The 15-yard penalty is added there, and the ball goes to Gold's 32.",
+          crop: [35, 85],
+          marks: [
+            { type: "band", from: 45, to: 53, as: "zone", label: "Run +8" },
+            { type: "band", from: 53, to: 68, as: "gain", label: "Foul +15" },
+            { type: "line", yard: 45, as: "plain", label: "Before" },
+            { type: "line", yard: 68, as: "scrimmage" },
+            { type: "line", yard: 78, as: "gain" },
+            { type: "spot", yard: 68 },
+          ],
+        },
+        rules: ["8-6-1", "14-3-6", "14-4-1", "14-4-2"],
+      },
+      {
         heading: "Half the distance",
         text: [
           "A penalty can't move the ball more than half the way to the goal line. From the 8, a 15-yard penalty moves it only 4 yards.",

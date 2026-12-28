@@ -42,17 +42,21 @@ the defense on a kick. After those, the down and line to gain stay the same, unl
 
 ## During a run or block
 
-| Foul                                                    | Cost                                           | Signal                                                 | Usual culprit                         | Why                                      |
-| ------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ | ------------------------------------- | ---------------------------------------- |
-| Offensive holding [12-1-3]                              | 10 yards                                       | Grab wrist, fist closed (S11)                          | Linemen, tight ends, blockers outside | Defenders must be free to reach the ball |
-| Illegal block in the back [12-1-3]                      | 10 yards                                       | No drawing of its own                                  | Kick return blockers                  | A hit from behind is dangerous           |
-| Illegal use of hands (to head or neck) [12-1-3, 12-1-7] | Offense 10; defense 5 and automatic first down | Grab wrist, hand open (S12)                            | Linemen on both sides                 | Head safety                              |
-| Face mask [12-2-15]                                     | 15; automatic first down if by defense         | Grasping motion near face (S33)                        | Tacklers                              | Neck injuries                            |
-| Horse-collar tackle [12-2-16]                           | 15 and automatic first down                    | Personal foul: wrist strike overhead (S10)             | Defenders chasing from behind         | Leg injuries                             |
-| Hip-drop tackle [12-2-18]                               | 15 and automatic first down                    | Personal foul (S10)                                    | Tacklers                              | Leg injuries                             |
-| Chop block (one high, one low) [12-2-5]                 | 15                                             | Personal foul, then hands strike sides of thighs (S27) | Offensive linemen                     | Knee injuries                            |
-| Unnecessary roughness [12-2-8]                          | 15; automatic first down if by defense         | Personal foul (S10)                                    | Either team, often late hits          | Safety                                   |
-| Impermissible use of the helmet [12-2-10]               | 15; automatic first down if by defense         | Personal foul (S10)                                    | Either team                           | Head and neck safety                     |
+| Foul                                                                                    | Cost                                           | Signal                                                              | Usual culprit                         | Why                                      |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| Offensive holding [12-1-3]                                                              | 10 yards                                       | Grab wrist, fist closed (S11)                                       | Linemen, tight ends, blockers outside | Defenders must be free to reach the ball |
+| Illegal block in the back [12-1-3]                                                      | 10 yards                                       | No drawing of its own                                               | Kick return blockers                  | A hit from behind is dangerous           |
+| Illegal use of hands (to head or neck) [12-1-3, 12-1-7]                                 | Offense 10; defense 5 and automatic first down | Grab wrist, hand open (S12)                                         | Linemen on both sides                 | Head safety                              |
+| Face mask [12-2-15]                                                                     | 15; automatic first down if by defense         | Personal foul, then grasping motion near face (S10, S33)            | Tacklers                              | Neck injuries                            |
+| Horse-collar tackle [12-2-16]                                                           | 15 and automatic first down                    | Personal foul: wrist strike overhead (S10)                          | Defenders chasing from behind         | Leg injuries                             |
+| Hip-drop tackle [12-2-18]                                                               | 15 and automatic first down                    | Personal foul (S10)                                                 | Tacklers                              | Leg injuries                             |
+| Chop block (one high, one low) [12-2-5]                                                 | 15                                             | Personal foul, then hands strike sides of thighs (S27)              | Offensive linemen                     | Knee injuries                            |
+| Clipping (from behind, below the waist) [12-2-1]                                        | 15                                             | Personal foul, then one hand strikes the back of the calf (S27)     | Kick return blockers                  | Knee injuries from an unseen hit         |
+| Blindside block (blocker moves toward or along his own end line and hits hard) [12-2-7] | 15                                             | Personal foul (S10)                                                 | Kick return blockers                  | The opponent doesn't see it              |
+| Block below the waist, where it is not allowed [12-2-4]                                 | 15                                             | Personal foul, then both hands strike the front of the thighs (S27) | Receivers and backs                   | Knee injuries                            |
+| Tripping [12-2-14]                                                                      | 15; automatic first down if by defense         | Right foot taps the back of the left heel (S30)                     | Linemen, tacklers                     | A fall at full speed                     |
+| Unnecessary roughness [12-2-8]                                                          | 15; automatic first down if by defense         | Personal foul (S10)                                                 | Either team, often late hits          | Safety                                   |
+| Impermissible use of the helmet [12-2-10]                                               | 15; automatic first down if by defense         | Personal foul (S10)                                                 | Either team                           | Head and neck safety                     |
 
 ## During a pass
 
@@ -64,7 +68,7 @@ the defense on a kick. After those, the down and line to gain stay the same, unl
 | Offensive pass interference [8-5]                                           | 10 yards                                                                                                  | Same (S17)                                                | Receivers pushing off       | Same                                            |
 | Ineligible receiver downfield (more than 1 yard before the pass) [8-3-1]    | 5                                                                                                         | Right hand on top of cap (S19)                            | Linemen on RPOs and screens | The defense must know who can catch             |
 | Intentional grounding [8-2-1]                                               | Loss of down and 10 yards, or the spot of the pass if farther back; safety if in own end zone             | Arms waved diagonally (S16), then hands behind head (S23) | Quarterbacks                | A passer can't dodge a sack by throwing it away |
-| Illegal forward pass (beyond the line, or a second one) [8-1-2]             | 5 and loss of down                                                                                        | Hand waved behind back (S15)                              | Quarterbacks                | One forward pass a play, from behind the line   |
+| Illegal forward pass (beyond the line, or a second one) [8-1-2]             | 5 from **where he threw** and loss of down; for a second pass, 5 from the previous spot                   | Hand waved behind back, then hands behind head (S15, S23) | Quarterbacks                | One forward pass a play, from behind the line   |
 | Roughing the passer [12-2-11]                                               | 15 and automatic first down                                                                               | Personal foul, then throwing arm (S10)                    | Edge rushers, linemen       | A throwing quarterback can't protect himself    |
 
 **Grounding does not apply** when the passer is outside the pocket and the ball reaches the line of scrimmage
@@ -90,6 +94,24 @@ the defense on a kick. After those, the down and line to gain stay the same, unl
 | Disqualification                                                          | Player leaves the game                 | Thumb motion (S29)         | For flagrant acts                                       |
 
 **Why:** to keep order. **Usual culprit:** anyone, often after a big play.
+
+## Where the yards are measured from
+
+- **Before or at the snap:** from where the ball is, or was, snapped [14-4-1].
+- **During a pass play:** usually from the previous spot, where the play started [8-6-1].
+- **During a run that ends past the line:** a foul by the defense counts from where the run ended [14-3-5, 14-3-6,
+  14-4-2]. An 8-yard run with a face mask foul moves the ball 23 yards. If the run ends behind the line, it counts from
+  the previous spot.
+- **A foul by the offense during a run** counts from the foul or the end of the run, whichever is farther back. Behind the
+  line, it counts from the previous spot [14-3-6].
+- **After a change of possession**, such as a kick return, the team with the ball starts with first and 10 [14-1-2, Item 6].
+  A foul by the returning team behind the end of the run counts from the foul [14-3-6].
+
+**Details:** a horse-collar tackle is legal on a runner in the pocket [12-2-16]. A lineman who keeps a legal block going
+can be more than 1 yard downfield [8-3-1]. Near the line, clipping above the knee is legal for the offense, with an
+exception [12-2-1]. On a play from scrimmage, a block below the waist is legal only in the tight end box [12-2-4].
+
+**No signal:** the rulebook has none for running into the kicker or an illegal block in the back.
 
 ## Accept, decline, offset
 

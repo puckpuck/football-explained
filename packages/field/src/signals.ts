@@ -18,6 +18,7 @@ interface Pose {
   left: Arm;
   /** Where a leg ends, when he lifts it. */
   foot?: Point;
+  rightFoot?: Point;
   /** Lines that show movement. Each ends in an arrow. */
   moves?: Point[][];
   /** Short lines around a hand that comes toward the reader. */
@@ -50,12 +51,12 @@ export const POSES: Record<string, Pose> = {
     left: { elbow: [8, 11.6], hand: [3.6, 14.8] },
   },
   "grab-wrist-fist": {
-    right: { elbow: [-5.8, 11.4], hand: [0.4, 6.6], shape: "fist" },
-    left: { elbow: [5.8, 12.6], hand: [-1.4, 9], shape: "open" },
+    right: { elbow: [-6, 12.6], hand: [1, 9], shape: "fist" },
+    left: { elbow: [6, 13], hand: [-1.4, 10.4], shape: "open" },
   },
   "grab-wrist-open": {
-    right: { elbow: [-5.8, 11.6], hand: [0.6, 6.4], shape: "palm" },
-    left: { elbow: [5.8, 12.8], hand: [-1.4, 9.8], shape: "open" },
+    right: { elbow: [-6, 13], hand: [1, 9.6], shape: "palm" },
+    left: { elbow: [6, 13.4], hand: [-1.4, 11], shape: "open" },
   },
   "both-hands-forward": {
     right: { elbow: [-6.2, 11.6], hand: [-4.8, 8], shape: "palm" },
@@ -102,6 +103,41 @@ export const POSES: Record<string, Pose> = {
       [
         [9.4, 17],
         [5.8, 17],
+      ],
+    ],
+  },
+  "front-thigh-strike": {
+    right: { elbow: [-6.4, 11.4], hand: [-2, 17.2] },
+    left: { elbow: [6.4, 11.4], hand: [2, 17.2] },
+    moves: [
+      [
+        [-2, 11.6],
+        [-2, 15.4],
+      ],
+      [
+        [2, 11.6],
+        [2, 15.4],
+      ],
+    ],
+  },
+  "calf-strike": {
+    right: { elbow: [-6.2, 13], hand: [-3.6, 19.4] },
+    left: DOWN.left,
+    moves: [
+      [
+        [-9.4, 19.4],
+        [-5.6, 19.4],
+      ],
+    ],
+  },
+  "heel-tap": {
+    right: DOWN.right,
+    left: DOWN.left,
+    rightFoot: [0.4, 20.6],
+    moves: [
+      [
+        [-6.4, 21.4],
+        [-2.2, 21.4],
       ],
     ],
   },
@@ -232,7 +268,7 @@ export function drawSignal(id: string): Shape[] {
   ];
   return [
     ...drawn(true),
-    ...leg([-1.9, 15.6], [-2, 22]),
+    ...leg([-1.9, 15.6], pose.rightFoot ?? [-2, 22]),
     ...leg([1.9, 15.6], pose.foot ?? [2, 22]),
     {
       type: "rect",

@@ -1,4 +1,5 @@
 export * from "./scene";
+export * from "./foul";
 export * from "./shapes";
 export * from "./signals";
 export * from "./motion";

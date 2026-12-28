@@ -1,20 +1,21 @@
 ---
 import "../../styles/explorer.css";
 import "../../styles/guide.css";
+import "../../styles/positions.css";
 import "../../styles/penalties.css";
 import {
   PENALTIES,
   PENALTY_GUIDES,
   RULES_SEASON,
-  downLabel,
+  foulSceneById,
   penaltyExample,
   signalById,
   termMarker,
-  placeName,
 } from "@football/content";
 import Cites from "../../components/Cites";
 import FlagExplorer from "../../components/FlagExplorer";
 import GuideEnd from "../../components/GuideEnd.astro";
+import FoulDiagram from "../../components/FoulDiagram";
 import GuidePage from "../../components/GuidePage";
 import GuideTabs from "../../components/GuideTabs.astro";
 import SignalDrawing from "../../components/SignalDrawing";
@@ -29,6 +30,7 @@ export const getStaticPaths = () => [
   ...PENALTY_GUIDES.map((guide) => ({ params: { id: guide.id }, props: { guide, penalty: undefined } })),
 ];
 const { penalty: p, guide } = Astro.props;
+const scene = p && foulSceneById[p.id];
 const example = p && penaltyExample(p);
 const title = p ? `${p.name} penalty explained` : guide!.name;
 const description = p
@@ -40,8 +42,7 @@ const cost =
   p &&
   [
     `${p.cost}.`,
-    example &&
-      `For example, ${downLabel(example.before)} at ${placeName(example.before.yard)} becomes ${downLabel(example.after)} at ${placeName(example.after.yard)}.`,
+    example?.text,
     p.by === "either" &&
       "This example is a foul by the defense. If the offense does it, the ball moves back.",
   ]
@@ -52,6 +53,7 @@ const facts = p
       { title: "What it costs", text: cost! },
       { title: "Why it is a rule", text: p.why },
       { title: "Who usually does it", text: `${p.who}.` },
+      ...(p.signals ? [] : [{ title: "The signal", text: "The rulebook shows no signal for this foul." }]),
       ...(p.note ? [{ title: "Good to know", text: p.note }] : []),
     ].map(({ title, text }) => ({ title, parts: mark(text) }))
   : [];
@@ -88,7 +90,8 @@ const also = [{ id: "basics", name: "Basics" }];
               </p>
             </div>
           </div>
-          <div class:list={["foul-show", { alone: !example }]}>
+          <div class:list={["foul-show", { alone: !example, drawn: scene }]}>
+            {scene && <FoulDiagram scene={scene} />}
             {p.signals && (
               <ul class="poses" aria-label="The referee's signal">
                 {p.signals.map((id, i) => (

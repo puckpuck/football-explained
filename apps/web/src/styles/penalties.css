@@ -120,6 +120,13 @@
   font-weight: 600;
   text-decoration: none;
 }
+.foul-diagram {
+  margin: 0;
+}
+.foul-diagram figcaption {
+  margin-top: 0.5rem;
+  line-height: 1.45;
+}
 .poses {
   display: flex;
   gap: 0.7rem;
@@ -157,6 +164,20 @@
   }
   .foul .poses li {
     flex: 0 1 260px;
+  }
+  /* The players on the left, the signal on the right, and the cost below. */
+  .foul .foul-show.drawn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  .foul .drawn .whole {
+    grid-column: 1 / -1;
+  }
+  .foul-diagram {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .foul .foul-show.alone .poses li {
     flex-basis: 420px;
@@ -196,6 +217,13 @@
   }
   .foul .poses {
     margin: 0.7rem 0;
+  }
+  .screen .stage .foul-diagram .field {
+    position: relative;
+    top: 0;
+  }
+  .foul-diagram {
+    margin-bottom: 0.9rem;
   }
   .foul .poses li {
     flex: 1;

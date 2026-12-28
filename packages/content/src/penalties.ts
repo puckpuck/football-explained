@@ -28,7 +28,16 @@ export interface Penalty {
   /** Ids of signals, in the order he makes them. Leave it out when the research has none. */
   signals?: string[];
   /** Where the example play starts, when the usual one doesn't fit. */
-  example?: { down?: number; toGo?: number; /** Yards from the line to a foul's spot. */ spot?: number };
+  example?: {
+    down?: number;
+    toGo?: number;
+    /** The ball moves this many yards past the line, to the spot of the foul. */
+    spot?: number;
+    /** The yards of the penalty count from here, in yards past the line. */
+    start?: { yards: number; how: "run" | "throw" };
+    /** A foul by the team that returns a kick: where it happened, and where the run ended. */
+    kickReturn?: { foul: number; end: number };
+  };
   /** False when the cost can't be shown as a move from one down to the next. */
   drawn?: false;
   rules: string[];
@@ -184,7 +193,7 @@ export const PENALTIES: Penalty[] = [
   {
     id: "offensive-pass-interference",
     name: "Offensive pass interference",
-    words: "opi pi push off pick",
+    words: "opi pi push off pick play rub",
     group: "During a pass",
     by: "offense",
     cost: "10 yards",
@@ -237,6 +246,7 @@ export const PENALTIES: Penalty[] = [
     why: "The defense must know who can catch the ball. A lineman far down the field looks like a run.",
     who: "Offensive linemen, on short screens and on plays that can be a run or a pass",
     signals: ["one-hand-on-head"],
+    note: "A lineman may go farther if he started a block within 1 yard of the line and keeps that block going.",
     rules: ["8-3-1"],
   },
   {
@@ -267,7 +277,9 @@ export const PENALTIES: Penalty[] = [
     what: "The quarterback throws from past the line, or the offense throws forward twice in one play.",
     why: "Each play allows one forward pass, from behind the line.",
     who: "Quarterbacks who run and then decide to throw",
-    signals: ["hand-behind-back"],
+    signals: ["hand-behind-back", "hands-behind-head"],
+    example: { start: { yards: 3, how: "throw" } },
+    note: "From past the line, the 5 yards count from where he threw. For a second pass, they count from where the play started.",
     rules: ["8-1-2"],
   },
   {
@@ -290,13 +302,12 @@ export const PENALTIES: Penalty[] = [
     words: "hands to the face neck head",
     group: "Blocking and running",
     by: "either",
-    cost: "5 or 10 yards",
+    cost: "5 yards and a first down, or 10 yards if the offense does it",
     yards: 5,
     autoFirst: true,
     what: "A player pushes an opponent's head or neck with his hands.",
     why: "It protects the head and neck.",
     who: "Linemen on both sides",
-    note: "The defense loses 5 yards and gives up a first down. The offense loses 10 yards.",
     signals: ["grab-wrist-open"],
     rules: ["12-1-3", "12-1-7"],
   },
@@ -311,6 +322,7 @@ export const PENALTIES: Penalty[] = [
     what: "A blocker hits an opponent from behind.",
     why: "A player can't protect himself from a hit that he can't see.",
     who: "Blockers on kick returns",
+    example: { kickReturn: { foul: 35, end: 40 } },
     rules: ["12-1-3"],
   },
   {
@@ -326,6 +338,67 @@ export const PENALTIES: Penalty[] = [
     who: "Offensive linemen",
     signals: ["wrist-strike", "thigh-strike"],
     rules: ["12-2-5"],
+  },
+  {
+    id: "clipping",
+    name: "Clipping",
+    words: "clip behind knee legs low",
+    group: "Blocking and running",
+    by: "offense",
+    cost: "15 yards",
+    yards: 15,
+    what: "A player blocks an opponent from behind, below the waist.",
+    why: "The opponent can't see the hit, and it can badly hurt a knee.",
+    who: "Blockers on kick returns",
+    note: "Close to the line, right after the snap, linemen may block from behind if they hit above the knee.",
+    signals: ["wrist-strike", "calf-strike"],
+    example: { kickReturn: { foul: 35, end: 40 } },
+    rules: ["12-2-1"],
+  },
+  {
+    id: "blindside-block",
+    name: "Blindside block",
+    words: "blind side peel back toward own goal",
+    group: "Blocking and running",
+    by: "offense",
+    cost: "15 yards",
+    yards: 15,
+    what: "A blocker moves sideways or back toward his own goal line, and hits an opponent hard with his helmet, forearm, or shoulder.",
+    why: "The opponent is chasing the ball the other way, so he doesn't see the hit.",
+    who: "Blockers on kick returns and long runs",
+    signals: ["wrist-strike"],
+    example: { kickReturn: { foul: 35, end: 40 } },
+    rules: ["12-2-7"],
+  },
+  {
+    id: "block-below-the-waist",
+    name: "Illegal block below the waist",
+    words: "low block cut knees legs",
+    group: "Blocking and running",
+    by: "offense",
+    cost: "15 yards",
+    yards: 15,
+    what: "A player blocks an opponent below the waist in a place or on a play where that is not allowed.",
+    why: "A low hit can badly hurt a knee.",
+    who: "Receivers and backs who block away from the line",
+    note: "On a normal play, a low block is legal only in the area around the offensive line. On a kick, it is never legal for the receiving team.",
+    signals: ["wrist-strike", "front-thigh-strike"],
+    rules: ["12-2-4"],
+  },
+  {
+    id: "tripping",
+    name: "Tripping",
+    words: "trip leg foot stick out",
+    group: "Blocking and running",
+    by: "offense",
+    cost: "15 yards, and a first down if the defense does it",
+    yards: 15,
+    what: "A player uses his leg or foot to trip an opponent.",
+    why: "A player who falls at full speed can be hurt.",
+    who: "Linemen who are beaten, and tacklers who are out of reach",
+    note: "Tripping a runner is a foul too.",
+    signals: ["heel-tap"],
+    rules: ["12-2-14"],
   },
   {
     id: "roughing-the-passer",
@@ -348,13 +421,14 @@ export const PENALTIES: Penalty[] = [
     words: "facemask helmet grab",
     group: "Dangerous hits",
     by: "either",
-    cost: "15 yards",
+    cost: "15 yards, and a first down if the defense does it",
     yards: 15,
     autoFirst: true,
-    what: "A player grabs the bars on the front of an opponent's helmet and twists, turns, or pulls.",
+    what: "A player grabs the bars on the front of an opponent's helmet and twists, turns, or pulls it.",
     why: "It can injure the neck.",
     who: "Tacklers",
-    signals: ["face-grasp"],
+    signals: ["wrist-strike", "face-grasp"],
+    example: { start: { yards: 8, how: "run" } },
     rules: ["12-2-15"],
   },
   {
@@ -370,6 +444,8 @@ export const PENALTIES: Penalty[] = [
     why: "The runner's legs can fold under him.",
     who: "Defenders who chase a runner from behind",
     signals: ["wrist-strike"],
+    example: { start: { yards: 8, how: "run" } },
+    note: "It is legal against a runner who is still in the pocket.",
     rules: ["12-2-16"],
   },
   {
@@ -385,6 +461,7 @@ export const PENALTIES: Penalty[] = [
     why: "It can injure the legs.",
     who: "Tacklers beside or behind a runner",
     signals: ["wrist-strike"],
+    example: { start: { yards: 8, how: "run" } },
     rules: ["12-2-18"],
   },
   {
@@ -393,13 +470,14 @@ export const PENALTIES: Penalty[] = [
     words: "late hit personal foul out of bounds",
     group: "Dangerous hits",
     by: "either",
-    cost: "15 yards",
+    cost: "15 yards, and a first down if the defense does it",
     yards: 15,
     autoFirst: true,
     what: "A hit that the play did not need, such as one on a player who is already down or out of bounds.",
     why: "It keeps players safe when they are not expecting contact.",
     who: "Either team, often on a late hit",
     signals: ["wrist-strike"],
+    example: { start: { yards: 8, how: "run" } },
     rules: ["12-2-8"],
   },
   {
@@ -408,7 +486,7 @@ export const PENALTIES: Penalty[] = [
     words: "lowering the head targeting spearing impermissible",
     group: "Dangerous hits",
     by: "either",
-    cost: "15 yards",
+    cost: "15 yards, and a first down if the defense does it",
     yards: 15,
     autoFirst: true,
     what: "A player lowers his head and hits an opponent with his helmet.",
@@ -529,7 +607,7 @@ export const PENALTIES: Penalty[] = [
     words: "taunting celebration fight punch ejection",
     group: "Conduct",
     by: "either",
-    cost: "15 yards",
+    cost: "15 yards, and a first down if the defense does it",
     yards: 15,
     autoFirst: true,
     what: "Behavior that breaks the rules without being part of a play: taunting, abuse, or too much celebration.",
@@ -557,6 +635,10 @@ const wordsOf = (text: string) =>
 /** "arms" finds "arm", and "holding" finds "hold". */
 const stem = (word: string) => (word.length > 4 ? word.replace(/(ing|s|ed)$/, "") : word.replace(/s$/, ""));
 
+/** Section 12-2 of the rulebook lists the personal fouls. Running into the kicker is there, but it is not one. */
+const isPersonal = (p: Penalty) =>
+  p.id !== "running-into-the-kicker" && p.rules.some((r) => r.startsWith("12-2-"));
+
 /** Fouls that match every word, best first. An empty search gives them all, in order. */
 export function searchPenalties(text: string): Penalty[] {
   const words = wordsOf(text).map(stem);
@@ -565,7 +647,7 @@ export function searchPenalties(text: string): Penalty[] {
     const signals = (p.signals ?? []).map((id) => `${signalById[id].name} ${signalById[id].words}`);
     const fields: [string, number][] = [
       [p.name, 4],
-      [p.words ?? "", 3],
+      [`${p.words ?? ""} ${isPersonal(p) ? "personal foul" : ""}`, 3],
       [signals.join(" "), 2],
       [`${p.what} ${p.who} ${p.group}`, 1],
     ];
@@ -592,51 +674,94 @@ export interface DownState {
 }
 
 const ORDINALS = ["1st", "2nd", "3rd", "4th"];
-export const downLabel = ({ down, toGo }: DownState) => `${ORDINALS[down - 1]} & ${toGo}`;
+/** "3rd & 6". Close to the end zone the goal line is the line to gain, as in "1st & goal". */
+export const downLabel = ({ down, toGo, yard }: DownState) =>
+  `${ORDINALS[down - 1]} & ${yard + toGo >= 100 ? "goal" : toGo}`;
 
 /** A place on the field, for use in a sentence. */
 export const placeName = (yard: number) => spotName(yard).replace(/^own /, "Blue's own ");
 
-/** Where the ball goes after the foul. Blue has the ball, and "either" means a foul by Gold. */
-export function enforce(p: Penalty, before: DownState): DownState {
-  const { down, toGo, yard } = before;
+/**
+ * Where the ball goes after the foul. Blue has the ball, and "either" means a foul by Gold. `start` is how far past
+ * the line the yards are counted from.
+ */
+export function enforce(p: Penalty, before: DownState, start = 0): DownState {
+  const { down, toGo } = before;
+  const yard = before.yard + start;
+  const lineToGain = before.yard + toGo;
   if (p.by === "offense") {
     // A penalty never takes more than half the way to the goal line (14-2-1).
-    const back = Math.min(p.yards ?? 0, yard / 2);
-    return { down: p.lossOfDown ? down + 1 : down, toGo: toGo + back, yard: yard - back };
+    const after = yard - Math.min(p.yards ?? 0, yard / 2);
+    return { down: p.lossOfDown ? down + 1 : down, toGo: lineToGain - after, yard: after };
   }
-  const gain = p.example?.spot ?? Math.min(p.yards ?? 0, (100 - yard) / 2);
-  const after = yard + gain;
-  if (p.autoFirst || gain >= toGo) return { down: 1, toGo: Math.min(10, 100 - after), yard: after };
-  return { down, toGo: toGo - gain, yard: after };
+  const after = yard + (p.example?.spot ?? Math.min(p.yards ?? 0, (100 - yard) / 2));
+  if (p.autoFirst || after >= lineToGain) return { down: 1, toGo: Math.min(10, 100 - after), yard: after };
+  return { down, toGo: lineToGain - after, yard: after };
 }
 
-export function penaltyExample(
-  p: Penalty,
-): { before: DownState; after: DownState; figure: FieldFigure } | null {
+export interface PenaltyExample {
+  after: DownState;
+  /** The example in a sentence or two. */
+  text: string;
+  figure: FieldFigure;
+}
+
+export function penaltyExample(p: Penalty): PenaltyExample | null {
   if (p.drawn === false) return null;
+  if (p.example?.kickReturn) return returnExample(p, p.example.kickReturn);
   const before = { down: p.example?.down ?? 2, toGo: p.example?.toGo ?? 7, yard: 45 };
-  const after = enforce(p, before);
-  const gain = after.yard - before.yard;
+  const start = p.example?.start;
+  const from = before.yard + (start?.yards ?? 0);
+  const after = enforce(p, before, start?.yards);
+  const change = after.yard - from;
+  const now = `${downLabel(after)} at ${placeName(after.yard)}`;
+  const then = `${downLabel(before)} at ${placeName(before.yard)}`;
+  const text = !start
+    ? `For example, ${then} becomes ${now}.`
+    : start.how === "run"
+      ? `For example, on ${then}, Blue runs for ${start.yards} yards. The ${change} yards are added where the run ended, so the ball moves ${start.yards + change} yards in all. It is ${now}.`
+      : `For example, on ${then}, he throws from ${start.yards} yards past the line. The ${-change} yards count from there. It is ${now}.`;
   return {
-    before,
     after,
+    text,
     figure: {
-      alt: `The ball moves from ${spotName(before.yard)} to ${spotName(after.yard)}. ${downLabel(before)} becomes ${downLabel(after)}.`,
+      alt: text,
       marks: [
         {
           type: "band",
-          from: before.yard,
+          from,
           to: after.yard,
           as: "gain",
-          label: `${gain > 0 ? "+" : "−"}${Math.abs(gain)}`,
+          label: `${change > 0 ? "+" : "−"}${Math.abs(change)}`,
         },
         { type: "line", yard: before.yard, as: "plain", label: "Before" },
+        ...(start ? [{ type: "path", from: before.yard, to: from, how: "run" } as const] : []),
         { type: "line", yard: after.yard, as: "scrimmage" },
         { type: "line", yard: after.yard + after.toGo, as: "gain" },
       ],
       ball: after.yard,
-      crop: gain > 20 ? [35, 95] : [25, 75],
+      crop: change > 20 ? [35, 95] : start?.how === "run" ? [35, 85] : [25, 75],
+    },
+  };
+}
+
+/** After a kick changes hands, the team with the ball starts with 1st & 10 behind the foul (14-1-2, 14-3-6). */
+function returnExample(p: Penalty, { foul, end }: { foul: number; end: number }): PenaltyExample {
+  const after = { down: 1, toGo: 10, yard: foul - Math.min(p.yards ?? 0, foul / 2) };
+  const text = `For example, Blue runs a kick back to ${placeName(end)}, but the foul was at ${placeName(foul)}. The ${foul - after.yard} yards count from the foul, so Blue starts with ${downLabel(after)} at ${placeName(after.yard)}.`;
+  return {
+    after,
+    text,
+    figure: {
+      alt: text,
+      marks: [
+        { type: "band", from: foul, to: after.yard, as: "gain", label: `−${foul - after.yard}` },
+        { type: "path", from: 5, to: end, how: "run" },
+        { type: "line", yard: foul, as: "plain", label: "Foul" },
+        { type: "line", yard: after.yard, as: "scrimmage" },
+      ],
+      ball: after.yard,
+      crop: [0, 50],
     },
   };
 }

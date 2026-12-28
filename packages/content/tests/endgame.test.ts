@@ -4,6 +4,7 @@ import {
   GOOD_WAY,
   GUIDES,
   choicesFor,
+  downText,
   endgameFigure,
   endgameSummary,
   kickLength,
@@ -72,6 +73,18 @@ describe("the end of a game", () => {
     expect(steps.map((s) => s.after.seconds)).toEqual([34, 19, 13, 3, 3]);
     expect(kickLength(endOf(steps))).toBe(34);
     expect(endOf(steps).end).toBe("kick");
+  });
+
+  it("says goal, and draws no yellow line, when the goal line is the line to gain", () => {
+    const steps = playEndgame(["middle", "timeout", "middle", "hurry", "middle"]);
+    expect(endOf(steps).yard).toBe(96);
+    expect(downText(endOf(steps))).toBe("1st & goal");
+    for (const path of PATHS) {
+      const state = playEndgame(path).at(-1)!.after;
+      expect(state.lineToGain, path.join()).toBeLessThanOrEqual(100);
+      for (const m of endgameFigure(playEndgame(path)).marks)
+        if (m.type === "line" && m.as === "gain") expect(m.yard).toBeLessThan(100);
+    }
   });
 
   it("never offers a kick while the clock runs", () => {

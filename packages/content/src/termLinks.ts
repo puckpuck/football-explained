@@ -12,6 +12,9 @@ interface Spelling {
   after?: string;
 }
 const SPELLINGS: Record<string, Spelling> = {
+  "safety-score": { words: "safety", before: "(?:it is|scores|scored|gives up) a " },
+  "safety-position": { words: "(?:free|strong) safet(?:y|ies)" },
+  screen: { words: "screen pass(?:es)?|(?:short|back|bubble|tunnel) screens?" },
   penalty: { words: "penalt(?:y|ies)" },
   "loss-of-down": { words: "loss of down|lost down" },
   down: { words: "(?:first|second|third|fourth|early) downs?" },

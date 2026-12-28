@@ -132,6 +132,7 @@ export default function PenaltyFinder({ children, end }: Partial<Record<"childre
           {!all && !found.length && (
             <p>Nothing matches “{text}”. Try one word, such as “holding”, or look for his signal.</p>
           )}
+          <p className="note">This list covers the common fouls, not every foul in the rulebook.</p>
           {end}
         </aside>
       </div>

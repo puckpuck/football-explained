@@ -101,6 +101,8 @@ interface FieldProps {
   play?: { motion: Motion; time: number; zones: boolean };
   /** Leave out the line that explains the line rules. */
   hideLineRule?: boolean;
+  /** Leave out the ball on the line, because `arrows` draws it somewhere else. */
+  hideBall?: boolean;
   /** The part of the field to show, when it is not the usual one. */
   view?: Box;
   /** Turns each player into a link. Use this or `onSelect`. */
@@ -113,7 +115,7 @@ interface FieldProps {
 
 export default function Field(props: FieldProps) {
   const { formation, opponent, highlight, focus, arrows, linkFor, selection = null, onSelect, popup } = props;
-  const { highlightOpponent, play, hideLineRule, view } = props;
+  const { highlightOpponent, play, hideLineRule, hideBall, view } = props;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -129,6 +131,7 @@ export default function Field(props: FieldProps) {
     scene.ground = scene.ground.filter((s) => s.type !== "text");
   }
   if (hideLineRule) scene.lineRule = null;
+  if (hideBall) scene.under = scene.under.filter((s) => s.type !== "ellipse" || s.fill !== BALL_SHAPE.fill);
   if (play) {
     scene.view = play.motion.view;
     const places = play.motion.places(play.time);

@@ -122,3 +122,11 @@ test("the reader accepts or declines, and sees both outcomes side by side", asyn
   await expect(page).toHaveURL(/play=free-play$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a foul with a drawing shows the players, the signal, and the cost", async ({ page }) => {
+  await page.goto("penalties/offensive-holding/");
+  await expect(page.locator(".foul-diagram .field")).toBeVisible();
+  await expect(page.locator(".foul-diagram figcaption")).toContainText("The ring marks");
+  await expect(page.locator(".poses svg")).toBeVisible();
+  await expect(page.locator(".foul-show .whole")).toBeVisible();
+});

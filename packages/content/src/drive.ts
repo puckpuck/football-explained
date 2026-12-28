@@ -35,7 +35,8 @@ export const DRIVE: DrivePlay[] = [
     to: 30,
     result: "Blue catches the kick at its own 8 and runs it back to its own 30.",
     why: "A kickoff starts the game, the second half, and play after most scores. Gold kicks from its own 35, so Blue starts far from the end zone it wants to reach.",
-    learn: "“Own 30” means 30 yards from the goal line that Blue defends. Blue has 70 yards to go.",
+    learn:
+      "“Own 30” means 30 yards from the goal line that Blue defends. Blue has 70 yards to go. Here Blue moves from left to right, as on TV. In the drawings of single plays, the offense moves up the screen.",
   },
   {
     id: "first-run",

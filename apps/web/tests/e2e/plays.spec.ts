@@ -87,7 +87,8 @@ test("a player in a play opens the same popup as in Formations", { tag: "@safari
   await expect(page.getByRole("dialog")).toContainText("Slot receiver");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await page.getByRole("link", { name: "Cover 2", exact: true }).click();
+  // The words "Cover 2" in the text are a defined word, not the link to the page.
+  await page.locator("a:not(.term)", { hasText: /^Cover 2$/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cover 2");
 });
 
