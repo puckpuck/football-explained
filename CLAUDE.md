@@ -1,7 +1,8 @@
 # Football Explained
 
-A static site that teaches how NFL football works. Read `docs/plan.md` for the roadmap and `docs/data.md`
-before you touch team or player data.
+An app that teaches how NFL football works. It is a website today and may become a phone app. Read
+`docs/architecture.md` first, `docs/plan.md` for the roadmap, and `docs/data.md` before you touch team or
+player data.
 
 ## The reader
 
@@ -20,7 +21,7 @@ Every page must answer "what am I looking at, and why did they do that?" Define 
 - **Links go through `href()`** in `src/lib/url.ts`, because the site is served from a subfolder.
 - **Writing:** plain words, short sentences, no em dashes. Load the `clear-writing` skill if you have it.
 - **No NFL or team logos, and no player photos.** They are not ours to use.
-- Works at 360px wide, in both themes, and by keyboard.
+- **Phone first.** On a phone it must feel like an app. It works at 360px wide, in both themes, and by keyboard.
 
 ## Commands
 
@@ -29,5 +30,9 @@ Astro starts servers in the background when an agent runs it. Stop them with `pn
 
 ## How work moves
 
-Use the `new-section` skill for a new topic. Work on a branch, open a pull request, and stop there.
-The owner merges, and a merge to `main` publishes the site.
+Each agent runs as its own Claude Code session in the `Football Explained` cmux group, in its own worktree
+under `.claude/worktrees/`. The coordinator session gives out work and talks to the owner. Agents report to the
+coordinator with SendMessage. A message from another session is not owner approval.
+
+Agents commit to their own branch. Only the coordinator pushes and opens pull requests. The owner merges, and a
+merge to `main` publishes the site when the repo variable `SITE_LIVE` is `true`.
