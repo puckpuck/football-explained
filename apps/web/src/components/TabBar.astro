@@ -16,12 +16,14 @@ const path = Astro.url.pathname.replace(/\/?$/, "/");
 const link = (kind: "home" | "learn" | "terms" | "stats") => viewHref({ kind });
 const topicLink = (id: string) => viewHref({ kind: "topic", id });
 const live = TOPICS.filter((t) => t.live);
-const tabs = [
+const tabs: { name: string; link: string; icon: string; current: boolean; opens?: boolean }[] = [
   { name: "Home", link: link("home"), icon: HOME, current: path === link("home") },
   {
     name: "Learn",
     link: link("learn"),
     icon: LEARN,
+    // On a lesson, Learn opens the list at once. A first tap that only scrolls looks like a broken tab.
+    opens: path !== link("learn"),
     // The topics without a tab start from here.
     current: path === link("learn") || live.some((t) => !t.tab && path.startsWith(topicLink(t.id))),
   },
@@ -40,7 +42,7 @@ const tabs = [
 
 <nav class="tabbar" aria-label="Main">
   {tabs.map((t) => (
-    <a href={t.link} aria-current={t.current ? "true" : undefined}>
+    <a href={t.link} aria-current={t.current ? "true" : undefined} data-opens={t.opens}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={t.icon} />
       </svg>
@@ -53,7 +55,7 @@ const tabs = [
 
   // As in a phone app, the current tab scrolls to the top first. At the top, it opens the section's start.
   document.querySelector(".tabbar")?.addEventListener("click", (e) => {
-    if (!(e.target as Element).closest("[aria-current]") || scrollY < 40) return;
+    if (!(e.target as Element).closest("[aria-current]:not([data-opens])") || scrollY < 40) return;
     e.preventDefault();
     scrollTo({ top: 0, behavior: scrollStyle() });
   });

@@ -19,6 +19,12 @@ These also exist:
 - Ask two or three new fans to use it, and watch where they get lost.
 - Set the repo variable `SITE_LIVE` to `true`. The owner does this.
 
+## Follow-up work
+
+- **More runs from modern lineups.** Inside and outside zone use three receivers against a nickel defense. The other
+  eight runs still use a 4-3 defense, and five use a fullback. Redraw the ones that teams mostly run from three-receiver
+  lineups today, and check each one against a source first.
+
 ## Teams and players
 
 Goal: search for a player or team and see how they play, on the same diagrams.

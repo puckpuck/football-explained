@@ -13,4 +13,19 @@ describe("drawFoul", () => {
       expect(-py).toBeLessThan(view.top + view.height - 0.8);
     }
   });
+
+  it.each(FOUL_SCENES.filter((s) => s.ball.from))(
+    "$foul shows that the quarterback threw the ball",
+    (scene) => {
+      const { offense, defense } = drawFoul(scene).teams;
+      const { at, from } = scene.ball;
+      const qb = offense.players.find((p) => p.id === "qb")!;
+      // How far the start of the line is from a straight throw.
+      const [dx, dy] = [at[0] - qb.x, at[1] - qb.y];
+      const off = Math.abs(dx * (from![1] - qb.y) - dy * (from![0] - qb.x)) / Math.hypot(dx, dy);
+      expect(off).toBeLessThan(0.15);
+      for (const p of [...offense.players, ...defense.players])
+        if (p !== qb) expect(Math.hypot(p.x - from![0], p.y - from![1]), p.id).toBeGreaterThan(1.5);
+    },
+  );
 });

@@ -148,6 +148,13 @@ function pass(s: Endgame, gain: number, inBounds: boolean): Omit<EndgameStep, "c
       math: `${clockText(s.seconds)} is not enough`,
       text: "Time runs out during the play.",
     };
+  // Without a timeout, a spike is the only way to stop the clock, and it takes too long.
+  if (after.running && !after.timeouts && after.seconds <= LINE_UP)
+    return {
+      after: expired(after),
+      math: minus(s.seconds, CATCH),
+      text: `He is tackled in bounds, and the clock keeps running. You have no timeout, and a spike takes about ${LINE_UP} seconds, so the game ends.`,
+    };
   return {
     after,
     math: minus(s.seconds, CATCH),

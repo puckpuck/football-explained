@@ -57,6 +57,11 @@ test("every section is two taps from any page", { tag: "@safari" }, async ({ pag
   await page.locator(".learn").getByRole("link", { name: "Coverages" }).tap();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coverages and blitzes");
   await expect(bar.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "true");
+  // One tap is enough on a page that is scrolled down.
+  await page.evaluate(() => scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
+  await bar.getByRole("link", { name: "Learn" }).tap();
+  await expect(page.getByRole("heading", { level: 1, name: "Learn" })).toBeVisible();
 });
 
 test("the title and arrows stay on screen while the reader scrolls", async ({ page }) => {

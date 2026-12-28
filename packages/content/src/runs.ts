@@ -92,8 +92,21 @@ const LIST: Run[] = [
         [6.5, -3.4],
         [7.1, -2],
       ],
-      defense: { "de-right": [[9.3, -0.4]], m: [[7.2, -0.6]] },
-      offense: { y: [[7.9, -1.2]] },
+      defense: {
+        "de-right": [[9.3, -0.4]],
+        m: [
+          [6.9, 2.6],
+          [7.2, -0.6],
+        ],
+      },
+      // The tackle climbs to where Mike was, and Mike has already gone around him.
+      offense: {
+        y: [[7.9, -1.2]],
+        rt: [
+          [5.2, -0.6],
+          [4.6, 1.4],
+        ],
+      },
     },
     why: "It stretches the defense from side to side until someone is out of place.",
     watch: "All five linemen run the same way at the snap, like dancers in a line.",

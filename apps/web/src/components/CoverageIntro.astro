@@ -35,7 +35,7 @@ const pictures = [
   <ul>
     {pictures.map(({ id, name, text, deep, scene }) => (
       <li>
-        <svg viewBox="-19 -15 38 19.5" role="img" aria-label={`${name}, with ${deep.length} deep`}>
+        <svg viewBox="-19 -15 38 22" role="img" aria-label={`${name}, with ${deep.length} deep`}>
           <ArrowHeads />
           <Shapes shapes={scene.ground.filter((s) => s.type !== "text")} />
           <Shapes shapes={scene.under} />

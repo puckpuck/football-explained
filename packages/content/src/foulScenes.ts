@@ -18,7 +18,7 @@ export interface FoulScene {
   at: { offense?: Record<string, Point>; defense?: Record<string, Point> };
   /** Movement to draw as arrows. */
   moves: Play["moves"];
-  /** Where the ball is. A thrown ball also has the place that it came from. */
+  /** Where the ball is. A thrown ball also has the start of its line, which points back to the quarterback. */
   ball: { at: Point; from?: Point };
   /** The part of the field to show, from its left side and its far side, in yards. */
   corner: Point;
@@ -74,9 +74,12 @@ export const FOUL_SCENES: FoulScene[] = [
     text: "The ball is still in the air. The cornerback hits the receiver before it arrives.",
     moment: "end",
     by: { team: "defense", id: "cb-right" },
-    at: { offense: { z: [12.6, 13.6] }, defense: { "cb-right": [11.1, 12.7], ss: [4.6, 16.4] } },
+    at: {
+      offense: { z: [12.6, 13.6] },
+      defense: { "cb-right": [11.1, 12.7], ss: [4.6, 16.4], m: [4.6, 7.6] },
+    },
     moves: { offense: { z: [[14.4, 17.4]] }, defense: {} },
-    ball: { from: [2.4, 6.7], at: [9.2, 15.2] },
+    ball: { from: [7.91, 6.5], at: [10, 10] },
     corner: DOWNFIELD,
   },
   {
@@ -84,9 +87,9 @@ export const FOUL_SCENES: FoulScene[] = [
     text: "The receiver pushes the cornerback away to get open, and the ball is on its way.",
     moment: "end",
     by: { team: "offense", id: "z" },
-    at: { offense: { z: [12, 13] }, defense: { "cb-right": [13.7, 13.9], ss: [4.6, 16.4] } },
+    at: { offense: { z: [12, 13] }, defense: { "cb-right": [13.7, 13.9], ss: [4.6, 16.4], m: [4.6, 7.6] } },
     moves: { offense: {}, defense: { "cb-right": [[17, 15.6]] } },
-    ball: { from: [2.4, 6.7], at: [7.6, 11] },
+    ball: { from: [7.91, 6.5], at: [9.7, 9.5] },
     corner: DOWNFIELD,
   },
   {

@@ -68,6 +68,15 @@ describe("the end of a game", () => {
     expect(PATHS.some((p) => endOf(playEndgame(p)).passes === 3)).toBe(true);
   });
 
+  it("ends the game when nothing can stop the clock in time", () => {
+    const steps = playEndgame(["middle", "timeout", "middle", "hurry", "middle"]);
+    expect(steps.at(-1)!.math).toBe("0:13 − 6 seconds = 0:07");
+    expect(endOf(steps).end).toBe("expired");
+    for (const path of PATHS)
+      for (const { after: s } of playEndgame(path))
+        if (s.running && !s.hurrying && !s.timeouts) expect(s.seconds, path.join()).toBeGreaterThan(15);
+  });
+
   it("has a good way with a short kick and no time to answer", () => {
     const steps = playEndgame(GOOD_WAY);
     expect(steps.map((s) => s.after.seconds)).toEqual([34, 19, 13, 3, 3]);

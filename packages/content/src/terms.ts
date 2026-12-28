@@ -387,7 +387,7 @@ export const TERMS: Term[] = [
     group: "Playing the game",
     see: { kind: "guide", id: "possession" },
     term: "Fumble",
-    meaning: "Losing hold of the ball while running with it. Either team can pick it up.",
+    meaning: "Losing hold of the ball after having control of it. Either team can recover it.",
   },
   {
     id: "interception",
