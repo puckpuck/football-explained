@@ -57,6 +57,17 @@ exports[`never changes a published id 1`] = `
 
 exports[`never changes a published id 2`] = `
 [
+  "snap",
+  "down",
+  "line-to-gain",
+  "drive",
+  "end-zone",
+  "turnover",
+  "turnover-on-downs",
+  "punt",
+  "field-position",
+  "touchback",
+  "fair-catch",
   "personnel",
   "formation",
   "line-of-scrimmage",

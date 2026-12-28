@@ -7,6 +7,61 @@ export interface Term {
 
 export const TERMS: Term[] = [
   {
+    id: "snap",
+    term: "Snap",
+    meaning: "The quick backward pass from the center that starts a play.",
+  },
+  {
+    id: "down",
+    term: "Down",
+    meaning: "One play, or one of the four tries to gain 10 yards.",
+  },
+  {
+    id: "line-to-gain",
+    term: "Line to gain",
+    meaning: "The spot the offense must reach for a new first down. TV shows it as a yellow line.",
+  },
+  {
+    id: "drive",
+    term: "Drive",
+    meaning: "All the plays in one team's turn with the ball.",
+  },
+  {
+    id: "end-zone",
+    term: "End zone",
+    meaning: "The 10-yard area past each goal line.",
+  },
+  {
+    id: "turnover",
+    term: "Turnover",
+    meaning: "Losing the ball by a fumble or an interception.",
+  },
+  {
+    id: "turnover-on-downs",
+    term: "Turnover on downs",
+    meaning: "Failing on fourth down, which gives the other team the ball there.",
+  },
+  {
+    id: "punt",
+    term: "Punt",
+    meaning: "A kick from the hands that gives the ball to the other team, farther away.",
+  },
+  {
+    id: "field-position",
+    term: "Field position",
+    meaning: "Where on the field a drive starts or stands.",
+  },
+  {
+    id: "touchback",
+    term: "Touchback",
+    meaning: "A dead ball behind the goal line that comes back out to a set yard line.",
+  },
+  {
+    id: "fair-catch",
+    term: "Fair catch",
+    meaning: "A returner's arm signal that he will catch the kick and not run.",
+  },
+  {
     id: "personnel",
     term: "Personnel",
     meaning:

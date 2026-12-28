@@ -18,6 +18,7 @@ it("keeps the version 1 shape", () => {
     "formations",
     "positions",
     "lessons",
+    "guides",
     "personnel",
     "terms",
     "sources",

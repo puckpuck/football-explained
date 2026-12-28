@@ -99,6 +99,8 @@ test("targets are at least 44 pixels, and form fields do not zoom the page", asy
     "",
     "formations/",
     "offline/",
+    "basics/",
+    "basics/scoring/",
     "positions/",
     "positions/guard/",
     "routes/",

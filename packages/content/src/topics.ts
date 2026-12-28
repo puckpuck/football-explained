@@ -13,7 +13,8 @@ export const TOPICS: Topic[] = [
     id: "basics",
     name: "How the game works",
     summary: "The field, downs, possession, and every way to score.",
-    live: false,
+    live: true,
+    tab: "Basics",
   },
   {
     id: "positions",

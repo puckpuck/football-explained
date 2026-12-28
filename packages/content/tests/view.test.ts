@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import {
+  DRIVE,
+  GUIDES,
   FORMATIONS,
   LESSONS,
   NO_OPPONENT,
@@ -21,6 +23,8 @@ const views: View[] = [
     { kind: "lesson", topic: l.topic, id: l.id },
     ...l.versions.map((v): View => ({ kind: "lesson", topic: l.topic, id: l.id, version: v.id })),
   ]),
+  ...DRIVE.map((p): View => ({ kind: "drive", playId: p.id })),
+  ...GUIDES.map((g): View => ({ kind: "guide", id: g.id })),
   ...FORMATIONS.flatMap((f): View[] => [
     { kind: "formation", id: f.id },
     { kind: "formation", id: f.id, opponentId: NO_OPPONENT, highlight: [f.players[0].id, f.players[1].id] },
