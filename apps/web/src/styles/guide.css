@@ -388,3 +388,12 @@
     letter-spacing: -0.01em;
   }
 }
+/* Tablets: these pages have no list on the left, so the field gets that room. */
+@media (min-width: 861px) and (max-width: 1079px) {
+  .guide .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide.drive .app {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
