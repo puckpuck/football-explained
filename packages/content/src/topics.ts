@@ -68,7 +68,7 @@ export const TOPICS: Topic[] = [
     name: "Clock and game management",
     short: "Clock",
     summary: "Timeouts, two-minute drives, and when to go for it.",
-    live: false,
+    live: true,
   },
   {
     id: "teams",

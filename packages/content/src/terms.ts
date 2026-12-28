@@ -6,10 +6,64 @@ export interface Term {
   group: TermGroup;
 }
 
-export const TERM_GROUPS = ["Playing the game", "Lining up", "Offense", "Defense"] as const;
+export const TERM_GROUPS = ["Playing the game", "The clock", "Lining up", "Offense", "Defense"] as const;
 export type TermGroup = (typeof TERM_GROUPS)[number];
 
 export const TERMS: Term[] = [
+  {
+    id: "play-clock",
+    group: "The clock",
+    term: "Play clock",
+    meaning: "The countdown to the next snap.",
+  },
+  {
+    id: "spike",
+    group: "The clock",
+    term: "Spike",
+    meaning: "Throwing the ball into the ground right after the snap to stop the clock. It costs a down.",
+  },
+  {
+    id: "kneel-down",
+    group: "The clock",
+    term: "Kneel-down",
+    meaning: "Ending a play at once, by dropping to a knee, to let the clock run.",
+  },
+  {
+    id: "victory-formation",
+    group: "The clock",
+    term: "Victory formation",
+    meaning: "The tight group that a team uses to kneel safely.",
+  },
+  {
+    id: "runoff",
+    group: "The clock",
+    term: "Runoff",
+    meaning: "Time that officials take off the clock as a penalty.",
+  },
+  {
+    id: "untimed-down",
+    group: "The clock",
+    term: "Untimed down",
+    meaning: "A play that is run with no time on the clock.",
+  },
+  {
+    id: "challenge",
+    group: "Playing the game",
+    term: "Challenge",
+    meaning: "A coach's request for a video review.",
+  },
+  {
+    id: "hurry-up",
+    group: "The clock",
+    term: "Hurry-up",
+    meaning: "Running plays without a huddle to save time.",
+  },
+  {
+    id: "field-goal-range",
+    group: "Playing the game",
+    term: "Field goal range",
+    meaning: "How far from the goal a team's kicker can be trusted.",
+  },
   {
     id: "snap",
     group: "Playing the game",

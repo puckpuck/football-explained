@@ -18,6 +18,6 @@ import Base from "../../layouts/Base.astro";
     </style>
   </noscript>
   <DriveExplorer client:load>
-    <GuideTabs topicId="basics" first="One drive" />
+    <GuideTabs topicId="basics" first="One drive" also={[{ id: "clock", name: "The clock" }]} />
   </DriveExplorer>
 </Base>

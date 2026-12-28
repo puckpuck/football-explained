@@ -243,6 +243,16 @@ const ROUTE_SOURCES: Source[] = [
   },
 ];
 
+const CLOCK_SOURCES: Source[] = [
+  {
+    id: "vertize-fourth-down",
+    publisher: "Vertize Sports",
+    page: "Fourth-down decisions (2026)",
+    url: "https://vertizesports.com/blog/nfl-fourth-down-decisions",
+    usedFor: "How often teams go for it",
+  },
+];
+
 /** Used by Coverages and The run game. */
 const PLAY_SOURCES: Source[] = [
   {
@@ -276,6 +286,7 @@ export const SOURCES: Source[] = [
   ...FORMATION_SOURCES,
   ...POSITION_SOURCES,
   ...ROUTE_SOURCES,
+  ...CLOCK_SOURCES,
   ...PLAY_SOURCES,
 ];
 export const sourceById: Record<string, Source> = Object.fromEntries(SOURCES.map((s) => [s.id, s]));

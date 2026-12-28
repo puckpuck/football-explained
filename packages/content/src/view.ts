@@ -1,4 +1,5 @@
 import { playIndex } from "./drive";
+import { knownChoices } from "./endgame";
 import { formationById } from "./formations";
 import { guideById } from "./guides";
 import { findLesson } from "./lessonList";
@@ -15,6 +16,8 @@ export type View =
   | { kind: "topic"; id: string }
   /** One play of the example drive in the basics topic. */
   | { kind: "drive"; playId: string }
+  /** The end-of-game example in the clock topic, after these choices. */
+  | { kind: "endgame"; choices: string[] }
   /** A short page of text and pictures inside a topic. */
   | { kind: "guide"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
@@ -44,6 +47,8 @@ export function viewToPath(view: View): string {
       return `${view.id}/`;
     case "drive":
       return `basics/?play=${view.playId}`;
+    case "endgame":
+      return `clock/?do=${view.choices.join(",")}`;
     case "guide":
       return `${guideById[view.id].topicId}/${view.id}/`;
     case "position":
@@ -75,6 +80,10 @@ export function pathToView(path: string): View | null {
   if (parts.length === 1 && topicId === "basics" && playIndex(query.play) >= 0)
     return { kind: "drive", playId: query.play };
   if (parts.length === 1 && topicId === "terms") return { kind: "terms" };
+  if (parts.length === 1 && topicId === "clock" && query.do) {
+    const choices = knownChoices(query.do.split(","));
+    if (choices.length) return { kind: "endgame", choices };
+  }
   if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
   if (parts.length > 2) return null;
   // Anything in the query that doesn't fit this view is ignored, so the link still opens.

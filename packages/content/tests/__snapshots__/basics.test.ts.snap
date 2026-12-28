@@ -29,5 +29,11 @@ exports[`keeps ids that links depend on 2`] = `
   "possession",
   "kickoffs",
   "quarters",
+  "clock-stops",
+  "timeouts",
+  "kneel-down",
+  "spike-and-runoff",
+  "go-for-it",
+  "replay",
 ]
 `;

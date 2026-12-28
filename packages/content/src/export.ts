@@ -1,4 +1,5 @@
 import { DRIVE } from "./drive";
+import { ENDGAME_START } from "./endgame";
 import { FORMATIONS } from "./formations";
 import { GUIDES } from "./guides";
 import { LESSONS } from "./lessonList";
@@ -20,7 +21,7 @@ export const CONTENT_FILES: Record<string, object> = {
   formations: { formations: FORMATIONS, roles: Object.values(ROLES) },
   positions: { positions: POSITIONS, plays: Object.values(PLAYS) },
   lessons: { lessons: LESSONS },
-  guides: { season: RULES_SEASON, guides: GUIDES, drive: DRIVE },
+  guides: { season: RULES_SEASON, guides: GUIDES, drive: DRIVE, endgame: ENDGAME_START },
   personnel: { season: PERSONNEL_SEASON, offense: OFFENSE_PERSONNEL, defense: DEFENSE_PACKAGES },
   terms: { terms: TERMS },
   sources: { sources: SOURCES },

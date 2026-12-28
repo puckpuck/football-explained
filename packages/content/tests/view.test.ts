@@ -24,6 +24,8 @@ const views: View[] = [
     ...l.versions.map((v): View => ({ kind: "lesson", topic: l.topic, id: l.id, version: v.id })),
   ]),
   ...DRIVE.map((p): View => ({ kind: "drive", playId: p.id })),
+  { kind: "endgame", choices: ["middle"] },
+  { kind: "endgame", choices: ["middle", "timeout", "sideline", "kick"] },
   ...GUIDES.map((g): View => ({ kind: "guide", id: g.id })),
   ...FORMATIONS.flatMap((f): View[] => [
     { kind: "formation", id: f.id },
