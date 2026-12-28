@@ -1,5 +1,14 @@
 import { expect, it } from "vitest";
-import { FORMATIONS, NO_OPPONENT, POSITIONS, TOPICS, pathToView, viewToPath, type View } from "../src";
+import {
+  FORMATIONS,
+  LESSONS,
+  NO_OPPONENT,
+  POSITIONS,
+  TOPICS,
+  pathToView,
+  viewToPath,
+  type View,
+} from "../src";
 
 const views: View[] = [
   { kind: "home" },
@@ -7,6 +16,10 @@ const views: View[] = [
   ...POSITIONS.flatMap((p): View[] => [
     { kind: "position", id: p.id },
     ...p.looks.map((l): View => ({ kind: "position", id: p.id, look: l.id })),
+  ]),
+  ...LESSONS.flatMap((l): View[] => [
+    { kind: "lesson", topic: l.topic, id: l.id },
+    ...l.versions.map((v): View => ({ kind: "lesson", topic: l.topic, id: l.id, version: v.id })),
   ]),
   ...FORMATIONS.flatMap((f): View[] => [
     { kind: "formation", id: f.id },

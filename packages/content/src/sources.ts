@@ -172,5 +172,76 @@ const POSITION_SOURCES: Source[] = [
   },
 ];
 
-export const SOURCES: Source[] = [...FORMATION_SOURCES, ...POSITION_SOURCES];
+/** Used by Routes. */
+const ROUTE_SOURCES: Source[] = [
+  {
+    id: "br-route-tree",
+    publisher: "Bleacher Report",
+    page: "The route tree (2014)",
+    url: "https://bleacherreport.com/articles/2016841-nfl-101-breaking-down-the-basics-of-the-route-tree",
+    usedFor: "Route shapes, depths, and numbers",
+  },
+  {
+    id: "br-combos",
+    publisher: "Bleacher Report",
+    page: "Basic route combinations (2014)",
+    url: "https://syndication.bleacherreport.com/amp/2024638-nfl-101-introducing-the-basic-route-combinations.amp.html",
+    usedFor: "Slant-flat and dagger",
+  },
+  wiki("wiki-route", "Route", "Route_(gridiron_football)"),
+  wiki("wiki-cover-3", "Zone defense", "Cover_3"),
+  wiki("wiki-play-action", "Play-action pass", "Play-action_pass"),
+  wiki("wiki-screen", "Screen pass", "Screen_pass"),
+  {
+    id: "usa-slant-flat",
+    publisher: "USA Football",
+    page: "Slant-flat (2019)",
+    url: "https://blogs.usafootball.com/blog/7512/detailing-slant-flat-and-how-the-quarterback-should-read-it",
+    usedFor: "Slant-flat",
+  },
+  {
+    id: "glazier-smash",
+    publisher: "Glazier Clinics",
+    page: "Smash (2021)",
+    url: "https://www.glazierclinics.com/football-coach-resources/basic-passing-concepts-smash-concept",
+    usedFor: "Smash",
+  },
+  {
+    id: "fpc-mesh",
+    publisher: "Football Play Card",
+    page: "Mesh",
+    url: "https://footballplaycard.com/blog/the-complete-guide-to-the-mesh-concept",
+    usedFor: "Mesh",
+  },
+  {
+    id: "fpc-stick",
+    publisher: "Football Play Card",
+    page: "Stick",
+    url: "https://footballplaycard.com/blog/mastering-the-stick-concept-football",
+    usedFor: "Stick",
+  },
+  {
+    id: "yfo-flood",
+    publisher: "Youth Football Online",
+    page: "Flood",
+    url: "https://youthfootballonline.com/?p=18212",
+    usedFor: "Flood",
+  },
+  {
+    id: "smart-verticals",
+    publisher: "Smart Football",
+    page: "Four verticals (2009)",
+    url: "https://smartfootball.blogspot.com/2009/03/getting-vertical-with-dan-gonzalez.html",
+    usedFor: "Four verticals",
+  },
+  {
+    id: "fox-klatt",
+    publisher: "FOX Sports",
+    page: "Joel Klatt on coverages (2025)",
+    url: "https://www.foxsports.com/stories/college-football/understanding-football-joel-klatt-breaking-down-defensive-coverages",
+    usedFor: "The weak spot of Cover 3",
+  },
+];
+
+export const SOURCES: Source[] = [...FORMATION_SOURCES, ...POSITION_SOURCES, ...ROUTE_SOURCES];
 export const sourceById: Record<string, Source> = Object.fromEntries(SOURCES.map((s) => [s.id, s]));

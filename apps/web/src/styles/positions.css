@@ -67,18 +67,6 @@
 .all {
   display: none;
 }
-.map {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 1.5rem;
-}
-.map h2 {
-  margin-top: 2rem;
-}
-.map .lead {
-  margin: 0.3rem 0 1rem;
-  font-size: 1.05rem;
-}
 .stages {
   display: flex;
   gap: 0.4rem;
@@ -98,26 +86,7 @@
   margin-top: 0.7rem;
   color: var(--text-soft);
 }
-.all-positions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem 2rem;
-  margin-bottom: 1.2rem;
-}
-.all-positions a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  border-top: 1px solid var(--border);
-  text-decoration: none;
-}
 @media (min-width: 1080px) {
-  /* The explorer stretches the field to fill the screen. This page scrolls, so the field keeps its shape. */
-  .map .field svg {
-    position: static;
-    height: auto;
-    aspect-ratio: 38 / 24.4;
-  }
   .screen.position {
     grid-template-rows: minmax(0, 1fr);
   }
@@ -129,9 +98,6 @@
   }
 }
 @media (max-width: 860px) {
-  .map {
-    padding: 1rem var(--side);
-  }
   .screen.position .diagram {
     margin-top: 0.7rem;
   }
@@ -154,7 +120,25 @@
     padding-inline: 0.3rem;
     font-size: 0.92rem;
   }
-  .all-positions {
-    grid-template-columns: minmax(0, 1fr);
+}
+/* A start screen has no other way to reach the items, so the list stays on phones. */
+@media (max-width: 860px) {
+  .start .app {
+    display: flex;
+    flex-direction: column;
+  }
+  .start #list {
+    display: block;
+    order: 1;
+    margin-top: 1rem;
+  }
+  .start #list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--accent);
   }
 }

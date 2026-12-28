@@ -1,0 +1,66 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/positions.css";
+import "../../styles/plays.css";
+import LessonList from "../../components/LessonList.astro";
+import RouteTree from "../../components/RouteTree";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="NFL routes and passing concepts explained | Football Explained"
+  description="The route tree, and how receivers run routes together to get someone open, with animated plays."
+>
+  <div class="screen position start">
+    <div class="app">
+      <nav id="list" aria-label="Routes and passing concepts">
+        <LessonList topic="routes" />
+      </nav>
+      <div class="stage">
+        <div class="title">
+          <div class="name">
+            <h1>Routes and passing concepts</h1>
+            <p class="muted">Select a route to see it move</p>
+          </div>
+        </div>
+        <div class="diagram">
+          <RouteTree />
+        </div>
+      </div>
+      <aside id="info" aria-label="How passing plays work" tabindex="0">
+        <p id="sum">A route is the path a receiver runs to get open. These nine are the route tree.</p>
+        <div class="facts">
+          <div>
+            <h2>Where routes go</h2>
+            <p>
+              A route is short, middle, or deep. It can turn inside, toward the middle of the field, or
+              outside, toward the sideline. The turn is called the break.
+            </p>
+          </div>
+          <div>
+            <h2>Why timing matters</h2>
+            <p>
+              The quarterback often throws before the receiver turns. The ball and the receiver arrive
+              together.
+            </p>
+          </div>
+          <div>
+            <h2>How routes work together</h2>
+            <p>
+              A concept is two or more routes that put one defender in a bind. If he covers one, the other is
+              open. The quarterback reads him, which means he watches him to choose where to throw.
+            </p>
+          </div>
+          <div>
+            <h2>Where to start</h2>
+            <p>Learn the slant and the flat. Then see them work together in slant-flat.</p>
+          </div>
+        </div>
+        <p class="note">
+          These are teaching drawings made for this site. The numbers are a common system, and some teams use
+          another one.
+        </p>
+      </aside>
+    </div>
+  </div>
+</Base>

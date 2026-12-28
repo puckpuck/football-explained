@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { isOffense, type Formation } from "@football/content";
-import { buildScene, pickTarget, type Marker, type Shape } from "@football/field";
+import { BALL_SHAPE, buildScene, pickTarget, type Marker, type Motion, type Shape } from "@football/field";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
 import { ArrowHeads, Shapes, color } from "./Shapes";
 
@@ -87,6 +87,10 @@ interface FieldProps {
   focus?: boolean;
   /** Paths of a play, drawn over the players. */
   arrows?: Shape[];
+  /** Ids of players in the other formation to point out. */
+  highlightOpponent?: string[];
+  /** A play to draw at one moment, instead of the players in their places. */
+  play?: { motion: Motion; time: number; zones: boolean };
   /** Turns each player into a link. Use this or `onSelect`. */
   linkFor?: (m: Marker) => string | undefined;
   selection?: Selection;
@@ -97,6 +101,7 @@ interface FieldProps {
 
 export default function Field(props: FieldProps) {
   const { formation, opponent, highlight, focus, arrows, linkFor, selection = null, onSelect, popup } = props;
+  const { highlightOpponent, play } = props;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -105,7 +110,15 @@ export default function Field(props: FieldProps) {
   // The hidden team keeps its last places so that it fades out where it stood.
   const lastOpponent = useRef(opponent);
   if (opponent) lastOpponent.current = opponent;
-  const scene = buildScene(formation, opponent, lastOpponent.current);
+  const scene = buildScene(formation, opponent, lastOpponent.current, play && { zones: play.zones });
+  if (play) {
+    const places = play.motion.places(play.time);
+    for (const m of scene.markers) {
+      const [x, y] = places[`${m.team}:${m.id}`];
+      m.at = [x, -y];
+    }
+  }
+  const ball = play?.motion.ball(play.time);
   const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
   const isLine = selection === "line";
 
@@ -178,7 +191,7 @@ export default function Field(props: FieldProps) {
   };
 
   return (
-    <div className="field" ref={root}>
+    <div className={`field${play ? " play" : ""}`} ref={root}>
       <svg
         ref={svg}
         onClickCapture={onTouchSelect}
@@ -204,7 +217,7 @@ export default function Field(props: FieldProps) {
           <Shapes shapes={scene.under} />
         </g>
         {scene.markers.map((m) => {
-          const lit = m.team === ownTeam && !!highlight?.includes(m.id);
+          const lit = !!(m.team === ownTeam ? highlight : highlightOpponent)?.includes(m.id);
           return (
             <PlayerMarker
               key={m.key}
@@ -221,6 +234,16 @@ export default function Field(props: FieldProps) {
             {scene.markers.map((m) => (
               <Letters key={m.key} marker={m} />
             ))}
+          </g>
+        )}
+        {/* The ball sits beside the player who has it, so that his letters stay readable. */}
+        {ball && (
+          <g
+            pointerEvents="none"
+            className="ball"
+            transform={`translate(${ball[0] + 0.75} ${0.45 - ball[1]})`}
+          >
+            <Shapes shapes={[BALL_SHAPE]} />
           </g>
         )}
       </svg>

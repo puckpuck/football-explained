@@ -4,6 +4,9 @@ import type { Box, Color, Shape, Target } from "./shapes";
 /** The part of the field around the ball, where every formation fits. */
 export const SNAP_VIEW: Box = { left: -19, top: -15, width: 38, height: 24.4 };
 
+/** SNAP_VIEW with room for deep routes. */
+export const PLAY_VIEW: Box = { left: -19, top: -24.4, width: 38, height: 34 };
+
 /* The center is at the ball. Everyone else on the line has his front edge past BELT, the center's waist.
    Players off the line stay fully behind BELT. */
 export const BELT = -1.75;
@@ -167,6 +170,32 @@ function rush(f: Formation): Shape[] {
   });
 }
 
+/** The zones of a defense on the taller field. The deep ones cover the space that deep routes reach. */
+function areas(f: Formation): Shape[] {
+  return (f.zones ?? []).map(([, x, y, rx, ry]) => ({
+    type: "ellipse",
+    x,
+    y: y > 10 ? -17.4 : -y,
+    rx,
+    ry: y > 10 ? 5.6 : ry + 0.6,
+    fill: "zone",
+    stroke: "chalk",
+    strokeWidth: 0.08,
+    dash: [0.5, 0.35],
+  }));
+}
+
+export const BALL_SHAPE: Shape = {
+  type: "ellipse",
+  x: 0,
+  y: 0,
+  rx: 0.36,
+  ry: 0.52,
+  fill: "dl",
+  stroke: "chalk",
+  strokeWidth: 0.1,
+};
+
 function marker(player: Player, team: 0 | 1, index: number, hidden: boolean): Marker {
   const { id, label, x, y, kind, role } = player;
   const offense = isOffense(kind);
@@ -217,12 +246,14 @@ function marker(player: Player, team: 0 | 1, index: number, hidden: boolean): Ma
 
 /**
  * Everything to draw for one formation.
+ * `moving` draws a play: a taller field, and no arrows, because the players move and the ball is with them.
  * `lastOpponent` is a team that was hidden. It keeps its places so that it can fade out where it stood.
  */
 export function buildScene(
   formation: Formation,
   opponent: Formation | null,
   lastOpponent: Formation | null = null,
+  moving?: { zones: boolean },
 ): Scene {
   const other = opponent ?? lastOpponent;
   const teams = isOffense(formation.players[0].kind) ? [formation, other] : [other, formation];
@@ -239,8 +270,12 @@ export function buildScene(
     strokeWidth: 0.08,
   };
   return {
-    view: SNAP_VIEW,
-    ground: [...turf(), ...yardLines(formation)],
+    view: moving ? PLAY_VIEW : SNAP_VIEW,
+    ground: [
+      ...turf(),
+      ...yardLines(formation),
+      ...(moving ? [15, 20].flatMap((y) => yardLine(y, undefined, { width: 0.05 })) : []),
+    ],
     lineRule:
       scrimmage && withLine
         ? {
@@ -250,12 +285,14 @@ export function buildScene(
             tap: { type: "rect", x: -EDGE, y: 0.5, width: EDGE * 2, height: 2.5, fill: "transparent" },
           }
         : null,
-    under: [
-      ...(scrimmage ? [ball] : []),
-      ...coverage(formation, opponent),
-      ...(opponent ? coverage(opponent, formation) : []),
-      ...[formation, opponent].flatMap((f) => (f ? rush(f) : [])),
-    ],
+    under: moving
+      ? [formation, opponent].flatMap((f) => (f && moving.zones ? areas(f) : []))
+      : [
+          ...(scrimmage ? [ball] : []),
+          ...coverage(formation, opponent),
+          ...(opponent ? coverage(opponent, formation) : []),
+          ...[formation, opponent].flatMap((f) => (f ? rush(f) : [])),
+        ],
     markers: teams.flatMap((f, team) =>
       f ? f.players.map((p, i) => marker(p, team as 0 | 1, i, f !== formation && !opponent)) : [],
     ),

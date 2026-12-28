@@ -1,4 +1,5 @@
 import { formationById } from "./formations";
+import { findLesson } from "./lessonList";
 import { positionById } from "./positions";
 import { TOPICS } from "./topics";
 
@@ -11,6 +12,8 @@ export type View =
   | { kind: "topic"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
   | { kind: "position"; id: string; look?: string }
+  /** A page with an animated play. `version` is one thing that can happen. Leave it out for the first one. */
+  | { kind: "lesson"; topic: string; id: string; version?: string }
   | {
       kind: "formation";
       id: string;
@@ -32,6 +35,8 @@ export function viewToPath(view: View): string {
       return `${view.id}/`;
     case "position":
       return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
+    case "lesson":
+      return `${view.topic}/${view.id}/${view.version ? `?if=${view.version}` : ""}`;
     case "formation": {
       const query = [
         view.opponentId && `vs=${view.opponentId}`,
@@ -60,6 +65,11 @@ export function pathToView(path: string): View | null {
   if (topicId === "positions" && Object.hasOwn(positionById, id)) {
     const known = positionById[id].looks.some((l) => l.id === query.play);
     return { kind: "position", id, ...(known && { look: query.play }) };
+  }
+  const lesson = findLesson(topicId, id);
+  if (lesson) {
+    const known = lesson.versions.some((v) => v.id === query.if);
+    return { kind: "lesson", topic: topicId, id, ...(known && { version: query.if }) };
   }
   if (topicId !== "formations" || !Object.hasOwn(formationById, id)) return null;
 

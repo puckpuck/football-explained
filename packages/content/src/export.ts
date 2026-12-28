@@ -1,4 +1,5 @@
 import { FORMATIONS } from "./formations";
+import { LESSONS } from "./lessonList";
 import { DEFENSE_PACKAGES, OFFENSE_PERSONNEL, PERSONNEL_SEASON } from "./personnel";
 import { PLAYS } from "./plays";
 import { POSITIONS } from "./positions";
@@ -15,6 +16,7 @@ export const CONTENT_FILES: Record<string, object> = {
   topics: { topics: TOPICS },
   formations: { formations: FORMATIONS, roles: Object.values(ROLES) },
   positions: { positions: POSITIONS, plays: Object.values(PLAYS) },
+  lessons: { lessons: LESSONS },
   personnel: { season: PERSONNEL_SEASON, offense: OFFENSE_PERSONNEL, defense: DEFENSE_PACKAGES },
   terms: { terms: TERMS },
   sources: { sources: SOURCES },
