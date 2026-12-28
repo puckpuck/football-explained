@@ -12,6 +12,8 @@ import {
   type Side,
 } from "@football/content";
 import { formationHref, sitePath } from "../lib/url";
+import { isPhone, swipeProps } from "../lib/gestures";
+import { keepPage } from "../lib/offline";
 import Field, { type Selection } from "./Field";
 
 const SIDES: Record<Side, string> = { offense: "Offense", defense: "Defense", special: "Special teams" };
@@ -96,6 +98,13 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   const opponent = formationById[opponentId] ?? null;
   const list = useRef<HTMLElement>(null);
   const info = useRef<HTMLElement>(null);
+  const touch = useRef(null);
+
+  /** The path of the page on screen. */
+  const shown = useRef("");
+  useEffect(() => {
+    shown.current = location.pathname;
+  }, [id]);
 
   const show = useCallback((next: string, against?: string) => {
     const f = formationById[next];
@@ -109,7 +118,10 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   /** Each formation has its own page. Switch in place, but keep the address and the Back button correct. */
   const go = useCallback(
     (next: string) => {
-      if (next !== id) history.pushState(null, "", formationHref(next));
+      if (next !== id) {
+        history.pushState(null, "", formationHref(next));
+        keepPage();
+      }
       show(next);
     },
     [id, show],
@@ -138,6 +150,9 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
 
   useEffect(() => {
     const onPop = () => {
+      // A link to a section of this page also fires this event. It must not reset the diagram.
+      if (location.pathname === shown.current) return;
+      shown.current = location.pathname;
       const view = pathToView(sitePath(location));
       show(
         view?.kind === "formation" ? view.id : initialId,
@@ -220,7 +235,13 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
           <a href="#sources">Sources</a>
         </div>
       </div>
-      <div className="app">
+      <div
+        className="app"
+        {...swipeProps(touch, (direction, target) => {
+          if (!isPhone() || direction === "down" || target.closest("#pop, select")) return;
+          step(direction === "left" ? 1 : -1);
+        })}
+      >
         <nav id="list" aria-label="Formations" ref={list}>
           {groupsOf(formation.side).map((g) => (
             <div key={g}>
@@ -237,48 +258,54 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
         </nav>
         <div className="stage">
           <div className="title">
-            <div>
+            <div className="name">
               <h1>{formation.name}</h1>
               <p className="muted">{formation.aka}</p>
             </div>
             <div className="ctrl">
-              <label htmlFor="vs">Opponent</label>
-              <select
-                id="vs"
-                value={opponentId}
-                onChange={(e) => {
-                  setOpponentId(e.target.value);
-                  setSelection(null);
-                }}
-              >
-                {formation.vs.map((v) => (
-                  <option key={v} value={v}>
-                    {formationById[v].name}
-                  </option>
-                ))}
-                <option value="">Hide opponent</option>
-              </select>
-              <button type="button" aria-label="Previous formation" onClick={() => step(-1)}>
-                ←
-              </button>
-              <button type="button" aria-label="Next formation" onClick={() => step(1)}>
-                →
-              </button>
-            </div>
-          </div>
-          <select id="jump" aria-label="Choose a formation" value={id} onChange={(e) => go(e.target.value)}>
-            {groupsOf(formation.side).map((g) => (
-              <optgroup key={g} label={g}>
-                {onSide(formation.side)
-                  .filter((f) => f.group === g)
-                  .map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
+              <div className="picks">
+                <label htmlFor="jump">Formation</label>{" "}
+                <select id="jump" value={id} onChange={(e) => go(e.target.value)}>
+                  {groupsOf(formation.side).map((g) => (
+                    <optgroup key={g} label={g}>
+                      {onSide(formation.side)
+                        .filter((f) => f.group === g)
+                        .map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <label htmlFor="vs">Opponent</label>
+                <select
+                  id="vs"
+                  value={opponentId}
+                  onChange={(e) => {
+                    setOpponentId(e.target.value);
+                    setSelection(null);
+                  }}
+                >
+                  {formation.vs.map((v) => (
+                    <option key={v} value={v}>
+                      {formationById[v].name}
                     </option>
                   ))}
-              </optgroup>
-            ))}
-          </select>
+                  <option value="">Hide opponent</option>
+                </select>
+              </div>
+              <div className="steps">
+                {" "}
+                <button type="button" aria-label="Previous formation" onClick={() => step(-1)}>
+                  ←
+                </button>
+                <button type="button" aria-label="Next formation" onClick={() => step(1)}>
+                  →
+                </button>
+              </div>{" "}
+            </div>
+          </div>
           <Field
             formation={formation}
             opponent={opponent}
@@ -292,6 +319,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
               "Shaded areas are zones, dashed white lines are man coverage, and arrows show where defenders go. "}
             Select a player to see his job
             {lineTeam ? ", or the dashed yellow line to see how the offense meets the line rules." : "."}
+            <span className="phone"> Swipe left or right to change the formation.</span>
           </p>
         </div>
         <aside id="info" aria-label="About this formation" tabIndex={0} ref={info}>

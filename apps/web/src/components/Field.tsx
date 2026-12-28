@@ -1,6 +1,14 @@
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import type { Formation } from "@football/content";
-import { VIEW_BOX, buildScene, type Marker } from "@football/field";
+import { VIEW_BOX, buildScene, pickTarget, type Marker } from "@football/field";
+import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
 import { ArrowHead, Shapes, color } from "./Shapes";
 
 /** What the reader selected: the line rules, or one player on one team. */
@@ -49,6 +57,7 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
+  const touch = useRef(null);
 
   // The hidden team keeps its last places so that it fades out where it stood.
   const lastOpponent = useRef(opponent);
@@ -62,6 +71,11 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
   useLayoutEffect(() => {
     const place = () => {
       if (!selection || !pop.current || !svg.current) return;
+      if (isPhone()) {
+        // The style sheet turns the popup into a sheet at the bottom of the screen.
+        pop.current.style.left = pop.current.style.top = "";
+        return;
+      }
       const player = isLine ? null : scene.markers.find(isSelected);
       const { clientWidth: W, clientHeight: H } = svg.current;
       const { offsetWidth: w, offsetHeight: h } = pop.current;
@@ -79,6 +93,28 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
     return () => removeEventListener("resize", place);
   });
 
+  // On a phone, keep the selected player in view above the sheet and below the title.
+  useEffect(() => {
+    const marker = root.current?.querySelector(".on .mark");
+    if (!selection || !marker || !pop.current || !isPhone()) return;
+    const { top, bottom } = marker.getBoundingClientRect();
+    const floor = innerHeight - pop.current.offsetHeight - 16;
+    const ceiling = 72;
+    if (bottom > floor) scrollBy({ top: bottom - floor, behavior: scrollStyle() });
+    else if (top < ceiling) scrollBy({ top: top - ceiling, behavior: scrollStyle() });
+  }, [selection]);
+
+  /** A finger is wider than a player, so a touch selects the nearest thing. */
+  const onTouchSelect = (e: MouseEvent) => {
+    const { pointerType } = e.nativeEvent as PointerEvent;
+    const matrix = svg.current?.getScreenCTM();
+    if (pointerType !== "touch" || !matrix) return;
+    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    const target = pickTarget(scene, [at.x, at.y], 22 / matrix.a);
+    e.stopPropagation();
+    onSelect(target && target !== "line" ? { team: target.team, index: target.index } : target);
+  };
+
   const close = () => {
     const selected = root.current?.querySelector<SVGGElement>(".on");
     onSelect(null);
@@ -89,6 +125,7 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
     <div className="field" ref={root}>
       <svg
         ref={svg}
+        onClickCapture={onTouchSelect}
         viewBox={`${VIEW_BOX.left} ${VIEW_BOX.top} ${VIEW_BOX.width} ${VIEW_BOX.height}`}
         role="group"
         aria-label={`${formation.name} diagram`}
@@ -120,7 +157,17 @@ export default function Field({ formation, opponent, selection, onSelect, popup 
         ))}
       </svg>
       {popup && (
-        <div id="pop" ref={pop} className={isLine ? "wide" : ""} role="dialog" aria-labelledby="popName">
+        <div
+          id="pop"
+          ref={pop}
+          className={isLine ? "wide" : ""}
+          role="dialog"
+          aria-labelledby="popName"
+          {...swipeProps(touch, (direction, target) => {
+            const scrolled = (target.closest("#popText")?.scrollTop ?? 0) > 0;
+            if (direction === "down" && !scrolled && isPhone()) close();
+          })}
+        >
           <h3 id="popName">{popup.title}</h3>
           <div id="popText">{popup.body}</div>
           <button id="popClose" type="button" aria-label="Close" onClick={close}>

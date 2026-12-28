@@ -204,10 +204,92 @@ select:hover {
 .home h2 {
   margin-top: 3rem;
 }
-@media (max-width: 560px) {
-  .site {
-    padding-inline: 1rem;
+.tabbar,
+.phone {
+  display: none;
+}
+/* Phones: the page works like an app, with a tab bar at the bottom. Keep this width the same as in
+   gestures.ts and explorer.css. */
+@media (max-width: 860px) {
+  :root {
+    --tabbar: calc(56px + env(safe-area-inset-bottom));
+    --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
   }
+  body {
+    padding-bottom: var(--tabbar);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Covers the space beside a camera notch, where the page would show through. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 11;
+    height: env(safe-area-inset-top);
+    background: var(--surface);
+  }
+  .phone {
+    display: inline;
+  }
+  .site {
+    justify-content: space-between;
+    padding: calc(0.3rem + env(safe-area-inset-top)) var(--side) 0.3rem;
+  }
+  .site nav {
+    display: none;
+  }
+  .brand {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    height: var(--tabbar);
+    padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(0.5rem, env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    user-select: none;
+  }
+  .tabbar a {
+    flex: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .tabbar a[aria-current] {
+    color: var(--accent);
+  }
+  .tabbar a:focus-visible {
+    outline-offset: -4px;
+  }
+  .tabbar svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .topics h3 a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
   .home {
     padding: 2rem 1rem;
   }

@@ -3,6 +3,8 @@ export interface Topic {
   name: string;
   summary: string;
   live: boolean;
+  /** Short name for the phone tab bar, which has room for three topics. */
+  tab?: string;
 }
 
 /** Learning order. The home page and header read this list. Set `live` when the topic ships. */
@@ -24,6 +26,7 @@ export const TOPICS: Topic[] = [
     name: "Formations",
     summary: "Offensive, defensive, and special teams looks, and how to spot them.",
     live: true,
+    tab: "Formations",
   },
   {
     id: "routes",

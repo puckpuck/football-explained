@@ -6,5 +6,5 @@ export default defineConfig({
   site: "https://puckpuck.github.io",
   base: "/football-explained",
   trailingSlash: "always",
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap({ filter: (page) => !page.endsWith("/offline/") })],
 });

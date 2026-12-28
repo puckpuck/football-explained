@@ -1,13 +1,16 @@
 ---
 import "../styles/global.css";
 import { TOPICS } from "@football/content";
+import TabBar from "../components/TabBar.astro";
 import { href, viewHref } from "../lib/url";
 
 interface Props {
   title: string;
   description: string;
+  /** False keeps the page out of search engines. */
+  index?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, index = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -15,11 +18,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={href("favicon.svg")} />
+    <link rel="apple-touch-icon" href={href("icons/apple-touch-icon.png")} />
+    <link rel="manifest" href={href("manifest.webmanifest")} />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="sitemap" href={href("sitemap-index.xml")} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -27,8 +34,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <script is:inline>
       // Set the theme before first paint. Light unless the reader chose dark.
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        // The phone draws its status bar in this color. It matches --surface.
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#161b22" : "#ffffff";
+      }
       try {
-        if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+        if (localStorage.getItem("theme") === "dark") setTheme("dark");
       } catch {}
     </script>
   </head>
@@ -65,12 +77,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <footer class="foot">
       An independent guide. Not affiliated with or endorsed by the NFL or its teams.
     </footer>
+    <TabBar />
     <script>
+      import { startOffline } from "../lib/offline";
+
+      startOffline();
       const root = document.documentElement;
       document.getElementById("themeToggle")?.addEventListener("click", () => {
-        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        window.setTheme(root.dataset.theme === "dark" ? "light" : "dark");
         try {
-          localStorage.setItem("theme", root.dataset.theme);
+          localStorage.setItem("theme", root.dataset.theme!);
         } catch {}
       });
     </script>

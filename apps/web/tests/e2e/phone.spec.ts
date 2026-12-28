@@ -1,0 +1,164 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.beforeEach(({ isMobile }) => test.skip(!isMobile, "These are phone features."));
+
+const open = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+};
+
+async function swipe(page: Page, from: [number, number], to: [number, number]) {
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
+    client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
+  await touch("touchStart", [from]);
+  await touch("touchMove", [[(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]]);
+  await touch("touchMove", [to]);
+  await touch("touchEnd", []);
+}
+
+test("the tab bar is the main navigation", async ({ page }) => {
+  await open(page, "");
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await expect(bar.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("navigation", { name: "Topics" })).toBeHidden();
+  await bar.getByRole("link", { name: "Formations" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "11 personnel" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  // Terms opens on the same page, so the reader keeps the formation.
+  await page.getByRole("button", { name: "Next formation" }).tap();
+  await bar.getByRole("link", { name: "Terms" }).tap();
+  await expect(page.getByRole("heading", { name: "Terms" })).toBeInViewport();
+  await expect(page).toHaveURL(/12-personnel\/#terms$/);
+  // The current tab returns to the top.
+  await bar.getByRole("link", { name: "Formations" }).tap();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("12 personnel");
+});
+
+test("the title and arrows stay on screen while the reader scrolls", async ({ page }) => {
+  await open(page, "formations/11-personnel/");
+  await page.getByRole("heading", { name: "How defenses respond" }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelector("#info")!.scrollIntoView());
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Next formation" }).tap();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("12 personnel");
+});
+
+test("a swipe changes the formation, and a scroll does not", async ({ page }) => {
+  await open(page, "formations/11-personnel/");
+  const { y, height } = (await page.locator(".field").boundingBox())!;
+  const middle = y + height / 2;
+  await swipe(page, [300, middle], [120, middle + 5]);
+  await expect(page).toHaveURL(/12-personnel\/$/);
+  await swipe(page, [120, middle], [300, middle]);
+  await expect(page).toHaveURL(/11-personnel\/$/);
+  await swipe(page, [200, middle], [190, middle - 150]);
+  await expect(page).toHaveURL(/11-personnel\/$/);
+});
+
+test("a player opens a sheet that never covers him", async ({ page }) => {
+  await open(page, "formations/11-personnel/");
+  // The running back is the lowest player on the field.
+  await page.evaluate(() => {
+    const marker = document.querySelector('[aria-label="Running back"]')!;
+    scrollBy(0, marker.getBoundingClientRect().bottom - innerHeight + 80);
+  });
+  const player = page.getByRole("button", { name: "Running back" });
+  await player.tap();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("Carries the ball");
+  const box = (await sheet.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.width).toBe(width);
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + box.height)).toBe(height);
+  await expect
+    .poll(async () => {
+      const marker = (await player.boundingBox())!;
+      return marker.y + marker.height < (await sheet.boundingBox())!.y;
+    })
+    .toBe(true);
+  // Another player replaces the text without closing the sheet.
+  await page.getByRole("button", { name: "Quarterback" }).tap();
+  await expect(sheet).toContainText("throws the ball");
+  const top = (await sheet.boundingBox())!.y;
+  await swipe(page, [200, top + 20], [205, top + 120]);
+  await expect(sheet).toBeHidden();
+});
+
+test("a touch near a player selects him", async ({ page }) => {
+  await open(page, "formations/11-personnel/");
+  const marker = (await page.getByRole("button", { name: "Split end (X)" }).boundingBox())!;
+  await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height + 8);
+  await expect(page.getByRole("dialog")).toContainText("Split end (X)");
+});
+
+test("targets are at least 44 pixels, and form fields do not zoom the page", async ({ page }) => {
+  for (const path of ["", "formations/", "offline/"]) {
+    await open(page, path);
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
+        .filter((e) => e.checkVisibility())
+        .filter((e) => {
+          const { width, height } = e.getBoundingClientRect();
+          const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;
+          return width < 43.5 || height < 43.5 || zooms;
+        })
+        .map((e) => e.outerHTML.slice(0, 80)),
+    );
+    expect(small, path).toEqual([]);
+  }
+});
+
+test("visited pages open without a connection", async ({ page, context }) => {
+  await open(page, "formations/cover-3/");
+  await page.getByRole("button", { name: "Next formation" }).tap();
+  await expect(page).toHaveURL(/cover-4\/$/);
+  // The worker saves pages in the background.
+  const saved = () =>
+    page.evaluate(async () => {
+      const keys = await (await caches.open("pages-v1")).keys();
+      return keys.map((k) => new URL(k.url).pathname.replace("/football-explained/", "")).sort();
+    });
+  await expect.poll(saved).toEqual(["", "formations/cover-3/", "formations/cover-4/", "offline/"]);
+  await context.setOffline(true);
+  for (const [path, name] of [
+    ["formations/cover-3/", "Cover 3"],
+    ["formations/cover-4/?vs=trips", "Cover 4 (quarters)"],
+    ["formations/dime/", "You're offline"],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  }
+  // The diagram still responds, so its scripts were saved too.
+  await open(page, "formations/cover-3/");
+  await page.getByRole("button", { name: "Free safety" }).tap();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("the site can be installed", async ({ page, request }) => {
+  await page.goto("");
+  const link = await page.locator('link[rel="manifest"]').getAttribute("href");
+  const manifest = await (await request.get(link!)).json();
+  expect(manifest).toMatchObject({ display: "standalone", start_url: "/football-explained/" });
+  for (const icon of manifest.icons) {
+    const response = await request.get(icon.src);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
+});
+
+test("long names fit in the title bar on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "formations/11-personnel/");
+  const next = page.getByRole("button", { name: "Next formation" });
+  for (const side of ["Offense", "Defense", "Special teams"]) {
+    await page.getByRole("link", { name: side, exact: true }).click();
+    const first = await page.getByRole("heading", { level: 1 }).textContent();
+    do {
+      const fits = await page.locator(".name").evaluate((e) => e.scrollHeight <= e.clientHeight);
+      expect(fits, page.url()).toBe(true);
+      await next.click();
+    } while ((await page.getByRole("heading", { level: 1 }).textContent()) !== first);
+  }
+});

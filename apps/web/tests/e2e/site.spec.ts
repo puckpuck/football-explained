@@ -29,14 +29,18 @@ test("next, Back, and the address stay in step", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("11 personnel");
 });
 
-test("player popup opens inside the field and closes three ways", async ({ page }) => {
+test("player popup stays inside its space and closes three ways", async ({ page, isMobile }) => {
   await page.goto("formations/12-personnel/");
   await page.waitForLoadState("networkidle");
   const player = page.getByRole("button", { name: "Second tight end (U)" });
   const popup = page.getByRole("dialog");
   await player.click();
   await expect(popup).toContainText("Often lines up off the line");
-  const field = (await page.locator(".field").boundingBox())!;
+  // A computer keeps the popup inside the field. A phone shows a sheet at the bottom of the screen.
+  const screen = { x: 0, y: 0, ...page.viewportSize()! };
+  const field = isMobile ? screen : (await page.locator(".field").boundingBox())!;
+  // Wait for the sheet to finish sliding in.
+  await popup.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
   const box = (await popup.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(field.x);
   expect(box.x + box.width).toBeLessThanOrEqual(field.x + field.width);

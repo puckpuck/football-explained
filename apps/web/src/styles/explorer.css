@@ -110,11 +110,14 @@ dl.terms dd {
   color: var(--accent);
   font-weight: 600;
 }
-#jump {
+/* On a computer the controls sit in one row, and the list replaces the formation menu. */
+.picks,
+.steps {
+  display: contents;
+}
+#jump,
+label[for="jump"] {
   display: none;
-  width: 100%;
-  margin-bottom: 0.7rem;
-  font-size: 16px;
 }
 .title {
   display: flex;
@@ -419,25 +422,164 @@ th {
   #list {
     display: none;
   }
+}
+/* Phones. The wrappers dissolve so that the title and arrows can stick to the top of the screen while the
+   reader scrolls through the whole formation. */
+@media (max-width: 860px) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem var(--side) 1rem;
+  }
+  .bar,
+  .stage,
+  .title,
+  .ctrl {
+    display: contents;
+  }
+  .bar .tabs a {
+    padding-inline: 0.2rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .bar .tabs {
+    flex: none;
+    max-width: none;
+  }
+  .more {
+    order: 1;
+    margin-top: 1.4rem;
+  }
+  .more a {
+    flex: 1;
+    min-height: 44px;
+  }
+  .app {
+    --title: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .name,
+  .steps {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    order: -1;
+    height: var(--title);
+    display: flex;
+  }
+  .name {
+    z-index: 10;
+    flex-direction: column;
+    justify-content: center;
+    margin-inline: calc(-1 * var(--side));
+    padding-inline: var(--side) calc(var(--side) + 104px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .title h1 {
+    font-size: 1.12rem;
+  }
+  .name p {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  /* The arrows sit on top of the title bar, at its right side. */
+  .steps {
+    z-index: 11;
+    align-self: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: calc(-1 * var(--title));
+  }
+  .steps button {
+    width: 46px;
+    padding: 0;
+  }
+  .picks {
+    display: grid;
+    grid-template: auto auto / repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    gap: 0.1rem 0.6rem;
+    margin: 0.5rem 0 0.7rem;
+  }
+  .picks label,
   #jump {
     display: block;
   }
-}
-@media (max-width: 560px) {
-  #pop.wide {
-    font-size: 0.82rem;
-    line-height: 1.32;
-    padding-right: 0.8rem;
-  }
-  #pop.wide h3 {
-    padding-right: 2.2rem;
-  }
-  .screen,
-  .below {
-    padding: 1rem;
+  .picks select,
+  #vs {
+    width: 100%;
+    max-width: none;
+    font-size: 16px;
   }
   .field {
-    margin-inline: -1rem;
+    touch-action: pan-y pinch-zoom;
+  }
+  .field svg {
+    max-height: calc(100dvh - 130px);
+  }
+  .below {
+    padding-inline: var(--side);
+  }
+  .below td a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .below td {
+    padding-block: 0.15rem;
+  }
+  #info {
+    margin-top: 0.8rem;
+  }
+  /* The popup becomes a sheet. It has no backdrop, so the reader can go from player to player. */
+  #pop,
+  #pop.wide {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    width: auto;
+    max-height: 55dvh;
+    padding: 1.3rem calc(var(--side) + 2.2rem) calc(1.2rem + env(safe-area-inset-bottom)) var(--side);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+    font-size: 1rem;
+    line-height: 1.45;
+    animation: sheet 0.22s ease-out;
+  }
+  #pop::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  #pop h3 {
+    font-size: 1.1rem;
+  }
+  #popText {
+    overscroll-behavior: contain;
+  }
+  #popClose {
+    top: 0.6rem;
+    right: calc(var(--side) - 0.6rem);
+    font-size: 1.6rem;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (max-width: 560px) {
+  .field {
+    margin-inline: calc(-1 * var(--side));
     border-radius: 0;
   }
   .p text {
@@ -446,19 +588,11 @@ th {
   .facts {
     grid-template-columns: minmax(0, 1fr);
   }
-  .tabs a {
-    padding-inline: 0.3rem;
-    font-size: 0.92rem;
-  }
-  .ctrl {
-    width: 100%;
-  }
-  #vs {
-    flex: 1;
-    max-width: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
+  #pop {
+    animation: none;
+  }
   .p,
   .los line {
     transition: none;

@@ -1,0 +1,53 @@
+---
+import { TOPICS } from "@football/content";
+import { viewHref } from "../lib/url";
+
+/* The tab bar shows on phones only. Computers use the links in the header. */
+const HOME = "M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z";
+const TERMS =
+  "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 21H19M9 7.5h6";
+const ICONS: Record<string, string> = {
+  formations:
+    "M4 5l5 5M9 5l-5 5M15 14l5 5M20 14l-5 5M17.5 4.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6.5 13.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6",
+  positions: "M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M5 20c0-4 3-6 7-6s7 2 7 6",
+};
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const home = viewHref({ kind: "home" });
+const topics = TOPICS.filter((t) => t.live && t.tab).map((t) => {
+  const link = viewHref({ kind: "topic", id: t.id });
+  return { name: t.tab, link, icon: ICONS[t.id], current: path.startsWith(link) };
+});
+const formations = viewHref({ kind: "topic", id: "formations" });
+const tabs = [
+  { name: "Home", link: home, icon: HOME, current: path === home },
+  ...topics,
+  // Inside Formations, this link must not reload the page or lose the reader's place.
+  {
+    name: "Terms",
+    link: path.startsWith(formations) ? "#terms" : `${formations}#terms`,
+    icon: TERMS,
+    current: false,
+  },
+];
+---
+
+<nav class="tabbar" aria-label="Main">
+  {tabs.map((t) => (
+    <a href={t.link} aria-current={t.current ? "true" : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={t.icon} />
+      </svg>
+      {t.name}
+    </a>
+  ))}
+</nav>
+<script>
+  import { scrollStyle } from "../lib/gestures";
+
+  // As in a phone app, the current tab scrolls to the top first. At the top, it opens the section's start.
+  document.querySelector(".tabbar")?.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest("[aria-current]") || scrollY < 40) return;
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: scrollStyle() });
+  });
+</script>
