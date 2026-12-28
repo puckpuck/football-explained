@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { TOPICS } from "@football/content";
 import TabBar from "../components/TabBar.astro";
 import TermSheet from "../components/TermSheet.astro";
+import { searchSummary } from "../lib/summary";
 import { href, viewHref } from "../lib/url";
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
   /** False keeps the page out of search engines. */
   index?: boolean;
 }
-const { title, description, index = true } = Astro.props;
+const { title, index = true } = Astro.props;
+const description = searchSummary(Astro.props.description);
+const preview = new URL(href("preview.png"), Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -33,6 +36,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Football Explained" />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A running play drawn on a football field, with arrows for the runner and his blockers."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Set the theme before first paint. Light unless the reader chose dark.
       function setTheme(theme) {
