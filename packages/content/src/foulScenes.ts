@@ -8,8 +8,10 @@ export interface FoulScene {
   foul: string;
   /** What the reader sees. */
   text: string;
-  /** "snap" starts from the places before the snap, and "pass" from the end of the example pass. */
-  moment: "snap" | "pass";
+  /** The example play that it happens on, "pass" if not set. On a kick, the kicking team is the offense. */
+  play?: string;
+  /** "snap" starts from the places before the snap, and "end" from the end of the example play. */
+  moment: "snap" | "end";
   /** The player who fouls. */
   by: { team: "offense" | "defense"; id: string };
   /** Players who stand somewhere else than `moment` says. */
@@ -20,6 +22,8 @@ export interface FoulScene {
   ball: { at: Point; from?: Point };
   /** The part of the field to show, from its left side and its far side, in yards. */
   corner: Point;
+  /** Shows more of the field. 1 is the size of the picture of the line. */
+  scale?: number;
 }
 
 const NEAR_LINE: Point = [-10.5, 5.8];
@@ -58,7 +62,7 @@ export const FOUL_SCENES: FoulScene[] = [
   {
     foul: "offensive-holding",
     text: "The defensive end is past the left tackle. The tackle grabs him from behind to protect the quarterback.",
-    moment: "pass",
+    moment: "end",
     by: { team: "offense", id: "lt" },
     at: { offense: { lt: [-5.2, -2.9] }, defense: { "de-left": [-4.3, -4.5] } },
     moves: { offense: {}, defense: { "de-left": [[-1.4, -6.2]] } },
@@ -68,7 +72,7 @@ export const FOUL_SCENES: FoulScene[] = [
   {
     foul: "defensive-pass-interference",
     text: "The ball is still in the air. The cornerback hits the receiver before it arrives.",
-    moment: "pass",
+    moment: "end",
     by: { team: "defense", id: "cb-right" },
     at: { offense: { z: [12.6, 13.6] }, defense: { "cb-right": [11.1, 12.7], ss: [4.6, 16.4] } },
     moves: { offense: { z: [[14.4, 17.4]] }, defense: {} },
@@ -78,33 +82,77 @@ export const FOUL_SCENES: FoulScene[] = [
   {
     foul: "offensive-pass-interference",
     text: "The receiver pushes the cornerback away to get open, and the ball is on its way.",
-    moment: "pass",
+    moment: "end",
     by: { team: "offense", id: "z" },
     at: { offense: { z: [12, 13] }, defense: { "cb-right": [13.7, 13.9], ss: [4.6, 16.4] } },
     moves: { offense: {}, defense: { "cb-right": [[17, 15.6]] } },
     ball: { from: [2.4, 6.7], at: [7.6, 11] },
     corner: DOWNFIELD,
   },
+  {
+    foul: "illegal-contact",
+    text: "The nickel back hits the slot receiver more than 5 yards past the line. The quarterback still has the ball.",
+    moment: "end",
+    by: { team: "defense", id: "nb" },
+    at: {
+      offense: { h: [-9, 7.2], qb: [0, -5.4], rb: [6.4, -5] },
+      defense: { nb: [-7.4, 8.2], "de-left": [-3.6, -4.4], "de-right": [3.4, -4.6] },
+    },
+    moves: { offense: { h: [[-4.4, 10]] }, defense: {} },
+    ball: { at: [0.75, -5] },
+    corner: [-18, 10.8],
+    scale: 1.3,
+  },
+  {
+    foul: "roughing-the-passer",
+    text: "The pass is already on its way, but the defensive end still hits the quarterback.",
+    moment: "end",
+    by: { team: "defense", id: "de-right" },
+    at: { defense: { "de-right": [1.6, -6.2] } },
+    moves: { offense: {}, defense: {} },
+    ball: { from: [0, -5.8], at: [0.8, 3.4] },
+    corner: BACKFIELD,
+  },
+  {
+    foul: "block-in-the-back",
+    text: "On a punt return, a blocker pushes a tackler from behind, so that the returner can get away.",
+    play: "punt-jam",
+    moment: "end",
+    by: { team: "defense", id: "vi-4" },
+    at: {
+      offense: { "gn-right": [7, 10.6] },
+      defense: { pr: [1.6, 11.6], "vi-4": [8.8, 9.9], "vi-3": [12.6, 6] },
+    },
+    moves: {
+      offense: {},
+      defense: {
+        pr: [
+          [-0.8, 9],
+          [-1, 5],
+        ],
+      },
+    },
+    ball: { at: [2.35, 11.9] },
+    corner: [-5, 16],
+  },
 ];
 export const foulSceneById: Record<string, FoulScene> = Object.fromEntries(
   FOUL_SCENES.map((s) => [s.foul, s]),
 );
 
-const OFFENSE = "11-personnel";
-const DEFENSE = "nickel-4-2-5";
-
 /** Both teams, with every player in his place at the moment of the foul. */
 export function sceneTeams(scene: FoulScene): { offense: Formation; defense: Formation } {
+  const play = PLAYS[scene.play ?? "pass"];
   const place = (f: Formation, side: "offense" | "defense"): Formation => ({
     ...f,
     players: f.players.map((p) => {
-      const ran = scene.moment === "pass" ? PLAYS.pass.moves[side][p.id]?.at(-1) : undefined;
+      const ran = scene.moment === "end" ? play.moves[side][p.id]?.at(-1) : undefined;
       const [x, y] = scene.at[side]?.[p.id] ?? ran ?? [p.x, p.y];
       return { ...p, x, y };
     }),
   });
   return {
-    offense: place(against(formationById[OFFENSE], DEFENSE), "offense"),
-    defense: place(against(formationById[DEFENSE], OFFENSE), "defense"),
+    offense: place(against(formationById[play.offense], play.defense), "offense"),
+    defense: place(against(formationById[play.defense], play.offense), "defense"),
   };
 }

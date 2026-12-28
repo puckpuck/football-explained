@@ -8,7 +8,8 @@ export function drawFoul(scene: FoulScene) {
   const teams = sceneTeams(scene);
   const { from, at } = scene.ball;
   const [left, far] = scene.corner;
-  const view: Box = { ...LINE_VIEW, left, top: -far };
+  const { scale = 1 } = scene;
+  const view: Box = { left, top: -far, width: LINE_VIEW.width * scale, height: LINE_VIEW.height * scale };
   const flight: Shape[] = from
     ? [
         {

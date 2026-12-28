@@ -171,6 +171,8 @@
     grid-template-columns: minmax(0, 1fr) 200px;
     grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr);
   }
+  /* Without a signal, the players also get the full width. */
+  .foul .drawn .foul-diagram:nth-last-child(2),
   .foul .drawn .whole {
     grid-column: 1 / -1;
   }
