@@ -4,23 +4,21 @@ import {
   NO_OPPONENT,
   ROLES,
   against,
-  findLesson,
   formationById,
   hasLine,
   isOffense,
   lineReport,
-  pathToView,
+  readFormation,
+  splitPath,
   termMarker,
   type Formation,
   type Kind,
   type Side,
-  type View,
 } from "@football/content";
 import { formationHref, sitePath, viewHref } from "../lib/url";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { keepPage } from "../lib/offline";
 import Cites from "./Cites";
-import NextLink from "./NextLink";
 import Text from "./Text";
 import { rolePopup } from "./rolePopup";
 import Field, { type Selection } from "./Field";
@@ -65,7 +63,19 @@ const FACTS: Record<Side, [Fact, string][]> = {
 
 const onSide = (side: Side) => FORMATIONS.filter((f) => f.side === side);
 const groupsOf = (side: Side) => [...new Set(onSide(side).map((f) => f.group))];
-export const pageTitle = (f: Formation) => `${f.name} explained | Football Explained`;
+/** Coverages has pages with some of the same names, so this one says "formation". */
+export const pageTitle = (f: Formation) => `${f.name} formation explained | Football Explained`;
+
+/** Text and address. */
+export type Link = [text: string, href: string];
+/** The links after the text of each formation: related pages, then the next one. The page makes them. */
+export type FormationLinks = Record<string, { related: Link[]; next: Link }>;
+
+/** The formation that the address names. */
+function readAddress() {
+  const { parts, query } = splitPath(sitePath(location));
+  return Object.hasOwn(formationById, parts[1] ?? "") ? readFormation(parts[1], query) : null;
+}
 
 function Legend({ formation: f }: { formation: Formation }) {
   if (f.side === "special")
@@ -96,19 +106,6 @@ function Legend({ formation: f }: { formation: Formation }) {
       })}
     </div>
   );
-}
-
-/** Topics that show what happens after the snap from this formation. */
-function related(f: Formation): [string, View][] {
-  if (f.side === "special") return [];
-  if (f.side === "offense")
-    return [
-      ["See routes and passing concepts", { kind: "topic", id: "routes" }],
-      ["See running plays", { kind: "topic", id: "run-game" }],
-    ];
-  return findLesson("coverages", f.id)
-    ? [[`Watch ${f.name} in motion`, { kind: "lesson", topic: "coverages", id: f.id }]]
-    : [["See coverages and blitzes", { kind: "topic", id: "coverages" }]];
 }
 
 /** The same letter can mean different jobs, so spell out each one. It also works without JavaScript. */
@@ -144,7 +141,13 @@ function LineRules({ formation }: { formation: Formation }) {
   );
 }
 
-export default function FormationExplorer({ initialId }: { initialId: string }) {
+export default function FormationExplorer({
+  initialId,
+  links,
+}: {
+  initialId: string;
+  links: FormationLinks;
+}) {
   const [id, setId] = useState(initialId);
   const base = formationById[id];
   const [opponentId, setOpponentId] = useState(base.vs[0]);
@@ -164,9 +167,8 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
     shown.current = location.pathname;
   }, [id]);
 
-  const show = useCallback((next: string, view?: View | null) => {
+  const show = useCallback((next: string, extra?: ReturnType<typeof readAddress>) => {
     const f = formationById[next];
-    const extra = view?.kind === "formation" ? view : undefined;
     setId(next);
     setOpponentId(extra?.opponentId ?? f.vs[0]);
     setHighlight(extra?.highlight);
@@ -211,8 +213,8 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
 
   // The page is static HTML, so an opponent or players named in the address apply after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "formation" && (view.opponentId || view.highlight)) show(view.id, view);
+    const view = readAddress();
+    if (view && (view.opponentId || view.highlight)) show(view.id, view);
   }, [show]);
 
   useEffect(() => {
@@ -220,8 +222,8 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
       // A link to a section of this page also fires this event. It must not reset the diagram.
       if (location.pathname === shown.current) return;
       shown.current = location.pathname;
-      const view = pathToView(sitePath(location));
-      show(view?.kind === "formation" ? view.id : initialId, view);
+      const view = readAddress();
+      show(view?.id ?? initialId, view);
     };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
@@ -395,9 +397,9 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
               </div>
             ))}
           </div>
-          {related(formation).map(([text, view]) => (
+          {links[id].related.map(([text, href]) => (
             <p key={text}>
-              <a className="next" href={viewHref(view)}>
+              <a className="next" href={href}>
                 {text}
               </a>
             </p>
@@ -410,7 +412,9 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
             </details>
           )}
           <Cites cites={formation.cites ?? []} />
-          <NextLink topic="formations" id={formation.id} />
+          <a className="onward" href={links[id].next[1]}>
+            {links[id].next[0]}
+          </a>
         </aside>
       </div>
     </div>

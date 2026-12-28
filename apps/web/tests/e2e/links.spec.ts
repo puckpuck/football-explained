@@ -2,28 +2,32 @@ import { expect, test } from "@playwright/test";
 
 const LESSON = "coverages/cover-3/";
 
-test("a defined word opens its definition, by pointer and by keyboard", async ({ page }) => {
-  await page.goto(LESSON);
-  await page.waitForLoadState("networkidle");
-  const word = page.locator("#info a.term", { hasText: "seams" });
-  await expect(word).toHaveCount(1);
-  await word.click();
-  const sheet = page.getByRole("dialog", { name: "Seam" });
-  await expect(sheet).toContainText("between two zone defenders");
-  // This page is the one that shows a seam, so only the list of terms is linked.
-  await expect(sheet.getByRole("link")).toHaveText(["All terms"]);
-  await sheet.getByRole("button", { name: "Close" }).click();
-  await expect(sheet).toBeHidden();
+test(
+  "a defined word opens its definition, by pointer and by keyboard",
+  { tag: "@safari" },
+  async ({ page }) => {
+    await page.goto(LESSON);
+    await page.waitForLoadState("networkidle");
+    const word = page.locator("#info a.term", { hasText: "seams" });
+    await expect(word).toHaveCount(1);
+    await word.click();
+    const sheet = page.getByRole("dialog", { name: "Seam" });
+    await expect(sheet).toContainText("between two zone defenders");
+    // This page is the one that shows a seam, so only the list of terms is linked.
+    await expect(sheet.getByRole("link")).toHaveText(["All terms"]);
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(sheet).toBeHidden();
 
-  await word.focus();
-  await page.keyboard.press("Enter");
-  await expect(sheet).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(word).toBeFocused();
-  await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
-});
+    await word.focus();
+    await page.keyboard.press("Enter");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(word).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
+  },
+);
 
 test("a definition links to the page that shows it", async ({ page }) => {
   await page.goto("run-game/counter/");
@@ -42,7 +46,7 @@ test("the words still work after the formation changes", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
-test("the last page of a section leads to the next section", async ({ page }) => {
+test("the last page of a section leads to the next section", { tag: "@safari" }, async ({ page }) => {
   await page.goto("routes/flat/");
   await expect(page.locator(".onward")).toHaveText("Next: Slant");
   await page.goto("routes/rb-screen/");

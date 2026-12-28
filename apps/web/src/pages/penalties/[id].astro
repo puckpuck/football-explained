@@ -12,6 +12,7 @@ import {
 } from "@football/content";
 import Cites from "../../components/Cites";
 import FlagExplorer from "../../components/FlagExplorer";
+import GuideEnd from "../../components/GuideEnd.astro";
 import GuidePage from "../../components/GuidePage";
 import GuideTabs from "../../components/GuideTabs.astro";
 import SignalDrawing from "../../components/SignalDrawing";
@@ -57,13 +58,15 @@ const also = [{ id: "basics", name: "Basics" }];
 
 <Base title={`${title} | Football Explained`} description={description}>
   {guide?.id === "accept-or-decline" && (
-    <FlagExplorer client:load>
+    <FlagExplorer client:load guide={guide}>
       <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
+      <GuideEnd slot="end" guide={guide} />
     </FlagExplorer>
   )}
   {guide && guide.id !== "accept-or-decline" && (
-    <GuidePage client:load id={guide.id}>
+    <GuidePage client:load guide={guide}>
       <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
+      <GuideEnd slot="end" guide={guide} />
     </GuidePage>
   )}
   {p && (

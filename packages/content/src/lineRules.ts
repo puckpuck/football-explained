@@ -1,10 +1,10 @@
-import type { Formation, Kind, Player } from "./types";
+import type { Lineup, Kind, Player } from "./types";
 
 const OFFENSE: Kind[] = ["OL", "QB", "RB", "TE", "WR"];
 export const isOffense = (k: Kind) => OFFENSE.includes(k);
 
 /** True for looks that must follow the seven-on-the-line rule. */
-export const hasLine = (f: Formation) => f.side === "offense" || f.id === "punt" || f.id === "field-goal";
+export const hasLine = (f: Lineup) => f.side === "offense" || f.id === "punt" || f.id === "field-goal";
 
 export interface LineReport {
   on: string[];
@@ -13,7 +13,7 @@ export interface LineReport {
 }
 
 /** Explain how a formation meets the line rules (2026 rulebook, 7-5-1 and 8-1-5). */
-export function lineReport(f: Formation): LineReport {
+export function lineReport(f: Lineup): LineReport {
   const on = f.players.filter((p) => p.onLine).sort((a, b) => a.x - b.x);
   const off = f.players.filter((p) => !p.onLine);
   const left = on[0];

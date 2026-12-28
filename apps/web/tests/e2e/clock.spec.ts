@@ -1,22 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-test("the reader's choices change the clock, and the address keeps them", async ({ page }) => {
-  await page.goto("clock/");
-  await page.waitForLoadState("networkidle");
-  const bug = page.locator(".bug");
-  await page.getByRole("button", { name: /Throw over the middle/ }).click();
-  await expect(bug).toContainText("Running0:34");
-  await page.getByRole("button", { name: /Call timeout/ }).click();
-  await expect(bug).toContainText("Stopped0:34");
-  await page.getByRole("button", { name: /Throw to the sideline/ }).click();
-  await page.getByRole("button", { name: /Kick the field goal/ }).click();
-  await expect(page.getByRole("heading", { name: "A 40-yard try with 0:28 left" })).toBeVisible();
-  await expect(page).toHaveURL(/clock\/\?do=middle,timeout,sideline,kick$/);
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "A 40-yard try with 0:28 left" })).toBeVisible();
-  await page.getByRole("button", { name: "Undo the last choice" }).click();
-  await expect(page.getByRole("button", { name: /Kick the field goal/ })).toBeVisible();
-});
+test(
+  "the reader's choices change the clock, and the address keeps them",
+  { tag: "@safari" },
+  async ({ page }) => {
+    await page.goto("clock/");
+    await page.waitForLoadState("networkidle");
+    const bug = page.locator(".bug");
+    await page.getByRole("button", { name: /Throw over the middle/ }).click();
+    await expect(bug).toContainText("Running0:34");
+    await page.getByRole("button", { name: /Call timeout/ }).click();
+    await expect(bug).toContainText("Stopped0:34");
+    await page.getByRole("button", { name: /Throw to the sideline/ }).click();
+    await page.getByRole("button", { name: /Kick the field goal/ }).click();
+    await expect(page.getByRole("heading", { name: "A 40-yard try with 0:28 left" })).toBeVisible();
+    await expect(page).toHaveURL(/clock\/\?do=middle,timeout,sideline,kick$/);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "A 40-yard try with 0:28 left" })).toBeVisible();
+    await page.getByRole("button", { name: "Undo the last choice" }).click();
+    await expect(page.getByRole("button", { name: /Kick the field goal/ })).toBeVisible();
+  },
+);
 
 test("a small phone shows the clock after each choice, and says why only a kick is left", async ({
   page,
@@ -41,7 +45,7 @@ test("the clock topic is one step from home and from the basics", async ({ page 
   await expect(page).toHaveURL(/clock\/$/);
 });
 
-test("clock screens fit", async ({ page, isMobile }) => {
+test("clock screens fit", { tag: "@safari" }, async ({ page, isMobile }) => {
   const paths = [
     "",
     "clock-stops/",

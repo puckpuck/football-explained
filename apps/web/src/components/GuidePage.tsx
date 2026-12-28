@@ -1,22 +1,22 @@
 import { useState, type ReactNode } from "react";
-import { guideById, termMarker } from "@football/content";
-import Cites from "./Cites";
-import NextLink from "./NextLink";
+import { termMarker, type Guide } from "@football/content";
 import Text from "./Text";
 import WholeField from "./WholeField";
 
-/** A guide. A phone shows each picture with its text. A computer shows one large picture beside all the text. */
-export default function GuidePage({ id, children }: { id: string; children?: ReactNode }) {
-  const { name, summary, sections, topicId } = guideById[id];
+/** A guide. `children` is the row of tabs, and `end` is what follows the text. A phone shows each picture with its text. A computer shows one large picture beside all the text. */
+export default function GuidePage({
+  guide,
+  children,
+  end,
+}: {
+  guide: Guide;
+  children?: ReactNode;
+  end?: ReactNode;
+}) {
+  const { name, summary, sections } = guide;
   const mark = termMarker();
   const figures = sections.flatMap((s, i) => (s.figure ? [i] : []));
   const [shown, setShown] = useState(figures[0]);
-  const cites = [
-    ...sections.flatMap((s) =>
-      (s.rules ?? []).map((rule) => ({ field: "sections", source: "rulebook", rule })),
-    ),
-    ...(guideById[id].cites ?? []),
-  ];
   return (
     <div className="screen guide">
       <div className="bar">{children}</div>
@@ -69,8 +69,7 @@ export default function GuidePage({ id, children }: { id: string; children?: Rea
               )}
             </section>
           ))}
-          <Cites cites={cites} />
-          <NextLink topic={topicId} id={id} />
+          {end}
         </aside>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { NO_OPPONENT, type View } from "./view";
 import type { Formation, Kind, Player, Point, Side } from "./types";
 
 /** A player before `team` gives him an id. */
@@ -1429,4 +1430,16 @@ export const formationById = Object.fromEntries(FORMATIONS.map((f) => [f.id, f])
 export function against(f: Formation, opponentId?: string): Formation {
   const change = opponentId ? f.adjust?.[opponentId] : undefined;
   return change ? { ...f, ...change, players: place(f.players, change.at) } : f;
+}
+
+/** The view of a formation, with what its address asks for. Anything that doesn't fit is ignored. */
+export function readFormation(id: string, query: Record<string, string>): View & { kind: "formation" } {
+  const { vs, players } = formationById[id];
+  const highlight = query.show?.split(",").filter((p) => players.some((o) => o.id === p));
+  return {
+    kind: "formation",
+    id,
+    ...((vs.includes(query.vs) || query.vs === NO_OPPONENT) && { opponentId: query.vs }),
+    ...(highlight?.length && { highlight }),
+  };
 }

@@ -20,6 +20,8 @@ export * from "./sources";
 export * from "./terms";
 export * from "./topics";
 export * from "./view";
+export * from "./readView";
+export * from "./guideTopics";
 export * from "./wholeField";
 export * from "./export";
 export * from "./nextStep";

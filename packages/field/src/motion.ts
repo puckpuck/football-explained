@@ -2,6 +2,7 @@ import {
   against,
   formationById,
   type Formation,
+  type Lineup,
   type Point,
   type Teams,
   type Version,
@@ -42,9 +43,22 @@ export interface Motion {
   arrows: Shape[];
 }
 
+/** Both teams of a play, as they line up against each other. */
 export const teamsOf = (v: { offense: string; defense: string }): Teams => ({
-  offense: against(formationById[v.offense], v.defense),
-  defense: against(formationById[v.defense], v.offense),
+  offense: lineup(against(formationById[v.offense], v.defense)),
+  defense: lineup(against(formationById[v.defense], v.offense)),
+});
+/** Leaves out the text, so that a page can carry only what it draws. */
+const lineup = ({ id, side, name, players, drawing, lines, zones, man, rush }: Formation): Lineup => ({
+  id,
+  side,
+  name,
+  players,
+  drawing,
+  lines,
+  zones,
+  man,
+  rush,
 });
 
 const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -73,14 +87,13 @@ const delayed =
 const within = (points: Point[], seconds: number): Mover =>
   along(points, Math.max(0.01, lengthOf(points)) / seconds);
 
-export function buildMotion(version: Version): Motion {
-  const teams = teamsOf(version);
+export function buildMotion(version: Version, teams: Teams): Motion {
   const { offense, defense } = teams;
   const isPass = version.type === "pass";
   const onDefense = version.focus === "defense";
   const movers: Record<string, Mover> = {};
   const drawn: { points: Point[]; bold: boolean }[] = [];
-  const start = (f: Formation, id: string): Point => {
+  const start = (f: Lineup, id: string): Point => {
     const p = f.players.find((o) => o.id === id)!;
     return [p.x, p.y];
   };
@@ -204,7 +217,7 @@ export function buildMotion(version: Version): Motion {
         break;
       }
 
-  const shown = (f: Formation, ids?: string[]) =>
+  const shown = (f: Lineup, ids?: string[]) =>
     ids ? { ...f, players: f.players.filter((p) => ids.includes(p.id)) } : f;
 
   const holder = last ? last.to : "qb";

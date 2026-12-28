@@ -3,6 +3,7 @@ import "../../styles/explorer.css";
 import "../../styles/guide.css";
 import "../../styles/penalties.css";
 import GuideTabs from "../../components/GuideTabs.astro";
+import NextLink from "../../components/NextLink";
 import PenaltyFinder from "../../components/PenaltyFinder";
 import Base from "../../layouts/Base.astro";
 ---
@@ -13,5 +14,6 @@ import Base from "../../layouts/Base.astro";
 >
   <PenaltyFinder client:load>
     <GuideTabs topicId="penalties" first="Find a penalty" also={[{ id: "basics", name: "Basics" }]} />
+    <NextLink slot="end" topic="penalties" />
   </PenaltyFinder>
 </Base>

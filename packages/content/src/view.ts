@@ -1,13 +1,4 @@
-import { playIndex } from "./drive";
-import { knownChoices } from "./endgame";
-import { flagCallById } from "./flagCalls";
-import { formationById } from "./formations";
-import { guideById } from "./guides";
-import { findLesson } from "./lessonList";
-import { penaltyById } from "./penalties";
-import { positionById } from "./positions";
-import { signalById } from "./signals";
-import { TOPICS } from "./topics";
+import { guideTopics } from "./guideTopics";
 
 /** The value of `opponentId` that hides the other team. */
 export const NO_OPPONENT = "none";
@@ -58,7 +49,7 @@ export function viewToPath(view: View): string {
     case "endgame":
       return `clock/?do=${view.choices.join(",")}`;
     case "guide":
-      return `${guideById[view.id].topicId}/${view.id}/`;
+      return `${guideTopics[view.id]}/${view.id}/`;
     case "penalty":
       return `penalties/${view.id}/`;
     case "signal":
@@ -79,51 +70,14 @@ export function viewToPath(view: View): string {
   }
 }
 
-/** Read an address that `viewToPath` made. Return null when it is not one of our views. */
-export function pathToView(path: string): View | null {
+/** Split an address into its folders and its query. */
+export function splitPath(path: string): { parts: string[]; query: Record<string, string> } {
   const [address, search = ""] = path.split("#")[0].split("?");
-  const parts = address.split("/").filter(Boolean);
-  if (parts.length === 0) return { kind: "home" };
-  const [topicId, id] = parts;
   const query = Object.fromEntries(
     search
       .replaceAll("%2C", ",")
       .split("&")
       .map((pair) => pair.split("=")),
   );
-  if (parts.length === 1 && topicId === "basics" && playIndex(query.play) >= 0)
-    return { kind: "drive", playId: query.play };
-  if (parts.length === 1 && topicId === "clock" && query.do) {
-    const choices = knownChoices(query.do.split(","));
-    if (choices.length) return { kind: "endgame", choices };
-  }
-  if (parts.length === 1 && topicId === "penalties" && Object.hasOwn(signalById, query.signal ?? ""))
-    return { kind: "signal", id: query.signal };
-  if (parts.length === 1 && topicId === "terms") return { kind: "terms" };
-  if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
-  if (parts.length > 2) return null;
-  // Anything in the query that doesn't fit this view is ignored, so the link still opens.
-  if (topicId === "positions" && Object.hasOwn(positionById, id)) {
-    const known = positionById[id].looks.some((l) => l.id === query.play);
-    return { kind: "position", id, ...(known && { look: query.play }) };
-  }
-  if (topicId === "penalties" && Object.hasOwn(penaltyById, id)) return { kind: "penalty", id };
-  if (id === "accept-or-decline" && Object.hasOwn(flagCallById, query.play ?? ""))
-    return { kind: "flag", id: query.play };
-  if (Object.hasOwn(guideById, id) && guideById[id].topicId === topicId) return { kind: "guide", id };
-  const lesson = findLesson(topicId, id);
-  if (lesson) {
-    const known = lesson.versions.some((v) => v.id === query.if);
-    return { kind: "lesson", topic: topicId, id, ...(known && { version: query.if }) };
-  }
-  if (topicId !== "formations" || !Object.hasOwn(formationById, id)) return null;
-
-  const { vs, players } = formationById[id];
-  const highlight = query.show?.split(",").filter((p: string) => players.some((o) => o.id === p));
-  return {
-    kind: "formation",
-    id,
-    ...((vs.includes(query.vs) || query.vs === NO_OPPONENT) && { opponentId: query.vs }),
-    ...(highlight?.length && { highlight }),
-  };
+  return { parts: address.split("/").filter(Boolean), query };
 }

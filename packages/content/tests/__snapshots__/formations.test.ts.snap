@@ -109,5 +109,16 @@ exports[`never changes a published id 2`] = `
   "flat",
   "read",
   "pull",
+  "sack",
+  "fumble",
+  "interception",
+  "safety-score",
+  "safety-position",
+  "route",
+  "screen",
+  "audible",
+  "cover-1",
+  "cover-2",
+  "cover-3",
 ]
 `;

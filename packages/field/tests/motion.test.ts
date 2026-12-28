@@ -1,6 +1,6 @@
 import { LESSONS, type Version } from "@football/content";
 import { describe, expect, it } from "vitest";
-import { buildMotion } from "../src";
+import { buildMotion, teamsOf } from "../src";
 
 const ALL = LESSONS.flatMap((l) =>
   l.versions.map((v): [string, Version] => [`${l.topic}/${l.id} ${v.id}`, v]),
@@ -8,7 +8,7 @@ const ALL = LESSONS.flatMap((l) =>
 const gap = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 describe.each(ALL)("%s", (_, version) => {
-  const motion = buildMotion(version);
+  const motion = buildMotion(version, teamsOf(version));
   const times = Array.from({ length: 61 }, (_, i) => (i * motion.duration) / 60);
 
   it("starts in formation and keeps everyone in the picture", () => {

@@ -9,19 +9,19 @@ import {
   endgameFigure,
   endgameSummary,
   kickLength,
-  pathToView,
+  knownChoices,
   playEndgame,
+  splitPath,
   whyOnlyKick,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
-import NextLink from "./NextLink";
 import WholeField from "./WholeField";
 
 /** One good way to play it, for a reader without JavaScript. */
 const EXAMPLE = playEndgame(GOOD_WAY);
 
 /** The end of a game. The reader makes each choice and sees what it does to the clock. */
-export default function EndgameExplorer({ children }: { children?: ReactNode }) {
+export default function EndgameExplorer({ children, end }: Partial<Record<"children" | "end", ReactNode>>) {
   const [ids, setIds] = useState<string[]>([]);
   const [tries, setTries] = useState<string[]>([]);
   const steps = playEndgame(ids);
@@ -48,8 +48,8 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
 
   // The page is static HTML, so choices named in the address apply after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "endgame") setIds(view.choices);
+    const named = knownChoices(splitPath(sitePath(location)).query.do?.split(",") ?? []);
+    if (named.length) setIds(named);
   }, []);
 
   // The button that was pressed is gone, so move the focus to the result.
@@ -184,7 +184,7 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
             This example is made up. The times are rounded: 6 seconds for a catch, and 15 to line up again. A
             kick is 17 or 18 yards longer than the distance to the goal line, and this page uses 18.
           </p>
-          <NextLink topic="clock" />
+          {end}
         </aside>
       </div>
     </div>

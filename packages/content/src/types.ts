@@ -30,6 +30,12 @@ export interface Adjustment {
   man?: Record<string, string>;
 }
 
+/** The part of a formation that a drawing needs. */
+export type Lineup = Pick<
+  Formation,
+  "id" | "side" | "name" | "players" | "drawing" | "lines" | "zones" | "man" | "rush"
+>;
+
 /** The part of a formation or position that a source supports. */
 export interface Citation {
   /** Name of the field that holds the claim. */

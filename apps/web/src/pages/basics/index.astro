@@ -1,6 +1,9 @@
 ---
 import "../../styles/explorer.css";
 import "../../styles/guide.css";
+import { DRIVE_RULES } from "@football/content";
+import Cites from "../../components/Cites";
+import NextLink from "../../components/NextLink";
 import DriveExplorer from "../../components/DriveExplorer";
 import GuideTabs from "../../components/GuideTabs.astro";
 import Base from "../../layouts/Base.astro";
@@ -18,6 +21,8 @@ import Base from "../../layouts/Base.astro";
     </style>
   </noscript>
   <DriveExplorer client:load>
+    <Cites slot="sources" cites={DRIVE_RULES.map((rule) => ({ field: "drive", source: "rulebook", rule }))} />
+    <NextLink slot="end" topic="basics" />
     <GuideTabs
       topicId="basics"
       first="One drive"

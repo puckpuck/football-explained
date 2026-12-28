@@ -1,4 +1,4 @@
-import { ROLES, hasLine, isOffense, type Formation, type Player, type Point } from "@football/content";
+import { ROLES, hasLine, isOffense, type Lineup, type Player, type Point } from "@football/content";
 import type { Box, Color, Shape, Target } from "./shapes";
 
 /** The part of the field around the ball, where every formation fits. */
@@ -82,7 +82,7 @@ function turf(): Shape[] {
   }));
 }
 
-function yardLines(f: Formation): Shape[] {
+function yardLines(f: Lineup): Shape[] {
   if (f.lines === "kick")
     return [
       { type: "rect", x: -EDGE, y: -13, width: EDGE * 2, height: 6, fill: "zone" },
@@ -136,12 +136,12 @@ export function boldArrow(points: Point[]): Shape[] {
   ];
 }
 
-const placeOf = (f: Formation, id: string): Point => {
+const placeOf = (f: Lineup, id: string): Point => {
   const p = f.players.find((o) => o.id === id)!;
   return [p.x, p.y];
 };
 
-function coverage(f: Formation, opponent: Formation | null): Shape[] {
+function coverage(f: Lineup, opponent: Lineup | null): Shape[] {
   return [
     ...(f.zones ?? []).flatMap(([id, x, y, rx, ry]): Shape[] => [
       {
@@ -166,7 +166,7 @@ function coverage(f: Formation, opponent: Formation | null): Shape[] {
 }
 
 /** Each rusher heads for the quarterback. The players cover the middle of the arrow, so it ends in the open. */
-function rush(f: Formation): Shape[] {
+function rush(f: Lineup): Shape[] {
   return (f.rush ?? []).flatMap((id) => {
     const [x, y] = placeOf(f, id);
     return boldArrow([
@@ -177,7 +177,7 @@ function rush(f: Formation): Shape[] {
 }
 
 /** The zones of a defense on the taller field. The deep ones cover the space that deep routes reach. */
-function areas(f: Formation): Shape[] {
+function areas(f: Lineup): Shape[] {
   return (f.zones ?? []).map(([, x, y, rx, ry]) => ({
     type: "ellipse",
     x,
@@ -256,9 +256,9 @@ function marker(player: Player, team: 0 | 1, index: number, hidden: boolean): Ma
  * `lastOpponent` is a team that was hidden. It keeps its places so that it can fade out where it stood.
  */
 export function buildScene(
-  formation: Formation,
-  opponent: Formation | null,
-  lastOpponent: Formation | null = null,
+  formation: Lineup,
+  opponent: Lineup | null,
+  lastOpponent: Lineup | null = null,
   moving?: { zones: boolean },
 ): Scene {
   const other = opponent ?? lastOpponent;

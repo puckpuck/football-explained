@@ -2,14 +2,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   PENALTIES,
   SIGNALS_IN_USE,
-  pathToView,
   penaltiesWithSignal,
   searchPenalties,
   signalById,
+  splitPath,
   type Penalty,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
-import NextLink from "./NextLink";
 import SignalDrawing from "./SignalDrawing";
 
 const GROUPS = [...new Set(PENALTIES.map((p) => p.group))];
@@ -24,16 +23,16 @@ function Row({ penalty: p }: { penalty: Penalty }) {
 }
 
 /** Find a penalty by its name, or by what the referee does with his arms. `children` is the row of tabs. */
-export default function PenaltyFinder({ children }: { children?: ReactNode }) {
+export default function PenaltyFinder({ children, end }: Partial<Record<"children" | "end", ReactNode>>) {
   const [text, setText] = useState("");
   const [signalId, setSignalId] = useState<string>();
   // A phone shows one way to search at a time. A computer has room for both.
   const [mode, setMode] = useState<"name" | "signal">("name");
 
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind !== "signal") return;
-    setSignalId(view.id);
+    const { signal } = splitPath(sitePath(location)).query;
+    if (!Object.hasOwn(signalById, signal ?? "")) return;
+    setSignalId(signal);
     setMode("signal");
   }, []);
 
@@ -134,7 +133,7 @@ export default function PenaltyFinder({ children }: { children?: ReactNode }) {
             <p>Nothing matches “{text}”. Try one word, such as “holding”, or look for his signal.</p>
           )}
           <p className="note">This list covers the common fouls, not every foul in the rulebook.</p>
-          <NextLink topic="penalties" />
+          {end}
         </aside>
       </div>
     </div>

@@ -38,9 +38,13 @@ describe("penalties", () => {
   it("cost what the text says", () => {
     for (const p of PENALTIES) {
       if (p.yards) expect(p.cost, p.id).toContain(String(p.yards));
-      if (/and a first down/.test(p.cost)) expect(p.autoFirst, p.id).toBe(true);
+      if (/and a first down$/.test(p.cost)) expect(p.autoFirst, p.id).toBe(true);
       if (/lost down/.test(p.cost)) expect(p.lossOfDown, p.id).toBe(true);
     }
+  });
+
+  it("say when a foul by the defense gives a first down", () => {
+    for (const p of PENALTIES) if (p.autoFirst) expect(p.cost, p.id).toMatch(/first down/i);
   });
 
   it("never give a first down for the fouls that rule 14-1-2 lists", () => {

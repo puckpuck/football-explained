@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("a reader finds a foul by its name", async ({ page }) => {
+test("a reader finds a foul by its name", { tag: "@safari" }, async ({ page }) => {
   await page.goto("penalties/");
   await page.waitForLoadState("networkidle");
   await page.getByRole("searchbox").fill("holding");
@@ -32,30 +32,34 @@ test("a reader finds a foul by the referee's signal, and the address keeps it", 
   await expect(page.getByRole("button", { name: "Folds his arms" })).toBeVisible();
 });
 
-test("penalty screens fit, and show the signal and the field", async ({ page, isMobile }) => {
-  const paths = [
-    "",
-    "roughing-the-passer/",
-    "block-in-the-back/",
-    "kick-catch-interference/",
-    "how-penalties-work/",
-    "accept-or-decline/",
-  ];
-  for (const path of paths) {
-    await page.goto(`penalties/${path}`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
-    if (isMobile) continue;
-    const box = (await page.locator(".screen").boundingBox())!;
-    expect(box.y + box.height, path).toBeLessThanOrEqual(801);
-  }
-  await page.goto("penalties/roughing-the-passer/");
-  await expect(page.locator(".poses svg")).toHaveCount(2);
-  await expect(page.locator(".poses svg").first()).toBeVisible();
-  await expect(page.locator(".stage").getByRole("img").filter({ visible: true })).toHaveCount(1);
-  await page.goto("penalties/block-in-the-back/");
-  const field = (await page.locator(".stage").getByRole("img").filter({ visible: true }).boundingBox())!;
-  expect(field.height).toBeGreaterThan(150);
-});
+test(
+  "penalty screens fit, and show the signal and the field",
+  { tag: "@safari" },
+  async ({ page, isMobile }) => {
+    const paths = [
+      "",
+      "roughing-the-passer/",
+      "block-in-the-back/",
+      "kick-catch-interference/",
+      "how-penalties-work/",
+      "accept-or-decline/",
+    ];
+    for (const path of paths) {
+      await page.goto(`penalties/${path}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+      if (isMobile) continue;
+      const box = (await page.locator(".screen").boundingBox())!;
+      expect(box.y + box.height, path).toBeLessThanOrEqual(801);
+    }
+    await page.goto("penalties/roughing-the-passer/");
+    await expect(page.locator(".poses svg")).toHaveCount(2);
+    await expect(page.locator(".poses svg").first()).toBeVisible();
+    await expect(page.locator(".stage").getByRole("img").filter({ visible: true })).toHaveCount(1);
+    await page.goto("penalties/block-in-the-back/");
+    const field = (await page.locator(".stage").getByRole("img").filter({ visible: true }).boundingBox())!;
+    expect(field.height).toBeGreaterThan(150);
+  },
+);
 
 test("no signal card cuts its words", async ({ page, isMobile }) => {
   await page.goto("penalties/");

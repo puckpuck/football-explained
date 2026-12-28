@@ -4,22 +4,19 @@ import {
   chooserOf,
   downLabel,
   flagCallFigure,
-  guideById,
   outcomes,
-  pathToView,
   penaltyById,
   placeName,
+  splitPath,
   termMarker,
   type Answer,
   type FlagCall,
+  type Guide,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
-import Cites from "./Cites";
-import NextLink from "./NextLink";
 import Text from "./Text";
 import WholeField from "./WholeField";
 
-const GUIDE = guideById["accept-or-decline"];
 const ANSWERS: { id: Answer; name: string }[] = [
   { id: "accept", name: "Accept" },
   { id: "decline", name: "Decline" },
@@ -31,7 +28,15 @@ function verdict(c: FlagCall, answer: Answer) {
 }
 
 /** A play with a flag on it. The reader sees both outcomes, and takes the penalty or keeps the play. */
-export default function FlagExplorer({ children }: { children?: ReactNode }) {
+export default function FlagExplorer({
+  guide,
+  children,
+  end,
+}: {
+  guide: Guide;
+  children?: ReactNode;
+  end?: ReactNode;
+}) {
   const [at, setAt] = useState(0);
   const [answer, setAnswer] = useState<Answer>();
   const result = useRef<HTMLHeadingElement>(null);
@@ -43,8 +48,9 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
 
   // The page is static HTML, so a play named in the address applies after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "flag") setAt(FLAG_CALLS.findIndex((c) => c.id === view.id));
+    const { play } = splitPath(sitePath(location)).query;
+    const named = FLAG_CALLS.findIndex((c) => c.id === play);
+    if (named >= 0) setAt(named);
   }, []);
   useEffect(() => {
     if (answer) result.current?.focus({ preventScroll: true });
@@ -64,7 +70,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
         <div className="stage">
           <div className="title">
             <div className="name">
-              <h1>{GUIDE.name}</h1>
+              <h1>{guide.name}</h1>
               <p className="muted">
                 Made-up play {at + 1} of {FLAG_CALLS.length}
               </p>
@@ -134,7 +140,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
               </section>
             ))}
           </div>
-          {GUIDE.sections.map((s) => (
+          {guide.sections.map((s) => (
             <section key={s.heading}>
               <h2>{s.heading}</h2>
               {s.text.map((t) => (
@@ -144,12 +150,7 @@ export default function FlagExplorer({ children }: { children?: ReactNode }) {
               ))}
             </section>
           ))}
-          <Cites
-            cites={GUIDE.sections.flatMap((s) =>
-              (s.rules ?? []).map((rule) => ({ field: "sections", source: "rulebook", rule })),
-            )}
-          />
-          <NextLink topic="penalties" id={GUIDE.id} />
+          {end}
         </aside>
       </div>
     </div>
