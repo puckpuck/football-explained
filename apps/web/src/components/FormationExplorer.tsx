@@ -13,11 +13,11 @@ import {
   type Kind,
   type Side,
   type View,
-  sourceById,
 } from "@football/content";
 import { formationHref, sitePath, viewHref } from "../lib/url";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { keepPage } from "../lib/offline";
+import Cites from "./Cites";
 import Field, { type Selection } from "./Field";
 
 const SIDES: Record<Side, string> = { offense: "Offense", defense: "Defense", special: "Special teams" };
@@ -110,32 +110,6 @@ function Letters({ formation: f }: { formation: Formation }) {
         ))}
       </dl>
     </details>
-  );
-}
-
-function Cites({ formation: f }: { formation: Formation }) {
-  if (!f.cites) return null;
-  // One source can support several claims. Name it once, with all its rule numbers.
-  const ids = [...new Set(f.cites.map((c) => c.source))];
-  return (
-    <p className="note">
-      {ids.length > 1 ? "Sources: " : "Source: "}
-      {ids.map((id, i) => {
-        const cites = f.cites!.filter((c) => c.source === id);
-        const rules = [...new Set(cites.flatMap((c) => c.rule ?? []))];
-        const { publisher, page, url } = sourceById[id];
-        return (
-          <span key={id}>
-            {i > 0 && "; "}
-            <a href={url}>
-              {publisher}, {page}
-            </a>
-            {rules.length > 0 && `, rule ${rules.join(" and ")}`}
-          </span>
-        );
-      })}
-      . The rest is general football knowledge.
-    </p>
   );
 }
 
@@ -278,7 +252,24 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
     const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
     const f = selection.team === ownTeam ? formation : opponent;
     const player = f?.players.find((p) => p.id === selection.id);
-    if (player) popup = { title: ROLES[player.role].name, body: <p>{ROLES[player.role].job}</p> };
+    if (player) {
+      const { name, job, position } = ROLES[player.role];
+      popup = {
+        title: name,
+        body: (
+          <>
+            <p>{job}</p>
+            {position && (
+              <p>
+                <a className="next" href={viewHref({ kind: "position", id: position })}>
+                  More about this position
+                </a>
+              </p>
+            )}
+          </>
+        ),
+      };
+    }
   }
 
   return (
@@ -398,7 +389,7 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
             ))}
           </div>
           <Letters formation={formation} />
-          <Cites formation={formation} />
+          <Cites cites={formation.cites ?? []} />
         </aside>
       </div>
     </div>

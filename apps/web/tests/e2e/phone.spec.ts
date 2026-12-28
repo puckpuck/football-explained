@@ -95,12 +95,13 @@ test("a touch near a player selects him", async ({ page }) => {
 });
 
 test("targets are at least 44 pixels, and form fields do not zoom the page", async ({ page }) => {
-  for (const path of ["", "formations/", "offline/"]) {
+  for (const path of ["", "formations/", "offline/", "positions/", "positions/guard/"]) {
     await open(page, path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
         // Links inside a sentence are as tall as the text.
-        .filter((e) => e.checkVisibility() && !e.closest("p.note"))
+        // Players on the field are smaller, so a touch picks the nearest one.
+        .filter((e) => e.checkVisibility() && !e.closest("p.note, .field svg"))
         .filter((e) => {
           const { width, height } = e.getBoundingClientRect();
           const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;
@@ -162,4 +163,15 @@ test("long names fit in the title bar on a small phone", async ({ page }) => {
       await next.click();
     } while ((await page.getByRole("heading", { level: 1 }).textContent()) !== first);
   }
+});
+
+test("a swipe and a near touch work on the position pages", async ({ page }) => {
+  await open(page, "positions/quarterback/");
+  const { y, height } = (await page.locator(".field").boundingBox())!;
+  await swipe(page, [300, y + height / 2], [120, y + height / 2]);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Center");
+  await open(page, "positions/");
+  const marker = (await page.locator(".field").getByRole("link", { name: "Split end (X)" }).boundingBox())!;
+  await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height + 8);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wide receiver");
 });

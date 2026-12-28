@@ -2,6 +2,8 @@ export * from "./types";
 export * from "./formations";
 export * from "./lineRules";
 export * from "./personnel";
+export * from "./plays";
+export * from "./positions";
 export * from "./roles";
 export * from "./sources";
 export * from "./terms";

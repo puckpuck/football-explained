@@ -7,9 +7,9 @@ import {
   type ReactNode,
 } from "react";
 import { isOffense, type Formation } from "@football/content";
-import { SNAP_VIEW, buildScene, pickTarget, type Marker } from "@football/field";
+import { buildScene, pickTarget, type Marker, type Shape } from "@football/field";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
-import { ArrowHeads, Shapes } from "./Shapes";
+import { ArrowHeads, Shapes, color } from "./Shapes";
 
 /** What the reader selected: the line rules, or one player on one team. */
 export type Selection = "line" | { team: 0 | 1; id: string } | null;
@@ -24,20 +24,56 @@ const onActivate = (fn: () => void) => ({
   },
 });
 
-function PlayerMarker(props: { marker: Marker; selected: boolean; lit: boolean; onSelect: () => void }) {
-  const { marker: m, selected, lit, onSelect } = props;
+interface MarkerProps {
+  marker: Marker;
+  state: string;
+  /** Makes the player a link. */
+  link?: string;
+  /** Makes the player a button. */
+  onSelect?: () => void;
+}
+
+function PlayerMarker({ marker: m, state, link, onSelect }: MarkerProps) {
+  const className = `p${state}${m.hidden ? " off" : ""}`;
+  const style = { transform: `translate(${m.at[0]}px, ${m.at[1]}px)` };
+  const drawing = <Shapes shapes={[...m.shapes, m.tap]} className="mark" />;
+  if (link)
+    return (
+      <a href={link} className={className} style={style} aria-label={m.spoken}>
+        {drawing}
+      </a>
+    );
+  if (!onSelect)
+    return (
+      <g className={`${className} still`} style={style}>
+        {drawing}
+      </g>
+    );
   return (
     <g
-      className={`p${selected ? " on" : ""}${lit ? " lit" : ""}${m.hidden ? " off" : ""}`}
-      style={{ transform: `translate(${m.at[0]}px, ${m.at[1]}px)` }}
+      className={className}
+      style={style}
       role="button"
       tabIndex={m.hidden ? -1 : 0}
       aria-hidden={m.hidden}
       aria-label={m.spoken}
       {...onActivate(onSelect)}
     >
-      <Shapes shapes={m.shapes} className="mark" />
-      <Shapes shapes={[m.tap]} />
+      {drawing}
+    </g>
+  );
+}
+
+/** The letters again, above the arrows, with an edge in the color of the marker. */
+function Letters({ marker: m }: { marker: Marker }) {
+  const [body, text] = m.shapes;
+  if (text.type !== "text" || body.type === "text" || !body.fill) return null;
+  return (
+    <g
+      className="p top"
+      style={{ transform: `translate(${m.at[0]}px, ${m.at[1]}px)`, stroke: color(body.fill) }}
+    >
+      <Shapes shapes={[text]} />
     </g>
   );
 }
@@ -45,15 +81,22 @@ function PlayerMarker(props: { marker: Marker; selected: boolean; lit: boolean; 
 interface FieldProps {
   formation: Formation;
   opponent: Formation | null;
-  selection: Selection;
   /** Ids of players in this formation to point out. */
   highlight?: string[];
-  onSelect: (s: Selection) => void;
+  /** Fade the players that are not pointed out. */
+  focus?: boolean;
+  /** Paths of a play, drawn over the players. */
+  arrows?: Shape[];
+  /** Turns each player into a link. Use this or `onSelect`. */
+  linkFor?: (m: Marker) => string | undefined;
+  selection?: Selection;
+  onSelect?: (s: Selection) => void;
   /** Popup content for the current selection. */
-  popup: { title: string; body: ReactNode } | null;
+  popup?: { title: string; body: ReactNode } | null;
 }
 
-export default function Field({ formation, opponent, selection, highlight, onSelect, popup }: FieldProps) {
+export default function Field(props: FieldProps) {
+  const { formation, opponent, highlight, focus, arrows, linkFor, selection = null, onSelect, popup } = props;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -80,7 +123,7 @@ export default function Field({ formation, opponent, selection, highlight, onSel
       const player = isLine ? null : scene.markers.find(isSelected);
       const { clientWidth: W, clientHeight: H } = svg.current;
       const { offsetWidth: w, offsetHeight: h } = pop.current;
-      const unit = Math.min(W / SNAP_VIEW.width, H / SNAP_VIEW.height);
+      const unit = Math.min(W / scene.view.width, H / scene.view.height);
       const x = W / 2 + (player ? player.at[0] : 0) * unit;
       const y = H / 2 + (2.8 + (player ? player.at[1] : 0)) * unit;
       const gap = (player ? 1.3 : 0.4) * unit;
@@ -113,7 +156,12 @@ export default function Field({ formation, opponent, selection, highlight, onSel
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     const target = pickTarget(scene, [at.x, at.y], 22 / matrix.a);
     e.stopPropagation();
-    onSelect(target && target !== "line" ? { team: target.team, id: target.id } : target);
+    if (onSelect) onSelect(target && target !== "line" ? { team: target.team, id: target.id } : target);
+    else {
+      e.preventDefault();
+      const link = target && target !== "line" && linkFor?.(target);
+      if (link) location.assign(link);
+    }
   };
 
   // After Enter or Space on a player, move into the popup. Close returns to the player.
@@ -125,7 +173,7 @@ export default function Field({ formation, opponent, selection, highlight, onSel
 
   const close = () => {
     const selected = root.current?.querySelector<SVGGElement>(".on");
-    onSelect(null);
+    onSelect?.(null);
     selected?.focus();
   };
 
@@ -135,13 +183,13 @@ export default function Field({ formation, opponent, selection, highlight, onSel
         ref={svg}
         onClickCapture={onTouchSelect}
         onKeyDownCapture={(e) => (byKeyboard.current = e.key === "Enter" || e.key === " ")}
-        viewBox={`${SNAP_VIEW.left} ${SNAP_VIEW.top} ${SNAP_VIEW.width} ${SNAP_VIEW.height}`}
+        viewBox={`${scene.view.left} ${scene.view.top} ${scene.view.width} ${scene.view.height}`}
         role="group"
         aria-label={`${formation.name} diagram`}
       >
         <ArrowHeads />
         <Shapes shapes={scene.ground} />
-        {scene.lineRule && (
+        {scene.lineRule && onSelect && (
           <g
             className={`los${isLine ? " on" : ""}`}
             role="button"
@@ -155,18 +203,26 @@ export default function Field({ formation, opponent, selection, highlight, onSel
         <g pointerEvents="none">
           <Shapes shapes={scene.under} />
         </g>
-        {scene.markers.map((m) => (
-          <PlayerMarker
-            key={m.key}
-            marker={m}
-            selected={isSelected(m)}
-            lit={m.team === ownTeam && !!highlight?.includes(m.id)}
-            onSelect={() => onSelect({ team: m.team, id: m.id })}
-          />
-        ))}
-        <g pointerEvents="none">
-          <Shapes shapes={scene.over} />
-        </g>
+        {scene.markers.map((m) => {
+          const lit = m.team === ownTeam && !!highlight?.includes(m.id);
+          return (
+            <PlayerMarker
+              key={m.key}
+              marker={m}
+              state={`${isSelected(m) ? " on" : ""}${lit ? " lit" : ""}${focus && !lit ? " dim" : ""}`}
+              link={linkFor?.(m)}
+              onSelect={onSelect && (() => onSelect({ team: m.team, id: m.id }))}
+            />
+          );
+        })}
+        {!!arrows?.length && (
+          <g pointerEvents="none" aria-hidden="true">
+            <Shapes shapes={arrows} />
+            {scene.markers.map((m) => (
+              <Letters key={m.key} marker={m} />
+            ))}
+          </g>
+        )}
       </svg>
       {popup && (
         <div

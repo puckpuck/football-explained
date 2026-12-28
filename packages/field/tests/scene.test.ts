@@ -19,7 +19,9 @@ describe.each(FORMATIONS.map((f) => [f.id, f] as const))("%s", (_, f) => {
     expect(drawn.filter((s) => s.type === "ellipse" && s.dash)).toHaveLength(f.zones?.length ?? 0);
     const dashed = drawn.filter((s) => s.type === "line" && s.dash);
     expect(dashed).toHaveLength(Object.keys(f.man ?? {}).length);
-    expect(scene.over.filter((s) => s.type === "line" && s.arrow)).toHaveLength(f.rush?.length ?? 0);
+    expect(drawn.filter((s) => s.type === "line" && s.arrow && s.stroke === "pick")).toHaveLength(
+      f.rush?.length ?? 0,
+    );
   });
 
   it.runIf(hasLine(f))("draws players across the dashed line only if they are on the line", () => {

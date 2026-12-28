@@ -1,0 +1,29 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/positions.css";
+import { PositionMap } from "../../components/PositionDiagram";
+import PositionList from "../../components/PositionList.astro";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="NFL positions explained | Football Explained"
+  description="What each football position does on a run and on a pass, what makes a player good at it, and what to watch for on TV."
+>
+  <div class="map">
+    <h1>Positions</h1>
+    <p class="lead">
+      Each team has 11 players on the field. This is a common matchup: three wide receivers against five
+      defensive backs.
+    </p>
+    <PositionMap client:load />
+    <h2>All positions</h2>
+    <nav class="all-positions" aria-label="All positions">
+      <PositionList />
+    </nav>
+    <p class="note">
+      A position says where a player usually starts and what he usually does. It is not a limit, and teams use
+      letters and nicknames in different ways. The plays are examples, and the distances are not exact.
+    </p>
+  </div>
+</Base>

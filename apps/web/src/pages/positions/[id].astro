@@ -1,0 +1,78 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/positions.css";
+import { POSITIONS } from "@football/content";
+import Cites from "../../components/Cites";
+import { PositionDiagram } from "../../components/PositionDiagram";
+import PositionList from "../../components/PositionList.astro";
+import Base from "../../layouts/Base.astro";
+import { viewHref } from "../../lib/url";
+
+export const getStaticPaths = () =>
+  POSITIONS.map((position, i) => {
+    const link = (n: number) =>
+      viewHref({ kind: "position", id: POSITIONS[(n + POSITIONS.length) % POSITIONS.length].id });
+    return { params: { id: position.id }, props: { position, previous: link(i - 1), next: link(i + 1) } };
+  });
+const { position: p, previous, next } = Astro.props;
+---
+
+<Base title={`${p.name} explained | Football Explained`} description={`${p.sum} ${p.where}`}>
+  <div class="screen position">
+    <div class="app">
+      <nav id="list" aria-label="Positions">
+        <PositionList current={p.id} />
+      </nav>
+      <div class="stage">
+        <div class="title">
+          <div class="name">
+            <h1>{p.name}</h1>
+            <p class="muted">Shown as {p.abbr}</p>
+          </div>
+          <div class="ctrl">
+            <div class="steps">
+              <a href={previous} aria-label="Previous position">
+                ←
+              </a>
+              <a href={next} aria-label="Next position">
+                →
+              </a>
+            </div>
+          </div>
+        </div>
+        <PositionDiagram client:load id={p.id} previous={previous} next={next} />
+      </div>
+      <aside id="info" aria-label="About this position" tabindex="0">
+        <p id="sum">{p.sum}</p>
+        <div class="facts">
+          <div>
+            <h2>Where he lines up</h2>
+            <p>{p.where}</p>
+          </div>
+          <div>
+            <h2>What to watch for on TV</h2>
+            <p>{p.watch}</p>
+          </div>
+          <div>
+            <h2>What makes him good</h2>
+            <p>{p.good}</p>
+          </div>
+          <div>
+            <h2>Who he works with</h2>
+            <p>{p.works}</p>
+          </div>
+          {p.also && (
+            <div>
+              <h2>Good to know</h2>
+              <p>{p.also}</p>
+            </div>
+          )}
+        </div>
+        <Cites cites={p.cites} />
+      </aside>
+    </div>
+    <a class="all" href={viewHref({ kind: "topic", id: "positions" })}>
+      All positions
+    </a>
+  </div>
+</Base>

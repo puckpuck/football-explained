@@ -19,7 +19,8 @@ export const TOPICS: Topic[] = [
     id: "positions",
     name: "Positions",
     summary: "What each of the 22 players does, and what makes one good at it.",
-    live: false,
+    live: true,
+    tab: "Positions",
   },
   {
     id: "formations",

@@ -1,7 +1,9 @@
 import { FORMATIONS } from "./formations";
 import { DEFENSE_PACKAGES, OFFENSE_PERSONNEL, PERSONNEL_SEASON } from "./personnel";
+import { PLAYS } from "./plays";
+import { POSITIONS } from "./positions";
 import { ROLES } from "./roles";
-import { FORMATION_SOURCES } from "./sources";
+import { SOURCES } from "./sources";
 import { TERMS } from "./terms";
 import { TOPICS } from "./topics";
 
@@ -12,7 +14,8 @@ export const CONTENT_PATH = "content/v1";
 export const CONTENT_FILES: Record<string, object> = {
   topics: { topics: TOPICS },
   formations: { formations: FORMATIONS, roles: Object.values(ROLES) },
+  positions: { positions: POSITIONS, plays: Object.values(PLAYS) },
   personnel: { season: PERSONNEL_SEASON, offense: OFFENSE_PERSONNEL, defense: DEFENSE_PACKAGES },
   terms: { terms: TERMS },
-  sources: { sources: FORMATION_SOURCES },
+  sources: { sources: SOURCES },
 };

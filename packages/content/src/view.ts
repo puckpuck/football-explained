@@ -1,4 +1,5 @@
 import { formationById } from "./formations";
+import { positionById } from "./positions";
 import { TOPICS } from "./topics";
 
 /** The value of `opponentId` that hides the other team. */
@@ -8,6 +9,8 @@ export const NO_OPPONENT = "none";
 export type View =
   | { kind: "home" }
   | { kind: "topic"; id: string }
+  /** `look` is one kind of play, such as "run". Leave it out for the first one. */
+  | { kind: "position"; id: string; look?: string }
   | {
       kind: "formation";
       id: string;
@@ -27,6 +30,8 @@ export function viewToPath(view: View): string {
       return "";
     case "topic":
       return `${view.id}/`;
+    case "position":
+      return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
     case "formation": {
       const query = [
         view.opponentId && `vs=${view.opponentId}`,
@@ -44,15 +49,20 @@ export function pathToView(path: string): View | null {
   if (parts.length === 0) return { kind: "home" };
   const [topicId, id] = parts;
   if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
-  if (parts.length > 2 || topicId !== "formations" || !Object.hasOwn(formationById, id)) return null;
-
-  // Opponents and players that don't fit this formation are ignored, so the link still opens.
   const query = Object.fromEntries(
     search
       .replaceAll("%2C", ",")
       .split("&")
       .map((pair) => pair.split("=")),
   );
+  if (parts.length > 2) return null;
+  // Anything in the query that doesn't fit this view is ignored, so the link still opens.
+  if (topicId === "positions" && Object.hasOwn(positionById, id)) {
+    const known = positionById[id].looks.some((l) => l.id === query.play);
+    return { kind: "position", id, ...(known && { look: query.play }) };
+  }
+  if (topicId !== "formations" || !Object.hasOwn(formationById, id)) return null;
+
   const { vs, players } = formationById[id];
   const highlight = query.show?.split(",").filter((p: string) => players.some((o) => o.id === p));
   return {

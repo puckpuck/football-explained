@@ -30,11 +30,9 @@ export interface Scene {
   ground: Shape[];
   /** The line at the center's waist that explains the line rules. */
   lineRule: Target | null;
-  /** Zones and coverage lines, under the players. */
+  /** Zones, coverage lines, and rush arrows, under the players. */
   under: Shape[];
   markers: Marker[];
-  /** Arrows for rushers, over the players. */
-  over: Shape[];
 }
 
 const across = (y: number, strokeWidth: number, opacity = 0.75): Shape => ({
@@ -158,14 +156,13 @@ function coverage(f: Formation, opponent: Formation | null): Shape[] {
   ];
 }
 
-/** Each rusher heads for the quarterback, and the arrow ends just past the blockers. */
+/** Each rusher heads for the quarterback. The players cover the middle of the arrow, so it ends in the open. */
 function rush(f: Formation): Shape[] {
   return (f.rush ?? []).flatMap((id) => {
     const [x, y] = placeOf(f, id);
-    const share = (y + 3.1) / (y + 5.4);
     return boldArrow([
-      [x, y - 0.95],
-      [x * (1 - share), -3.1],
+      [x, y],
+      [x * 0.62, -4.2],
     ]);
   });
 }
@@ -257,10 +254,10 @@ export function buildScene(
       ...(scrimmage ? [ball] : []),
       ...coverage(formation, opponent),
       ...(opponent ? coverage(opponent, formation) : []),
+      ...[formation, opponent].flatMap((f) => (f ? rush(f) : [])),
     ],
     markers: teams.flatMap((f, team) =>
       f ? f.players.map((p, i) => marker(p, team as 0 | 1, i, f !== formation && !opponent)) : [],
     ),
-    over: [formation, opponent].flatMap((f) => (f ? rush(f) : [])),
   };
 }

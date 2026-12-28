@@ -13,7 +13,14 @@ it("survives JSON without losing anything", () => {
 
 it("keeps the version 1 shape", () => {
   // Adding a field is fine: add it here. Removing or renaming one needs a content/v2 folder.
-  expect(Object.keys(CONTENT_FILES)).toEqual(["topics", "formations", "personnel", "terms", "sources"]);
+  expect(Object.keys(CONTENT_FILES)).toEqual([
+    "topics",
+    "formations",
+    "positions",
+    "personnel",
+    "terms",
+    "sources",
+  ]);
   expect(fields(FORMATIONS)).toEqual(
     // prettier-ignore
     ["adjust", "aka", "answer", "cites", "drawing", "group", "id", "lines", "man", "name", "players", "risk", "rush", "side", "spot", "sum", "vs", "when", "why", "zones"],

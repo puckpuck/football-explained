@@ -1,0 +1,160 @@
+/* Used with explorer.css, on the Positions pages. */
+.diagram {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.p.dim .mark,
+.p.dim text {
+  opacity: 0.5;
+}
+.p.still {
+  cursor: default;
+}
+.p.top {
+  pointer-events: none;
+}
+.p.top text {
+  stroke-width: 0.24px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.looks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+.looks button,
+.looks p {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.looks b,
+.looks span {
+  display: block;
+}
+.looks span {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.looks button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.looks button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+.steps a {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.steps a:hover {
+  border-color: var(--border-strong);
+}
+.all {
+  display: none;
+}
+.map {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.map h2 {
+  margin-top: 2rem;
+}
+.map .lead {
+  margin: 0.3rem 0 1rem;
+  font-size: 1.05rem;
+}
+.stages {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+.stages button {
+  flex: 1;
+  max-width: 180px;
+  font-weight: 600;
+}
+.stages button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.caption {
+  margin-top: 0.7rem;
+  color: var(--text-soft);
+}
+.all-positions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-bottom: 1.2rem;
+}
+.all-positions a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+  text-decoration: none;
+}
+@media (min-width: 1080px) {
+  /* The explorer stretches the field to fill the screen. This page scrolls, so the field keeps its shape. */
+  .map .field svg {
+    position: static;
+    height: auto;
+    aspect-ratio: 38 / 24.4;
+  }
+  .screen.position {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .stage astro-island {
+    display: contents;
+  }
+  .stage .diagram {
+    flex: 1;
+  }
+}
+@media (max-width: 860px) {
+  .map {
+    padding: 1rem var(--side);
+  }
+  .screen.position .diagram {
+    margin-top: 0.7rem;
+  }
+  .all {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    margin-top: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    text-decoration: none;
+  }
+}
+@media (max-width: 560px) {
+  .looks {
+    grid-auto-flow: row;
+  }
+  .stages button {
+    padding-inline: 0.3rem;
+    font-size: 0.92rem;
+  }
+  .all-positions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

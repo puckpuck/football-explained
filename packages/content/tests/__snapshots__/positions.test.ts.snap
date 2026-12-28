@@ -1,0 +1,31 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`never changes a published id 1`] = `
+[
+  "quarterback: run pass",
+  "center: run pass",
+  "guard: run pass",
+  "tackle: run pass",
+  "running-back: run pass",
+  "fullback: run pass",
+  "tight-end: run pass",
+  "wide-receiver: run pass",
+  "nose-tackle: run pass",
+  "defensive-tackle: run pass",
+  "defensive-end: run pass",
+  "edge-rusher: run pass",
+  "linebacker: run pass",
+  "cornerback: run pass",
+  "slot-corner: run pass",
+  "free-safety: run pass",
+  "strong-safety: run pass",
+  "kicker: field-goal kickoff",
+  "punter: punt",
+  "long-snapper: punt field-goal",
+  "holder: field-goal",
+  "gunner: punt",
+  "jammer: punt",
+  "personal-protector: punt",
+  "returner: punt kickoff",
+]
+`;

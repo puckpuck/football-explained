@@ -115,4 +115,62 @@ export const FORMATION_SOURCES: Source[] = [
   },
 ];
 
-export const sourceById: Record<string, Source> = Object.fromEntries(FORMATION_SOURCES.map((s) => [s.id, s]));
+const wiki = (id: string, page: string, path: string): Source => ({
+  id,
+  publisher: "Wikipedia",
+  page,
+  url: `https://en.wikipedia.org/wiki/${path}`,
+  usedFor: `${page} page`,
+});
+
+/** Used by Positions, which also uses the rulebook and some of the sources above. */
+const POSITION_SOURCES: Source[] = [
+  wiki("wiki-quarterback", "Quarterback", "Quarterback"),
+  wiki("wiki-center", "Center", "Center_(gridiron_football)"),
+  wiki("wiki-guard", "Guard", "Guard_(gridiron_football)"),
+  wiki("wiki-tackle", "Tackle", "Tackle_(gridiron_football_position)"),
+  wiki("wiki-lineman", "Lineman", "Lineman_(gridiron_football)"),
+  wiki("wiki-running-back", "Running back", "Running_back"),
+  wiki("wiki-fullback", "Fullback", "Fullback_(gridiron_football)"),
+  wiki("wiki-h-back", "H-back", "H-back"),
+  wiki("wiki-tight-end", "Tight end", "Tight_end"),
+  wiki("wiki-wide-receiver", "Wide receiver", "Wide_receiver"),
+  wiki("wiki-defensive-tackle", "Defensive tackle", "Defensive_tackle"),
+  wiki("wiki-defensive-end", "Defensive end", "Defensive_end"),
+  wiki("wiki-edge-rusher", "Edge rusher", "Edge_rusher"),
+  wiki("wiki-linebacker", "Linebacker", "Linebacker"),
+  wiki("wiki-cornerback", "Cornerback", "Cornerback"),
+  wiki("wiki-nickelback", "Nickelback", "Nickelback_(American_football)"),
+  wiki("wiki-safety", "Safety", "Safety_(gridiron_football_position)"),
+  wiki("wiki-placekicker", "Placekicker", "Placekicker"),
+  wiki("wiki-punter", "Punter", "Punter_(gridiron_football)"),
+  wiki("wiki-long-snapper", "Long snapper", "Long_snapper"),
+  wiki("wiki-holder", "Holder", "Holder_(gridiron_football)"),
+  wiki("wiki-gunner", "Gunner", "Gunner_(American_football)"),
+  wiki("wiki-upback", "Upback", "Upback"),
+  wiki("wiki-returner", "Return specialist", "Return_specialist"),
+  {
+    id: "pff-techniques",
+    publisher: "PFF",
+    page: "Defensive line techniques (2011)",
+    url: "https://www.pff.com/news/defensive-line-techniques-the-prototypes",
+    usedFor: "Technique numbers",
+  },
+  {
+    id: "bucs-linebackers",
+    publisher: "Buccaneers.com",
+    page: "Mike, Will, and Sam (2015)",
+    url: "https://www.buccaneers.com/news/red-chalk-talk-mike-vs-will-vs-sam-15693595",
+    usedFor: "Linebacker names",
+  },
+  {
+    id: "nfl-star",
+    publisher: "NFL.com",
+    page: "The star position (2026)",
+    url: "https://www.nfl.com/news/star-power-cooper-dejean-derwin-james-headline-nfl-s-top-five-players-at-an-increasingly-vital-position",
+    usedFor: "The star position",
+  },
+];
+
+export const SOURCES: Source[] = [...FORMATION_SOURCES, ...POSITION_SOURCES];
+export const sourceById: Record<string, Source> = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
