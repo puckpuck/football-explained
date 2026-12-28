@@ -243,5 +243,39 @@ const ROUTE_SOURCES: Source[] = [
   },
 ];
 
-export const SOURCES: Source[] = [...FORMATION_SOURCES, ...POSITION_SOURCES, ...ROUTE_SOURCES];
+/** Used by Coverages and The run game. */
+const PLAY_SOURCES: Source[] = [
+  {
+    id: "br-cover-3",
+    publisher: "Bleacher Report",
+    page: "Cover 3 (2014)",
+    url: "https://bleacherreport.com/articles/2047445-nfl-101-introducing-the-basics-of-cover-3",
+    usedFor: "Cover 3 and disguise",
+  },
+  {
+    id: "br-cover-4",
+    publisher: "Bleacher Report",
+    page: "Cover 4 (2014)",
+    url: "https://bleacherreport.com/articles/2094989-nfl-101-introducing-the-basics-of-cover-4",
+    usedFor: "Cover 4",
+  },
+  wiki("wiki-tampa-2", "Tampa 2", "Tampa_2"),
+  wiki("wiki-blitz", "Blitz", "Blitz_(gridiron_football)"),
+  wiki("wiki-zone-blitz", "Zone blitz", "Zone_blitz"),
+  wiki("wiki-zone-blocking", "Zone blocking", "Zone_blocking"),
+  wiki("wiki-power-run", "Power run", "Power_run"),
+  wiki("wiki-counter", "Counter run", "Counter_run"),
+  wiki("wiki-trap", "Trap run", "Trap_run"),
+  wiki("wiki-sweep", "Sweep", "Sweep_(American_football)"),
+  wiki("wiki-draw", "Draw play", "Draw_play"),
+  wiki("wiki-read-option", "Read option and RPO", "Read_option"),
+  wiki("wiki-sneak", "Quarterback sneak", "Quarterback_sneak"),
+];
+
+export const SOURCES: Source[] = [
+  ...FORMATION_SOURCES,
+  ...POSITION_SOURCES,
+  ...ROUTE_SOURCES,
+  ...PLAY_SOURCES,
+];
 export const sourceById: Record<string, Source> = Object.fromEntries(SOURCES.map((s) => [s.id, s]));

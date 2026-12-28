@@ -20,6 +20,10 @@ export interface Version {
   key: { offense?: string[]; defense?: string[] };
   /** Who gets the ball after the snap, in order. `at` is seconds after the snap. */
   ball: { to: string | Point; at: number }[];
+  /** The team that the lesson is about. Its paths are drawn boldly. It is the offense when left out. */
+  focus?: "defense";
+  /** Seconds that a player waits before he moves. */
+  wait?: Record<string, number>;
   /** Draw the areas of the zone defenders. */
   zones?: boolean;
 }
@@ -32,6 +36,8 @@ export interface Lesson {
   group: string;
   name: string;
   aka?: string;
+  /** A formation that shows the same thing before the snap. */
+  formation?: string;
   sum: string;
   versions: Version[];
   facts: { title: string; text: string }[];

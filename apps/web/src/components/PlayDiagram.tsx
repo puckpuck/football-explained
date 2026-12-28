@@ -6,14 +6,16 @@ import { sitePath, viewHref } from "../lib/url";
 import Field from "./Field";
 
 interface Props {
+  /** True on a start screen, where the address stays the same. */
+  start?: boolean;
   topic: string;
   id: string;
-  previous: string;
-  next: string;
+  previous?: string;
+  next?: string;
 }
 
 /** An animated play, with a switch between the things that can happen. */
-export default function PlayDiagram({ topic, id, previous, next }: Props) {
+export default function PlayDiagram({ topic, id, previous, next, start }: Props) {
   const { versions } = findLesson(topic, id)!;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find((v) => v.id === versionId)!;
@@ -57,6 +59,7 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
     setVersionId(chosen);
     setTime(0);
     setPlaying(false);
+    if (start) return;
     const version = chosen === versions[0].id ? undefined : chosen;
     history.replaceState(null, "", viewHref({ kind: "lesson", topic, id, version }));
   };
@@ -65,8 +68,8 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
     <div
       className="diagram"
       {...swipeProps(touch, (direction, target) => {
-        if (!isPhone() || direction === "down" || target.closest("input")) return;
-        location.replace(direction === "left" ? next : previous);
+        const page = direction === "left" ? next : previous;
+        if (isPhone() && direction !== "down" && page && !target.closest("input")) location.replace(page);
       })}
     >
       <Field
@@ -96,7 +99,13 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
         />
       </div>
       <p className="caption">
-        One example play. Yellow is the offense, and white is the defender to watch. Distances are not exact.
+        One example play.{" "}
+        {version.focus
+          ? "Yellow is the defense, and white is the offense."
+          : version.type === "run"
+            ? "Yellow is the runner and the key blockers, and white is everyone else."
+            : "Yellow is the offense, and white is the defender to watch."}{" "}
+        Distances are not exact.
       </p>
       <div className="looks" role="group" aria-label="What happens">
         {versions.map((v) =>

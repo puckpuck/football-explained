@@ -54,6 +54,13 @@ const topic = TOPICS.find((t) => t.id === l.topic)!;
             </div>
           ))}
         </div>
+        {l.formation && (
+          <p>
+            <a class="next" href={viewHref({ kind: "formation", id: l.formation })}>
+              See how it lines up in Formations
+            </a>
+          </p>
+        )}
         <p class="note">
           This is a teaching drawing made for this site. Teams run the same play in different ways, and the
           speeds and distances are not exact.

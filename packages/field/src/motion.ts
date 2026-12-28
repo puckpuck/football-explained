@@ -68,6 +68,7 @@ export function buildMotion(version: Version): Motion {
   const teams = teamsOf(version);
   const { offense, defense } = teams;
   const isPass = version.type === "pass";
+  const onDefense = version.focus === "defense";
   const movers: Record<string, Mover> = {};
   const drawn: { points: Point[]; bold: boolean }[] = [];
   const start = (f: Formation, id: string): Point => {
@@ -80,8 +81,10 @@ export function buildMotion(version: Version): Motion {
     const from: Point = [p.x, p.y];
     let mover: Mover = () => from;
     if (own) {
-      mover = along([from, ...own], RUN);
-      const bold = !version.key.offense || version.key.offense.includes(p.id);
+      const go = along([from, ...own], RUN);
+      const wait = version.wait?.[p.id] ?? 0;
+      mover = (time) => go(time - wait);
+      const bold = !onDefense && (!version.key.offense || version.key.offense.includes(p.id));
       drawn.push({ points: [from, ...own], bold });
     } else if (isPass && p.kind === "OL") mover = within([from, [p.x * 1.3, p.y - 2.3]], SET);
     else if (isPass && p.kind === "QB") mover = within([from, [p.x, Math.min(-7, p.y - 1.8)]], SET);
@@ -93,7 +96,7 @@ export function buildMotion(version: Version): Motion {
 
   /* The ball: from the center to the quarterback, then to each player in `ball`. */
   const center = start(offense, "c");
-  const snapped = -start(offense, "qb")[1] > 4 ? 0.45 : 0.12;
+  const snapped = -start(offense, "qb")[1] > 4 ? 0.3 : 0.12;
   const stops: { mover: Mover; at: number }[] = [{ mover: passer, at: snapped }];
   for (const { to, at } of version.ball)
     stops.push({ mover: typeof to === "string" ? movers[`0:${to}`] : () => to, at });
@@ -111,11 +114,18 @@ export function buildMotion(version: Version): Motion {
     return between(holder(leaves), goal, (time - leaves) / (stops[next].at - leaves));
   };
 
+  // A pass ends just after the catch. A run, or a play without a throw, ends when the runner stops.
   const last = version.ball[version.ball.length - 1];
-  const carrier = isPass || !last || typeof last.to !== "string" ? null : version.paths.offense[last.to];
-  const duration = carrier
-    ? Math.max(last.at + 0.5, lengthOf([start(offense, last.to as string), ...carrier]) / RUN) + 0.2
-    : (last?.at ?? snapped + 1) + AFTER;
+  const runner = isPass && last ? null : typeof last?.to === "string" ? last.to : "qb";
+  const run = runner && version.paths.offense[runner];
+  const duration = run
+    ? Math.max(
+        (last?.at ?? 0) + 0.5,
+        (version.wait?.[runner] ?? 0) + lengthOf([start(offense, runner), ...run]) / RUN,
+      ) + 0.3
+    : last
+      ? last.at + AFTER
+      : RUSH;
 
   for (const p of defense.players) {
     const from: Point = [p.x, p.y];
@@ -126,8 +136,10 @@ export function buildMotion(version: Version): Motion {
     let mover: Mover;
     if (own) {
       mover =
-        defense.rush?.includes(p.id) && isPass ? within([from, ...own], RUSH) : along([from, ...own], DROP);
-      if (isKey) drawn.push({ points: [from, ...own], bold: false });
+        defense.rush?.includes(p.id) && isPass
+          ? within([from, ...own], RUSH * Math.min(1, lengthOf([from, ...own]) / 8))
+          : along([from, ...own], DROP);
+      if (isKey || onDefense) drawn.push({ points: [from, ...own], bold: onDefense });
     } else if (!isPass) mover = onRun(from, ends, ball, duration);
     else if (defense.rush?.includes(p.id) || (p.kind === "DL" && !zone)) {
       mover = (time) => {
@@ -151,6 +163,7 @@ export function buildMotion(version: Version): Motion {
     } else if (zone) {
       const goal = zoneGoal(zone, ends);
       mover = along([from, goal], DROP);
+      if (onDefense) drawn.push({ points: [from, goal], bold: true });
     } else mover = () => from;
     movers[`1:${p.id}`] = mover;
   }
