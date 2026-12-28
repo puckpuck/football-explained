@@ -24,7 +24,7 @@ export function drawFoul(scene: FoulScene) {
       ]
     : [];
   const arrows: Shape[] = [
-    ...playArrows({ id: scene.foul, name: "", offense: "", defense: "", moves: scene.moves }, teams, {
+    ...playArrows({ id: scene.foul, name: "Pass", offense: "", defense: "", moves: scene.moves }, teams, {
       offense: "all",
       defense: "all",
     }),

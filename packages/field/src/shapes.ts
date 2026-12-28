@@ -7,6 +7,8 @@ export type Color =
   | "chalk"
   | "zone"
   | "pick"
+  /** Pass rushers. */
+  | "rush"
   | "light-ink"
   | "dark-ink"
   | "ol"

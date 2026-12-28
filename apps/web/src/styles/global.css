@@ -19,6 +19,7 @@
   --chalk: #f4f8f2;
   --zone: rgba(255, 255, 255, 0.17);
   --pick: #ffe14d;
+  --rush: #ff9f43;
   --light-ink: #14202a;
   --dark-ink: #ffffff;
   --ol: #dfe4dc;
@@ -215,6 +216,33 @@ select:hover {
   font-size: 1.05rem;
 }
 .topics p {
+  color: var(--text-soft);
+}
+.learn {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: section;
+}
+.learn a {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+.learn a::before {
+  counter-increment: section;
+  content: counter(section);
+  grid-row: span 2;
+  color: var(--muted);
+}
+.learn a:hover b {
+  color: var(--accent);
+}
+.learn span {
   color: var(--text-soft);
 }
 .home h2 {

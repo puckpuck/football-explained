@@ -7,7 +7,7 @@ import {
   type Teams,
   type Version,
 } from "@football/content";
-import { PLAY_VIEW, RUN_VIEW, boldArrow } from "./scene";
+import { PATH_COLOR, PLAY_VIEW, RUN_VIEW, isRush, pathLine, type PathColor } from "./scene";
 import type { Box, Shape } from "./shapes";
 
 /* Turns one version of a play into movement. Players without a path in the content get a sensible one:
@@ -92,7 +92,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
   const isPass = version.type === "pass";
   const onDefense = version.focus === "defense";
   const movers: Record<string, Mover> = {};
-  const drawn: { points: Point[]; bold: boolean }[] = [];
+  const drawn: { points: Point[]; color: PathColor; bold: boolean }[] = [];
   const start = (f: Lineup, id: string): Point => {
     const p = f.players.find((o) => o.id === id)!;
     return [p.x, p.y];
@@ -105,7 +105,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
     if (own) {
       mover = delayed(along([from, ...own], p.kind === "OL" ? LINE : RUN), version.wait?.[p.id]);
       const bold = !onDefense && (!version.key.offense || version.key.offense.includes(p.id));
-      drawn.push({ points: [from, ...own], bold });
+      drawn.push({ points: [from, ...own], color: PATH_COLOR.offense, bold });
     } else if (isPass && p.kind === "OL") mover = within([from, [p.x * 1.3, p.y - 2.3]], SET);
     else if (isPass && p.kind === "QB") mover = within([from, [p.x, Math.min(-7, p.y - 1.8)]], SET);
     movers[`0:${p.id}`] = mover;
@@ -151,6 +151,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
   for (const p of defense.players) {
     const from: Point = [p.x, p.y];
     const own = version.paths.defense?.[p.id];
+    const color = PATH_COLOR[isPass && own && isRush(own) ? "rush" : "defense"];
     const isKey = version.key.defense?.includes(p.id);
     const zone = defense.zones?.find(([id]) => id === p.id);
     const man = defense.man?.[p.id];
@@ -163,7 +164,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
           : along([from, ...own], DROP),
         version.wait?.[p.id],
       );
-      if (isKey || onDefense) drawn.push({ points: [from, ...own], bold: onDefense });
+      if (isKey || onDefense) drawn.push({ points: [from, ...own], color, bold: onDefense });
     } else if (!isPass) mover = onRun(from, ends, ball, duration);
     else if (defense.rush?.includes(p.id) || (p.kind === "DL" && !zone)) {
       mover = (time) => {
@@ -193,7 +194,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
     } else if (zone) {
       const goal = zoneGoal(zone, ends);
       mover = along([from, goal], DROP);
-      if (onDefense) drawn.push({ points: [from, goal], bold: true });
+      if (onDefense) drawn.push({ points: [from, goal], color, bold: true });
     } else mover = () => from;
     movers[`1:${p.id}`] = mover;
   }
@@ -233,7 +234,7 @@ export function buildMotion(version: Version, teams: Teams): Motion {
     places: (time) => Object.fromEntries(Object.entries(movers).map(([key, move]) => [key, move(time)])),
     arrows: drawn
       .sort((a, b) => Number(a.bold) - Number(b.bold))
-      .flatMap(({ points, bold }) => pathArrow(points, bold)),
+      .flatMap(({ points, color, bold }) => pathArrow(points, color, bold)),
   };
 }
 
@@ -265,13 +266,9 @@ function onRun(from: Point, ends: Ends, ball: Mover, duration: number): Mover {
 }
 const movedTo = (p: Ends[number]["p"], ends: Ends) => ends.find((e) => e.p === p)!.at;
 
-/** An arrow that starts at the edge of the marker. A bold one is yellow, and the others are white and dashed. */
-export function pathArrow(points: Point[], bold: boolean): Shape[] {
+/** A path that starts at the edge of the marker. */
+export function pathArrow(points: Point[], color: PathColor, strong: boolean): Shape[] {
   const [from, next] = points;
   const share = Math.min(0.9 / Math.max(0.01, distance(from, next)), 0.8);
-  const arrow = boldArrow([between(from, next, share), ...points.slice(1)]);
-  if (bold) return arrow;
-  return arrow.map((s, i) =>
-    s.type === "line" ? (i ? { ...s, stroke: "chalk", strokeWidth: 0.16 } : { ...s, strokeWidth: 0.32 }) : s,
-  );
+  return pathLine([between(from, next, share), ...points.slice(1)], color, strong);
 }

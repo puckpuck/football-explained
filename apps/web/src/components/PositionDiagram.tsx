@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ROLES, splitPath, type Play, type Position, type Teams } from "@football/content";
-import { LINE_VIEW, playArrows, type Marker } from "@football/field";
+import { LINE_VIEW, pathNote, playArrows, type Marker } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
 import { usePlayerPopup } from "../lib/usePlayerPopup";
@@ -45,6 +45,7 @@ export function PositionDiagram({ position, pictures, otherLooks, previous, next
   const [lookId, setLookId] = useState(position.looks[0].id);
   const look = position.looks.find((l) => l.id === lookId)!;
   const { play, teams } = pictures[look.play];
+  const arrows = playArrows(play, teams, { [position.team]: look.players }, look.also);
   const other = position.team === "offense" ? "defense" : "offense";
   const touch = useRef(null);
 
@@ -73,7 +74,7 @@ export function PositionDiagram({ position, pictures, otherLooks, previous, next
         opponent={teams[other]}
         highlight={look.players}
         focus
-        arrows={playArrows(play, teams, { [position.team]: look.players }, look.also)}
+        arrows={arrows}
         hideLineRule
         view={look.close ? LINE_VIEW : undefined}
         {...usePlayerPopup(teams, look.id, linker(teams, otherLooks, look.id), (p) =>
@@ -81,7 +82,7 @@ export function PositionDiagram({ position, pictures, otherLooks, previous, next
         )}
       />
       <p className="caption">
-        One example play. Yellow is this player, and white is someone he works with or against.{" "}
+        One example play. The ring marks this player. {pathNote(arrows, teams.offense.side === "special")}{" "}
         {teams.offense.drawing ?? "Distances are not exact."}
         <span className="needs-js"> Select any player to see his job.</span>
       </p>
@@ -98,8 +99,8 @@ const STAGES = [
 
 const NOTES: Record<string, string> = {
   start: "The offense is the circles and the defense is the squares.",
-  run: "The left guard leaves his spot and leads the running back through a gap on the right. Everyone else blocks or chases. Yellow is the offense, and white is the defense.",
-  pass: "Five linemen form a pocket around the quarterback while the receivers get open. Four defenders rush and seven cover. Yellow is the offense, and white is the defense.",
+  run: "The left guard leaves his spot and leads the running back through a gap on the right. Everyone else blocks or chases.",
+  pass: "Five linemen form a pocket around the quarterback while the receivers get open. Four defenders rush and seven cover.",
 };
 
 /** All 22 players of a normal play. Each one opens his position page. */
@@ -112,6 +113,7 @@ export function PositionMap({
 }) {
   const [stage, setStage] = useState("start");
   const { play, teams } = pictures[stage === "pass" ? "pass" : "run"];
+  const arrows = stage === "start" ? [] : playArrows(play, teams, { offense: "all" }, { defense: "all" });
   return (
     <div className="diagram">
       <div className="stages needs-js" role="group" aria-label="Moment of the play">
@@ -124,14 +126,14 @@ export function PositionMap({
       <Field
         formation={teams.offense}
         opponent={teams.defense}
-        arrows={stage === "start" ? [] : playArrows(play, teams, { offense: "all" }, { defense: "all" })}
+        arrows={arrows}
         hideLineRule
         {...usePlayerPopup(teams, stage, linker(teams, otherLooks, stage), (p) =>
           lookFor(otherLooks, ROLES[p.role].position, stage),
         )}
       />
       <p className="caption" aria-live="polite">
-        {NOTES[stage]}
+        {NOTES[stage]} {pathNote(arrows)}
       </p>
     </div>
   );

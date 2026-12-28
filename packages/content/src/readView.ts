@@ -19,7 +19,8 @@ export function pathToView(path: string): View | null {
   const [topicId, id] = parts;
   if (parts.length === 1 && topicId === "basics" && playIndex(query.play) >= 0)
     return { kind: "drive", playId: query.play };
-  if (parts.length === 1 && topicId === "terms") return { kind: "terms" };
+  if (parts.length === 1 && (topicId === "learn" || topicId === "terms" || topicId === "stats"))
+    return { kind: topicId };
   if (parts.length === 1 && topicId === "clock" && query.do) {
     const choices = knownChoices(query.do.split(","));
     if (choices.length) return { kind: "endgame", choices };

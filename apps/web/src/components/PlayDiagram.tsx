@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { splitPath, type Lesson, type Teams } from "@football/content";
-import { buildMotion } from "@football/field";
+import { buildMotion, pathNote } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
 import { usePlayerPopup } from "../lib/usePlayerPopup";
@@ -91,7 +91,6 @@ export default function PlayDiagram({ lesson, teams, previous, next, start }: Pr
         arrows={motion.arrows}
         play={{ motion, time, zones: !!version.zones }}
         hideLineRule
-        ringOffense={!version.focus}
         {...players}
       />
       <div className="player needs-js">
@@ -113,15 +112,7 @@ export default function PlayDiagram({ lesson, teams, previous, next, start }: Pr
         />
       </div>
       <p className="caption">
-        One example play.{" "}
-        {version.focus
-          ? "Yellow is the defense, and white is the offense."
-          : version.type === "run"
-            ? "Yellow is the runner and the key blockers, and white is everyone else."
-            : version.only
-              ? "Yellow is the route."
-              : "Yellow is what to watch: these routes put the defender with the white ring in a bind."}{" "}
-        Distances are not exact.
+        One example play. {pathNote(motion.arrows)} A ring marks who to watch. Distances are not exact.
         <span className="needs-js"> Select any player to see his job.</span>
       </p>
       <Looks label="What happens" choices={versions} chosen={versionId} onChoose={choose} />

@@ -14,7 +14,7 @@ export interface FoulScene {
   by: { team: "offense" | "defense"; id: string };
   /** Players who stand somewhere else than `moment` says. */
   at: { offense?: Record<string, Point>; defense?: Record<string, Point> };
-  /** Movement to draw as yellow arrows. */
+  /** Movement to draw as arrows. */
   moves: Play["moves"];
   /** Where the ball is. A thrown ball also has the place that it came from. */
   ball: { at: Point; from?: Point };
@@ -23,6 +23,7 @@ export interface FoulScene {
 }
 
 const NEAR_LINE: Point = [-10.5, 5.8];
+const BACKFIELD: Point = [-10.5, 4.4];
 const DOWNFIELD: Point = [-1, 20];
 
 export const FOUL_SCENES: FoulScene[] = [
@@ -62,7 +63,7 @@ export const FOUL_SCENES: FoulScene[] = [
     at: { offense: { lt: [-5.2, -2.9] }, defense: { "de-left": [-4.3, -4.5] } },
     moves: { offense: {}, defense: { "de-left": [[-1.4, -6.2]] } },
     ball: { at: [0.75, -6.4] },
-    corner: NEAR_LINE,
+    corner: BACKFIELD,
   },
   {
     foul: "defensive-pass-interference",

@@ -6,7 +6,11 @@ export const NO_OPPONENT = "none";
 /** A screen in any of the apps. Add a kind when a section needs it. Ids are permanent. */
 export type View =
   | { kind: "home" }
+  /** Every topic, in learning order. */
+  | { kind: "learn" }
   | { kind: "terms" }
+  /** How often teams use each formation, and where the facts come from. */
+  | { kind: "stats" }
   | { kind: "topic"; id: string }
   /** One play of the example drive in the basics topic. */
   | { kind: "drive"; playId: string }
@@ -40,8 +44,10 @@ export function viewToPath(view: View): string {
   switch (view.kind) {
     case "home":
       return "";
+    case "learn":
     case "terms":
-      return "terms/";
+    case "stats":
+      return `${view.kind}/`;
     case "topic":
       return `${view.id}/`;
     case "drive":

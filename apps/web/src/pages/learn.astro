@@ -1,0 +1,25 @@
+---
+import { TOPICS } from "@football/content";
+import Base from "../layouts/Base.astro";
+import { viewHref } from "../lib/url";
+---
+
+<Base
+  title="Learn football step by step | Football Explained"
+  description="Eight short sections in a sensible order: how the game works, positions, formations, routes, the run game, coverages, penalties, and the clock."
+>
+  <div class="home">
+    <h1>Learn</h1>
+    <p class="lead">Each section builds on the ones before it. You can also start anywhere.</p>
+    <ol class="learn">
+      {TOPICS.filter((t) => t.live).map((t) => (
+        <li>
+          <a href={viewHref({ kind: "topic", id: t.id })}>
+            <b>{t.name}</b>
+            <span>{t.summary}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>

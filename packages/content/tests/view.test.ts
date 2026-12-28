@@ -17,6 +17,9 @@ import {
 
 const views: View[] = [
   { kind: "home" },
+  { kind: "learn" },
+  { kind: "terms" },
+  { kind: "stats" },
   ...TOPICS.map((t): View => ({ kind: "topic", id: t.id })),
   ...POSITIONS.flatMap((p): View[] => [
     { kind: "position", id: p.id },

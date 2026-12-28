@@ -127,13 +127,34 @@ function link(from: Point, to: Point, man = false): Shape[] {
   ];
 }
 
-/** An arrow that stays readable on top of players and grass. */
-export function boldArrow(points: Point[]): Shape[] {
+/** One color rule for every field. A ring, and not a color, marks the player to watch. */
+export const PATH_COLOR = { offense: "pick", defense: "chalk", rush: "rush" } as const;
+export type PathColor = (typeof PATH_COLOR)[keyof typeof PATH_COLOR];
+
+/** On a pass, a defender who ends at the line or past it is a rusher. The others cover. */
+export const isRush = (path: Point[]) => path[path.length - 1][1] < 1.5;
+
+/** An arrow with a dark edge, so that it stays readable on players and grass. A `strong` one is thicker. */
+export function pathLine(points: Point[], stroke: PathColor, strong = true): Shape[] {
   const path = points.map(([x, y]): Point => [x, -y]);
   return [
-    { type: "line", points: path, stroke: "light-ink", strokeWidth: 0.42, opacity: 0.75 },
-    { type: "line", points: path, stroke: "pick", strokeWidth: 0.2, arrow: true },
+    { type: "line", points: path, stroke: "light-ink", strokeWidth: strong ? 0.44 : 0.28, opacity: 0.75 },
+    { type: "line", points: path, stroke, strokeWidth: strong ? 0.22 : 0.13, arrow: true },
   ];
+}
+
+/** What the colors of these paths mean, in words. It names only the colors that are there. */
+export function pathNote(shapes: Shape[], isKick = false): string {
+  const has = (color: PathColor) => shapes.some((s) => s.type === "line" && s.arrow && s.stroke === color);
+  const names = [
+    has("pick") && `yellow is the ${isKick ? "kicking team" : "offense"}`,
+    has("chalk") && `white is the ${isKick ? "other team" : "defense"}`,
+    has("rush") && "orange is a pass rusher",
+  ].filter((n) => n !== false);
+  if (!names.length) return "";
+  const last = names.pop()!;
+  const list = names.length > 1 ? `${names.join(", ")}, and ${last}` : [...names, last].join(", and ");
+  return `${list[0].toUpperCase()}${list.slice(1)}.`;
 }
 
 const placeOf = (f: Lineup, id: string): Point => {
@@ -169,10 +190,13 @@ function coverage(f: Lineup, opponent: Lineup | null): Shape[] {
 function rush(f: Lineup): Shape[] {
   return (f.rush ?? []).flatMap((id) => {
     const [x, y] = placeOf(f, id);
-    return boldArrow([
-      [x, y],
-      [x * 0.62, -4.2],
-    ]);
+    return pathLine(
+      [
+        [x, y],
+        [x * 0.62, -4.2],
+      ],
+      PATH_COLOR.rush,
+    );
   });
 }
 
