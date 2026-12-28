@@ -259,12 +259,31 @@ function draw(mark: FieldMark, view: Box): Shape[] {
 /** Shading and lines lie on the grass, under the numbers. Their captions go on top of everything. */
 const isGround = (m: FieldMark) => m.type === "band" || m.type === "line";
 
+/** A caption can cross a line, so it gets its own dark background. */
+function chip(x: Yard, y: number, value: string, size: number): Shape[] {
+  const width = (value.length * 0.6 + 0.7) * size;
+  const height = size * 1.4;
+  return [
+    {
+      type: "rect",
+      x: x - width / 2,
+      y: y - height / 2,
+      width,
+      height,
+      radius: size * 0.3,
+      fill: "light-ink",
+      opacity: 0.8,
+    },
+    text(x, y, value, size),
+  ];
+}
+
 function caption(mark: FieldMark, view: Box): Shape[] {
   const u = unitOf(view);
   if (mark.type === "line" && mark.label)
-    return [text(mark.yard, view.top + 0.25 * view.height, mark.label, 3.8 * u)];
+    return chip(mark.yard, view.top + 0.25 * view.height, mark.label, 3.6 * u);
   if (mark.type === "band" && mark.label)
-    return [text((mark.from + mark.to) / 2, view.top + 0.72 * view.height, mark.label, 3.8 * u)];
+    return chip((mark.from + mark.to) / 2, view.top + 0.72 * view.height, mark.label, 3.6 * u);
   return [];
 }
 

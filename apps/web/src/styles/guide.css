@@ -102,8 +102,8 @@
   margin: 0;
   font-size: 1.15rem;
 }
-.play h3 {
-  margin-top: 0.7rem;
+.play .why {
+  margin-top: 0.6rem;
 }
 .play .result {
   font-weight: 600;
@@ -256,17 +256,32 @@
     margin-top: 0.7rem;
   }
   .bug div {
-    padding-inline: 0.6rem;
+    padding-inline: 0.5rem;
   }
   .guide #info {
     margin-top: 0.9rem;
   }
-  /* In reach of a thumb, however long the text is. */
-  .next {
-    position: sticky;
-    bottom: calc(var(--tabbar) + 0.6rem);
-    min-height: 48px;
-    box-shadow: 0 0 0 0.6rem var(--bg);
+  /* On a small phone, the result and the start of the reason must fit under the field. */
+  .guide.drive {
+    padding-top: 0.4rem;
+  }
+  .drive .app {
+    --title: 54px;
+  }
+  .drive .bug {
+    margin: 0.45rem 0;
+  }
+  .drive .bug div {
+    padding-block: 0.15rem;
+  }
+  .drive #info {
+    margin-top: 0.6rem;
+  }
+  .play h2 {
+    font-size: 1.05rem;
+  }
+  .play .why {
+    margin-top: 0.3rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

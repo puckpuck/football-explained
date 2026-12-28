@@ -21,6 +21,17 @@ export interface Guide {
   sections: GuideSection[];
 }
 
+/** The overtime rule. Every page that needs it uses this text. */
+export const OVERTIME: GuideSection = {
+  heading: "Overtime",
+  text: [
+    "In the regular season, a tied game gets one extra 10-minute period. Both teams get a chance with the ball, unless the team that kicked off first scores a safety.",
+    "If one team is ahead after both have had a chance, it wins. If they are tied, the next score wins. The game can still end in a tie.",
+    "In the playoffs, teams play 15-minute periods until one wins.",
+  ],
+  rules: ["16-1-3", "16-1-4"],
+};
+
 export const BASICS_GUIDES: Guide[] = [
   {
     id: "field",
@@ -38,7 +49,7 @@ export const BASICS_GUIDES: Guide[] = [
         figure: {
           alt: "The whole field. Blue defends the left end zone and attacks to the right. The numbers rise to 50 at midfield and fall again.",
           marks: [
-            { type: "line", yard: 50, as: "gain", label: "Midfield" },
+            { type: "line", yard: 50, as: "plain", label: "Midfield" },
             { type: "path", from: 36, to: 64, how: "run" },
             { type: "label", yard: 25, row: 0.36, text: "Blue's half" },
             { type: "label", yard: 75, row: 0.36, text: "Gold's half" },
@@ -87,7 +98,7 @@ export const BASICS_GUIDES: Guide[] = [
         heading: "Four tries for 10 yards",
         text: [
           "Each play is a down. The team with the ball gets four downs to gain 10 yards. If it does, it gets four new ones. If it does not, the other team gets the ball.",
-          "“1st & 10” means first down, 10 yards to go. Here Blue starts at its own 25. It must reach its own 35, which is the line to gain.",
+          "“1st & 10” means first down, 10 yards to go. Here Blue starts at its own 25. It must reach its own 35, which is the line to gain. In these pictures the blue line is where the play starts, and the yellow line is the line to gain.",
         ],
         figure: {
           alt: "First and 10 at Blue's own 25. The line to gain is the own 35. A run gains 4 yards.",
@@ -123,11 +134,12 @@ export const BASICS_GUIDES: Guide[] = [
           "A 5-yard gain on 3rd & 3 passes the line to gain. Now it is 1st & 10 at the own 37, and the new line to gain is the own 47.",
         ],
         figure: {
-          alt: "Third and 3 at the own 32. A gain of 5 passes the line to gain at the own 35.",
-          crop: [15, 45],
+          alt: "Third and 3 at the own 32. A gain of 5 passes the old line at the own 35. The new line to gain is the own 47.",
+          crop: [22, 52],
           marks: [
             { type: "line", yard: 32, as: "scrimmage" },
-            { type: "line", yard: 35, as: "gain" },
+            { type: "line", yard: 35, as: "plain", label: "Old line" },
+            { type: "line", yard: 47, as: "gain", label: "New line" },
             { type: "band", from: 32, to: 37, as: "gain", label: "+5" },
             { type: "spot", yard: 37 },
           ],
@@ -176,14 +188,14 @@ export const BASICS_GUIDES: Guide[] = [
       {
         heading: "Extra point: 1 point",
         text: [
-          "After a touchdown, the team gets one try for more. The usual choice is a kick from the 15-yard line.",
+          "After a touchdown, the team gets one try for more. The usual choice is a kick. The play starts at the 15-yard line, and the ball is kicked 7 or 8 yards behind that.",
         ],
         figure: {
-          alt: "A kick from Gold's 15 goes between the goal posts.",
+          alt: "A play from Gold's 15. The kick, from Gold's 23, goes between the goal posts.",
           crop: [75, 110],
           marks: [
             { type: "line", yard: 85, as: "scrimmage" },
-            { type: "path", from: 85, to: 110, how: "kick" },
+            { type: "path", from: 77, to: 110, how: "kick" },
           ],
         },
         rules: ["11-3-1", "11-3-2"],
@@ -207,7 +219,7 @@ export const BASICS_GUIDES: Guide[] = [
         heading: "Field goal: 3 points",
         text: [
           "Kick the ball over the bar and between the posts on a normal down. Teams do this when they are close enough but a touchdown looks unlikely.",
-          "To estimate the length of the kick, add 17 or 18 to the yard line. The end zone is 10 yards, and the holder kneels 7 or 8 yards behind the line. From the 25, that is 42 or 43 yards.",
+          "To estimate the length of the kick, add 17 or 18 to the yard line. The end zone is 10 yards, and the kick is made 7 or 8 yards behind the line. A teammate called the holder kneels there and holds the ball upright. From the 25, that is 42 or 43 yards.",
         ],
         figure: {
           alt: "A field goal try from Gold's 25. The kick goes between the posts at the back of the end zone.",
@@ -339,6 +351,7 @@ export const BASICS_GUIDES: Guide[] = [
         heading: "Why it looks strange",
         text: [
           "The kicker stands at his own 35. His ten teammates line up far ahead of him, at the other team's 40. Most of the receiving team waits a few yards away, between its 35 and 30.",
+          "This way nobody gets a long running start, which cuts high-speed collisions. These players can't move until the ball lands or is touched.",
         ],
         figure: {
           alt: "Gold kicks from its own 35 on the right. Its other players line up at Blue's 40. Blue's setup zone is between its 35 and 30. The landing zone is between Blue's 20 and the goal line.",
@@ -346,8 +359,8 @@ export const BASICS_GUIDES: Guide[] = [
             { type: "band", from: 0, to: 20, as: "zone", label: "Landing zone" },
             { type: "band", from: 30, to: 35, as: "gain" },
             { type: "line", yard: 40, as: "plain" },
-            { type: "label", yard: 34, row: 0.36, text: "Blue" },
-            { type: "label", yard: 45, row: 0.36, text: "Gold" },
+            { type: "label", yard: 31, row: 0.36, text: "Blue" },
+            { type: "label", yard: 47, row: 0.36, text: "Gold" },
             { type: "path", from: 65, to: 11, how: "kick" },
             { type: "spot", yard: 65, label: "Kicker" },
           ],
@@ -357,7 +370,7 @@ export const BASICS_GUIDES: Guide[] = [
       {
         heading: "Where the ball goes next",
         text: [
-          "The kicking team wants the ball to land in the landing zone, from the 20 to the goal line. A touchback means that the ball is dead behind the goal line, and then comes out to a set spot.",
+          "The kicking team wants the ball to land in the landing zone, from the 20 to the goal line. If the receiver catches it in the end zone and does not run it out, he “downs” it: the play is over there. That is a touchback, and the ball comes out to a set spot.",
         ],
         points: [
           "The receiver runs it back: the drive starts where he is tackled.",
@@ -407,14 +420,7 @@ export const BASICS_GUIDES: Guide[] = [
         ],
         rules: ["3-41", "4-5-1", "4-6-1", "4-6-2"],
       },
-      {
-        heading: "Overtime",
-        text: [
-          "In the regular season, a tied game gets one extra 10-minute period. Both teams get a chance with the ball, unless the team that kicked off first scores a safety. After both have had a chance, the next score wins. The game can still end in a tie.",
-          "In the playoffs, teams play 15-minute periods until one wins.",
-        ],
-        rules: ["16-1-3", "16-1-4"],
-      },
+      OVERTIME,
     ],
   },
 ];
