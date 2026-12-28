@@ -9,6 +9,7 @@ import { PositionDiagram } from "../../components/PositionDiagram";
 import PositionList from "../../components/PositionList.astro";
 import StepLinks from "../../components/StepLinks.astro";
 import Base from "../../layouts/Base.astro";
+import { positionProps } from "../../lib/playProps";
 import { viewHref } from "../../lib/url";
 
 export const getStaticPaths = () =>
@@ -44,7 +45,7 @@ const topic = TOPICS.find((t) => t.id === POSITION_TOPICS[p.id]);
             <StepLinks previous={previous} next={next} what="position" />
           </div>
         </div>
-        <PositionDiagram client:load id={p.id} previous={previous} next={next} />
+        <PositionDiagram client:load {...positionProps(p.id)} previous={previous} next={next} />
       </div>
       <aside id="info" aria-label="About this position" tabindex="0">
         <Facts sum={p.sum} facts={facts} />

@@ -1,4 +1,4 @@
-import type { Formation, Play } from "@football/content";
+import type { Play, Teams } from "@football/content";
 import { boldArrow } from "./scene";
 import type { Shape } from "./shapes";
 
@@ -11,12 +11,7 @@ export interface PlayPaths {
 }
 
 /** The paths of a play as arrows. `strong` paths are yellow, and `soft` ones are thin and white. */
-export function playArrows(
-  play: Play,
-  teams: { offense: Formation; defense: Formation },
-  strong: PlayPaths,
-  soft: PlayPaths = {},
-): Shape[] {
+export function playArrows(play: Play, teams: Teams, strong: PlayPaths, soft: PlayPaths = {}): Shape[] {
   const draw = (who: PlayPaths, bold: boolean) =>
     (["offense", "defense"] as const).flatMap((side) =>
       teams[side].players.flatMap((p): Shape[] => {

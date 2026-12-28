@@ -2,6 +2,7 @@
 import "../../styles/explorer.css";
 import "../../styles/guide.css";
 import { CLOCK_GUIDES } from "@football/content";
+import GuideEnd from "../../components/GuideEnd.astro";
 import GuidePage from "../../components/GuidePage";
 import GuideTabs from "../../components/GuideTabs.astro";
 import Base from "../../layouts/Base.astro";
@@ -15,12 +16,13 @@ const { guide } = Astro.props;
   title={`${guide.name} | Football Explained`}
   description={`${guide.summary} NFL rules explained in plain language.`}
 >
-  <GuidePage client:load id={guide.id}>
+  <GuidePage client:load guide={guide}>
     <GuideTabs
       topicId="clock"
       first="Your call"
       also={[{ id: "basics", name: "Basics" }]}
       current={guide.id}
     />
+    <GuideEnd slot="end" guide={guide} />
   </GuidePage>
 </Base>

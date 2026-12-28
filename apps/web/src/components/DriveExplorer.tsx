@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  DRIVE_RULES,
   DRIVE_STEPS,
   RULES_SEASON,
   afterStep,
-  pathToView,
   playIndex,
+  splitPath,
   stepFigure,
   termMarker,
 } from "@football/content";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
-import Cites from "./Cites";
-import NextLink from "./NextLink";
 import Text from "./Text";
 import WholeField from "./WholeField";
 
@@ -22,8 +19,12 @@ const MOVE = 700;
 
 const LAST = DRIVE_STEPS.length - 1;
 
-/** One drive that the reader steps through. `children` is the row of tabs. */
-export default function DriveExplorer({ children }: { children?: ReactNode }) {
+/** One drive that the reader steps through. `children` is the row of tabs, `sources` goes under the first play, and `end` follows the list. */
+export default function DriveExplorer({
+  children,
+  sources,
+  end,
+}: Partial<Record<"children" | "sources" | "end", ReactNode>>) {
   const [index, setIndex] = useState(0);
   const [moment, setMoment] = useState<"snap" | "moving" | "over">("over");
   const step = DRIVE_STEPS[index];
@@ -47,8 +48,8 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
 
   // The page is static HTML, so a play named in the address applies after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "drive") setIndex(playIndex(view.playId));
+    const named = playIndex(splitPath(sitePath(location)).query.play);
+    if (named >= 0) setIndex(named);
   }, []);
 
   useEffect(() => {
@@ -159,7 +160,7 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
                   The teams and plays are made up. The rules are for the {RULES_SEASON} season. Every play is
                   drawn down the middle, so that you can compare the distances.
                 </p>
-                <Cites cites={DRIVE_RULES.map((rule) => ({ field: "drive", source: "rulebook", rule }))} />
+                {sources}
               </>
             )}
           </div>
@@ -179,7 +180,7 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
               </li>
             ))}
           </ol>
-          <NextLink topic="basics" />
+          {end}
         </aside>
       </div>
     </div>

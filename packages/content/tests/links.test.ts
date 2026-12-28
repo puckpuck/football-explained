@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { TERMS, TOPICS, nextStep, pagesOf, pathToView, termMarker, viewToPath } from "../src";
+import {
+  GUIDES,
+  TERMS,
+  TOPICS,
+  guideTopics,
+  nextStep,
+  pagesOf,
+  pathToView,
+  termMarker,
+  viewToPath,
+} from "../src";
 
 const marked = (text: string, mark = termMarker()) =>
   mark(text).flatMap((p) => (typeof p === "string" ? [] : [`${p.term.id}: ${p.text}`]));
@@ -51,4 +61,8 @@ describe("the next step", () => {
     const after = live[live.findIndex((t) => t.id === id) + 1];
     expect(step.view).toEqual(after ? { kind: "topic", id: after.id } : { kind: "home" });
   });
+});
+
+it("knows the topic of every guide", () => {
+  expect(guideTopics).toEqual(Object.fromEntries(GUIDES.map((g) => [g.id, g.topicId])));
 });

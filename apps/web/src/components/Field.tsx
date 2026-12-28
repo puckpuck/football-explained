@@ -6,7 +6,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { isOffense, type Formation } from "@football/content";
+import { isOffense, type Lineup } from "@football/content";
 import {
   BALL_SHAPE,
   buildScene,
@@ -87,8 +87,8 @@ function Letters({ marker: m }: { marker: Marker }) {
 }
 
 interface FieldProps {
-  formation: Formation;
-  opponent: Formation | null;
+  formation: Lineup;
+  opponent: Lineup | null;
   /** Ids of players in this formation to point out. */
   highlight?: string[];
   /** Fade the players that are not pointed out. */
@@ -188,10 +188,13 @@ export default function Field(props: FieldProps) {
   }, [selection]);
 
   /** A finger is wider than a player, so a touch selects the nearest thing. */
+  const touched = useRef(-Infinity);
   const onTouchSelect = (e: MouseEvent) => {
-    const { pointerType } = e.nativeEvent as PointerEvent;
+    // Some versions of Safari do not say that a click came from a finger.
+    const byTouch =
+      (e.nativeEvent as PointerEvent).pointerType === "touch" || e.timeStamp - touched.current < 700;
     const matrix = svg.current?.getScreenCTM();
-    if (pointerType !== "touch" || !matrix) return;
+    if (!byTouch || !matrix) return;
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     const target = pickTarget(scene, [at.x, at.y], 22 / matrix.a);
     e.stopPropagation();
@@ -223,6 +226,7 @@ export default function Field(props: FieldProps) {
     >
       <svg
         ref={svg}
+        onTouchEnd={(e) => (touched.current = e.timeStamp)}
         onClickCapture={onTouchSelect}
         onKeyDownCapture={(e) => (byKeyboard.current = e.key === "Enter" || e.key === " ")}
         viewBox={`${scene.view.left} ${scene.view.top} ${scene.view.width} ${scene.view.height}`}

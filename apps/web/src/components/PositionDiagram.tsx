@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PLAYS, ROLES, against, formationById, pathToView, positionById, type Play } from "@football/content";
+import { ROLES, splitPath, type Play, type Position, type Teams } from "@football/content";
 import { LINE_VIEW, playArrows, type Marker } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
@@ -7,41 +7,52 @@ import { usePlayerPopup } from "../lib/usePlayerPopup";
 import Field from "./Field";
 import Looks from "./Looks";
 
-const teamsOf = (play: Play) => ({
-  offense: against(formationById[play.offense], play.defense),
-  defense: against(formationById[play.defense], play.offense),
-});
+/** A play and its players. */
+interface Picture {
+  play: Play;
+  teams: Teams;
+}
+/** The kinds of play on each position page that have an address of their own. */
+type OtherLooks = Record<string, string[]>;
 
 /** The same kind of play on another position's page, if it has one that is not already the first. */
-const lookFor = (id?: string, look?: string) =>
-  id && positionById[id].looks.slice(1).some((l) => l.id === look) ? look : undefined;
+const lookFor = (others: OtherLooks, id?: string, look?: string) =>
+  id && look && others[id].includes(look) ? look : undefined;
 
 /** The players of a play link to their position pages. */
-function linker(play: Play, look?: string) {
-  const teams = teamsOf(play);
+function linker(teams: Teams, others: OtherLooks, look?: string) {
   return (m: Marker) => {
     const player = teams[m.team ? "defense" : "offense"].players.find((p) => p.id === m.id);
     const id = player && ROLES[player.role].position;
     if (!id) return undefined;
-    return viewHref({ kind: "position", id, look: lookFor(id, look) });
+    return viewHref({ kind: "position", id, look: lookFor(others, id, look) });
   };
 }
 
+interface PositionProps {
+  /** Only what the picture needs, because the page carries it. */
+  position: Pick<Position, "id" | "team" | "looks">;
+  /** By the id of the play. */
+  pictures: Record<string, Picture>;
+  otherLooks: OtherLooks;
+  previous: string;
+  next: string;
+}
+
 /** One position on the field, with a switch between the kinds of play. */
-export function PositionDiagram({ id, previous, next }: { id: string; previous: string; next: string }) {
-  const position = positionById[id];
+export function PositionDiagram({ position, pictures, otherLooks, previous, next }: PositionProps) {
+  const { id } = position;
   const [lookId, setLookId] = useState(position.looks[0].id);
   const look = position.looks.find((l) => l.id === lookId)!;
-  const play = PLAYS[look.play];
-  const teams = teamsOf(play);
+  const { play, teams } = pictures[look.play];
   const other = position.team === "offense" ? "defense" : "offense";
   const touch = useRef(null);
 
   // The page is static HTML, so a play named in the address applies after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "position" && view.look) setLookId(view.look);
-  }, []);
+    const { query } = splitPath(sitePath(location));
+    if (position.looks.some((l) => l.id === query.play)) setLookId(query.play);
+  }, [position]);
 
   const choose = (next: string) => {
     setLookId(next);
@@ -65,8 +76,8 @@ export function PositionDiagram({ id, previous, next }: { id: string; previous: 
         arrows={playArrows(play, teams, { [position.team]: look.players }, look.also)}
         hideLineRule
         view={look.close ? LINE_VIEW : undefined}
-        {...usePlayerPopup(teams, look.id, linker(play, look.id), (p) =>
-          lookFor(ROLES[p.role].position, look.id),
+        {...usePlayerPopup(teams, look.id, linker(teams, otherLooks, look.id), (p) =>
+          lookFor(otherLooks, ROLES[p.role].position, look.id),
         )}
       />
       <p className="caption">
@@ -92,10 +103,15 @@ const NOTES: Record<string, string> = {
 };
 
 /** All 22 players of a normal play. Each one opens his position page. */
-export function PositionMap() {
+export function PositionMap({
+  pictures,
+  otherLooks,
+}: {
+  pictures: { run: Picture; pass: Picture };
+  otherLooks: OtherLooks;
+}) {
   const [stage, setStage] = useState("start");
-  const play = PLAYS[stage === "pass" ? "pass" : "run"];
-  const teams = teamsOf(play);
+  const { play, teams } = pictures[stage === "pass" ? "pass" : "run"];
   return (
     <div className="diagram">
       <div className="stages needs-js" role="group" aria-label="Moment of the play">
@@ -110,7 +126,9 @@ export function PositionMap() {
         opponent={teams.defense}
         arrows={stage === "start" ? [] : playArrows(play, teams, { offense: "all" }, { defense: "all" })}
         hideLineRule
-        {...usePlayerPopup(teams, stage, linker(play, stage), (p) => lookFor(ROLES[p.role].position, stage))}
+        {...usePlayerPopup(teams, stage, linker(teams, otherLooks, stage), (p) =>
+          lookFor(otherLooks, ROLES[p.role].position, stage),
+        )}
       />
       <p className="caption" aria-live="polite">
         {NOTES[stage]}

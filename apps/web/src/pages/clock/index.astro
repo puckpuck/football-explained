@@ -1,6 +1,7 @@
 ---
 import "../../styles/explorer.css";
 import "../../styles/guide.css";
+import NextLink from "../../components/NextLink";
 import EndgameExplorer from "../../components/EndgameExplorer";
 import GuideTabs from "../../components/GuideTabs.astro";
 import Base from "../../layouts/Base.astro";
@@ -19,5 +20,6 @@ import Base from "../../layouts/Base.astro";
   </noscript>
   <EndgameExplorer client:load>
     <GuideTabs topicId="clock" first="Your call" also={[{ id: "basics", name: "Basics" }]} />
+    <NextLink slot="end" topic="clock" />
   </EndgameExplorer>
 </Base>

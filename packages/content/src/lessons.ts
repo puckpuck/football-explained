@@ -1,5 +1,5 @@
 import { formationById } from "./formations";
-import type { Citation, Formation, Point } from "./types";
+import type { Citation, Lineup, Point } from "./types";
 
 /** Player id to the points he moves through after the snap. */
 export type Paths = Record<string, Point[]>;
@@ -65,4 +65,4 @@ export function pathsFrom(formationId: string, steps: Paths): Paths {
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** A formation, with its places and jobs changed to fit the opponent. */
-export type Teams = { offense: Formation; defense: Formation };
+export type Teams = { offense: Lineup; defense: Lineup };

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { findLesson, pathToView } from "@football/content";
+import { splitPath, type Lesson, type Teams } from "@football/content";
 import { buildMotion } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
@@ -10,18 +10,20 @@ import Looks from "./Looks";
 interface Props {
   /** True on a start screen, where the address stays the same. */
   start?: boolean;
-  topic: string;
-  id: string;
+  /** Only what the picture needs, because the page carries it. */
+  lesson: Pick<Lesson, "topic" | "id" | "versions">;
+  /** The players of each version, by its id. */
+  teams: Record<string, Teams>;
   previous?: string;
   next?: string;
 }
 
 /** An animated play, with a switch between the things that can happen. */
-export default function PlayDiagram({ topic, id, previous, next, start }: Props) {
-  const { versions } = findLesson(topic, id)!;
+export default function PlayDiagram({ lesson, teams, previous, next, start }: Props) {
+  const { topic, id, versions } = lesson;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find((v) => v.id === versionId)!;
-  const motion = useMemo(() => buildMotion(version), [version]);
+  const motion = useMemo(() => buildMotion(version, teams[versionId]), [version, teams, versionId]);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const touch = useRef(null);
@@ -30,9 +32,9 @@ export default function PlayDiagram({ topic, id, previous, next, start }: Props)
 
   // The page is static HTML, so a version named in the address applies after it loads.
   useEffect(() => {
-    const view = pathToView(sitePath(location));
-    if (view?.kind === "lesson" && view.version) setVersionId(view.version);
-  }, []);
+    const { query } = splitPath(sitePath(location));
+    if (versions.some((v) => v.id === query.if)) setVersionId(query.if);
+  }, [versions]);
 
   useEffect(() => {
     if (!playing) return;

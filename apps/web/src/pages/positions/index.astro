@@ -4,6 +4,7 @@ import "../../styles/positions.css";
 import { PositionMap } from "../../components/PositionDiagram";
 import PositionList from "../../components/PositionList.astro";
 import Base from "../../layouts/Base.astro";
+import { otherLooks, picture } from "../../lib/playProps";
 import Facts from "../../components/Facts.astro";
 import NextLink from "../../components/NextLink";
 
@@ -41,7 +42,11 @@ const facts = [
             <p class="muted">Select a player to learn his position</p>
           </div>
         </div>
-        <PositionMap client:load />
+        <PositionMap
+          client:load
+          pictures={{ run: picture("run"), pass: picture("pass") }}
+          otherLooks={otherLooks}
+        />
       </div>
       <aside id="info" aria-label="About positions" tabindex="0">
         <Facts sum={sum} facts={facts} />

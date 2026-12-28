@@ -4,6 +4,7 @@ import FormationExplorer, { pageTitle } from "../../components/FormationExplorer
 import FormationReference from "../../components/FormationReference.astro";
 import { FORMATIONS } from "@football/content";
 import Base from "../../layouts/Base.astro";
+import { formationLinks } from "../../lib/formationLinks";
 
 export const getStaticPaths = () =>
   FORMATIONS.map((formation) => ({ params: { id: formation.id }, props: { formation } }));
@@ -11,6 +12,6 @@ const { formation } = Astro.props;
 ---
 
 <Base title={pageTitle(formation)} description={`${formation.sum} ${formation.spot}`}>
-  <FormationExplorer client:load initialId={formation.id} />
+  <FormationExplorer client:load links={formationLinks} initialId={formation.id} />
   <FormationReference />
 </Base>

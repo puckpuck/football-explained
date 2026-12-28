@@ -2,8 +2,9 @@
 import "../styles/explorer.css";
 import "../styles/positions.css";
 import "../styles/plays.css";
-import { TOPICS } from "@football/content";
+import { TOPICS, findLesson } from "@football/content";
 import Base from "../layouts/Base.astro";
+import { lessonProps } from "../lib/playProps";
 import LessonList from "./LessonList.astro";
 import PlayDiagram from "./PlayDiagram";
 
@@ -33,7 +34,7 @@ const { name } = TOPICS.find((t) => t.id === topic)!;
             <p class="muted">{hint}</p>
           </div>
         </div>
-        <PlayDiagram client:load topic={topic} id={first} start />
+        <PlayDiagram client:load {...lessonProps(findLesson(topic, first)!)} start />
       </div>
       <aside id="info" aria-label={`About ${name.toLowerCase()}`} tabindex="0">
         <slot />
