@@ -7,6 +7,31 @@ export interface Term {
 
 export const TERMS: Term[] = [
   {
+    id: "foul",
+    term: "Foul",
+    meaning: "A broken rule. An official marks it with a yellow flag.",
+  },
+  {
+    id: "penalty",
+    term: "Penalty",
+    meaning: "The cost of a foul, usually in yards.",
+  },
+  {
+    id: "spot-foul",
+    term: "Spot foul",
+    meaning: "A foul that is enforced from the place where it happened.",
+  },
+  {
+    id: "loss-of-down",
+    term: "Loss of down",
+    meaning: "The team does not get to play the down again.",
+  },
+  {
+    id: "offsetting",
+    term: "Offsetting",
+    meaning: "Fouls by both teams cancel, and the down is played again.",
+  },
+  {
     id: "play-clock",
     term: "Play clock",
     meaning: "The countdown to the next snap.",

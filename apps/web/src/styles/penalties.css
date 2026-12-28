@@ -1,0 +1,183 @@
+/* Used with explorer.css and guide.css, on the Penalties pages. */
+.signal {
+  display: block;
+  width: 100%;
+  background: var(--turf);
+  border-radius: 6px;
+}
+.signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 0.6rem;
+}
+.signals button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.4rem 0.4rem 0.5rem;
+  border-width: 2px;
+}
+.signals button:hover {
+  border-color: var(--accent);
+}
+.signals span {
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.signals button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.modes {
+  display: none;
+}
+.find label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.find input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+.picked-signal {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.8rem;
+}
+.picked-signal .signal {
+  flex: none;
+  width: 92px;
+}
+.picked-signal button {
+  margin-top: 0.4rem;
+}
+.count {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.count:empty {
+  margin: 0;
+}
+.fouls h2 {
+  margin: 1.1rem 0 0.2rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.fouls a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 0.5rem;
+  line-height: 1.35;
+  color: var(--text);
+  text-decoration: none;
+  border-top: 1px solid var(--border);
+}
+.fouls a:hover {
+  background: var(--surface-2);
+}
+.fouls b {
+  color: var(--accent);
+}
+.fouls span {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+.back {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.poses {
+  display: flex;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poses a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.poses .signal {
+  height: 180px;
+}
+@media (min-width: 1080px) {
+  .finder .signals {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+    padding: 3px;
+  }
+  .foul .show {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.8rem;
+    min-height: 0;
+  }
+  .foul .show.alone .signal {
+    height: 420px;
+  }
+  .foul .poses li {
+    flex: 0 1 260px;
+  }
+  .foul .show.alone .poses li {
+    flex-basis: 420px;
+  }
+}
+@media (max-width: 860px) {
+  .finder .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+  }
+  .modes button {
+    font-weight: 600;
+  }
+  .modes button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  /* One way to search at a time, so that the answer stays near the top. */
+  .by-name .signals,
+  .by-signal .find,
+  .by-signal:not(.picked) #info,
+  .picked .signals {
+    display: none;
+  }
+  .finder .signals {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    margin-top: 0.7rem;
+  }
+  .foul .poses {
+    margin: 0.7rem 0;
+  }
+  .foul .poses li {
+    flex: 1;
+  }
+  .poses .signal {
+    height: 150px;
+  }
+}

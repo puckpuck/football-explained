@@ -3,7 +3,9 @@ import { knownChoices } from "./endgame";
 import { formationById } from "./formations";
 import { guideById } from "./guides";
 import { findLesson } from "./lessonList";
+import { penaltyById } from "./penalties";
 import { positionById } from "./positions";
+import { signalById } from "./signals";
 import { TOPICS } from "./topics";
 
 /** The value of `opponentId` that hides the other team. */
@@ -19,6 +21,9 @@ export type View =
   | { kind: "endgame"; choices: string[] }
   /** A short page of text and pictures inside a topic. */
   | { kind: "guide"; id: string }
+  | { kind: "penalty"; id: string }
+  /** The penalty finder, showing one signal of the referee. */
+  | { kind: "signal"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
   | { kind: "position"; id: string; look?: string }
   /** A page with an animated play. `version` is one thing that can happen. Leave it out for the first one. */
@@ -48,6 +53,10 @@ export function viewToPath(view: View): string {
       return `clock/?do=${view.choices.join(",")}`;
     case "guide":
       return `${guideById[view.id].topicId}/${view.id}/`;
+    case "penalty":
+      return `penalties/${view.id}/`;
+    case "signal":
+      return `penalties/?signal=${view.id}`;
     case "position":
       return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
     case "lesson":
@@ -80,6 +89,8 @@ export function pathToView(path: string): View | null {
     const choices = knownChoices(query.do.split(","));
     if (choices.length) return { kind: "endgame", choices };
   }
+  if (parts.length === 1 && topicId === "penalties" && Object.hasOwn(signalById, query.signal ?? ""))
+    return { kind: "signal", id: query.signal };
   if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
   if (parts.length > 2) return null;
   // Anything in the query that doesn't fit this view is ignored, so the link still opens.
@@ -87,6 +98,7 @@ export function pathToView(path: string): View | null {
     const known = positionById[id].looks.some((l) => l.id === query.play);
     return { kind: "position", id, ...(known && { look: query.play }) };
   }
+  if (topicId === "penalties" && Object.hasOwn(penaltyById, id)) return { kind: "penalty", id };
   if (Object.hasOwn(guideById, id) && guideById[id].topicId === topicId) return { kind: "guide", id };
   const lesson = findLesson(topicId, id);
   if (lesson) {

@@ -1,0 +1,17 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/guide.css";
+import "../../styles/penalties.css";
+import GuideTabs from "../../components/GuideTabs.astro";
+import PenaltyFinder from "../../components/PenaltyFinder";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="NFL penalties and referee signals | Football Explained"
+  description="Find any NFL penalty by its name or by the referee's arm signal. See what it costs, who usually does it, and why the rule exists."
+>
+  <PenaltyFinder client:load>
+    <GuideTabs topicId="penalties" first="Find a penalty" also={[{ id: "basics", name: "Basics" }]} />
+  </PenaltyFinder>
+</Base>

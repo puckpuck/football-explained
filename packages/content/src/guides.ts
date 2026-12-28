@@ -1,4 +1,5 @@
 import { CLOCK_GUIDES } from "./clockGuides";
+import { PENALTY_GUIDES } from "./penaltyGuides";
 import { OVERTIME } from "./overtime";
 import type { Citation } from "./types";
 import type { FieldFigure } from "./wholeField";
@@ -419,5 +420,5 @@ export const BASICS_GUIDES: Guide[] = [
   },
 ];
 
-export const GUIDES: Guide[] = [...BASICS_GUIDES, ...CLOCK_GUIDES];
+export const GUIDES: Guide[] = [...BASICS_GUIDES, ...CLOCK_GUIDES, ...PENALTY_GUIDES];
 export const guideById: Record<string, Guide> = Object.fromEntries(GUIDES.map((l) => [l.id, l]));

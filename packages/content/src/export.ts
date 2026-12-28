@@ -3,10 +3,12 @@ import { ENDGAME_START } from "./endgame";
 import { FORMATIONS } from "./formations";
 import { GUIDES } from "./guides";
 import { LESSONS } from "./lessonList";
+import { PENALTIES } from "./penalties";
 import { DEFENSE_PACKAGES, OFFENSE_PERSONNEL, PERSONNEL_SEASON } from "./personnel";
 import { PLAYS } from "./plays";
 import { POSITIONS } from "./positions";
 import { ROLES } from "./roles";
+import { SIGNALS } from "./signals";
 import { SOURCES } from "./sources";
 import { TERMS } from "./terms";
 import { TOPICS } from "./topics";
@@ -22,6 +24,7 @@ export const CONTENT_FILES: Record<string, object> = {
   positions: { positions: POSITIONS, plays: Object.values(PLAYS) },
   lessons: { lessons: LESSONS },
   guides: { season: RULES_SEASON, guides: GUIDES, drive: DRIVE, endgame: ENDGAME_START },
+  penalties: { season: RULES_SEASON, penalties: PENALTIES, signals: SIGNALS },
   personnel: { season: PERSONNEL_SEASON, offense: OFFENSE_PERSONNEL, defense: DEFENSE_PACKAGES },
   terms: { terms: TERMS },
   sources: { sources: SOURCES },
