@@ -700,3 +700,10 @@ th {
     border-radius: 16px 0 0;
   }
 }
+/* On a small phone, a tab gets the room that its words need. */
+@media (max-width: 400px) {
+  .tabs a {
+    flex: 1 0 auto;
+    padding-inline: 0.4rem;
+  }
+}

@@ -75,10 +75,21 @@ test("the scoreboard fits a small phone", async ({ page, isMobile }) => {
   ]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    const cut = await page.evaluate(
-      () => [...document.querySelectorAll(".bug div")].filter((e) => e.scrollWidth > e.clientWidth).length,
-    );
-    expect(cut, path).toBe(0);
+    // Phones have different fonts. The spacing stands for a wide one, on a computer without Verdana too.
+    for (const css of [
+      "/* the usual font */",
+      ":root { --sans: Verdana, sans-serif }",
+      ".bug { letter-spacing: 0.06em }",
+    ]) {
+      await page.addStyleTag({ content: css });
+      const cut = await page.evaluate(
+        () =>
+          [...document.querySelectorAll(".bug, .bug div, .bug dd")].filter(
+            (e) => e.scrollWidth > e.clientWidth,
+          ).length,
+      );
+      expect(cut, `${path} ${css}`).toBe(0);
+    }
   }
 });
 

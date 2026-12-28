@@ -392,7 +392,8 @@ a.term:hover {
     user-select: none;
   }
   .tabbar a {
-    flex: 1;
+    flex: 1 0 auto;
+    min-width: 17%;
     display: grid;
     place-content: center;
     justify-items: center;
@@ -557,7 +558,7 @@ a.term:hover {
   stroke-width: 0.28;
 }
 .home-play .go {
-  animation: linear var(--time) var(--times) both;
+  animation: var(--name) linear var(--time) var(--times) both;
 }
 .home-play figcaption {
   display: flex;

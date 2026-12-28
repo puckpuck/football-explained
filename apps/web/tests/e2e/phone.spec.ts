@@ -64,6 +64,20 @@ test("every section is two taps from any page", { tag: "@safari" }, async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Learn" })).toBeVisible();
 });
 
+test("the words on the tabs fit in a wide font", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, "formations/11-personnel/");
+  for (const css of [":root { --sans: Verdana, sans-serif }", ".tabbar, .tabs { letter-spacing: 0.05em }"]) {
+    await page.addStyleTag({ content: css });
+    const cut = await page.evaluate(() =>
+      [...document.querySelectorAll(".tabbar, .tabbar a, .tabs, .tabs a")]
+        .filter((e) => e.scrollWidth > e.clientWidth)
+        .map((e) => e.textContent!.trim()),
+    );
+    expect(cut, css).toEqual([]);
+  }
+});
+
 test("the title and arrows stay on screen while the reader scrolls", async ({ page }) => {
   await open(page, "formations/11-personnel/");
   await page.getByRole("heading", { name: "How defenses respond" }).scrollIntoViewIfNeeded();

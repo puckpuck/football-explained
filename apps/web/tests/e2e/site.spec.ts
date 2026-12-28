@@ -15,10 +15,11 @@ test("home leads a new fan to the game, and others to positions", async ({ page 
 
 test("the play on Home moves, and can pause", { tag: "@safari" }, async ({ page }) => {
   await page.goto("");
-  const receiver = page.locator(".home-play .go").first();
+  // On a slow machine the play could end before the test is done, so let it repeat.
+  await page.locator(".home-play").evaluate((e) => e.style.setProperty("--times", "infinite"));
   const place = () =>
     page.locator(".home-play .go").evaluateAll((all) => all.map((e) => getComputedStyle(e).transform).join());
-  await expect(receiver).toBeInViewport();
+  await expect(page.locator(".home-play .go").first()).toBeInViewport();
   const start = await place();
   await expect.poll(place).not.toBe(start);
   await page.getByRole("button", { name: "Pause" }).click();
@@ -28,6 +29,35 @@ test("the play on Home moves, and can pause", { tag: "@safari" }, async ({ page 
   expect(await place()).toBe(paused);
   await page.getByRole("button", { name: "Play" }).click();
   await expect.poll(place).not.toBe(paused);
+});
+
+test("the button on Home says what the play does", { tag: "@safari" }, async ({ page }) => {
+  // The page is drawn before its styles arrive, as on a slow connection.
+  await page.route("**/*.css", async (route) => {
+    await new Promise((done) => setTimeout(done, 400));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    addEventListener("animationend", () => (document.documentElement.dataset.ended = "yes"), true);
+    // Reading a style makes the browser work with the styles that it has so far.
+    const early = setInterval(() => {
+      for (const e of document.querySelectorAll(".go")) void getComputedStyle(e).transform;
+      if (document.readyState === "complete") clearInterval(early);
+    }, 20);
+  });
+  await page.goto("");
+  const figure = page.locator(".home-play");
+  await figure.evaluate((e) => e.style.setProperty("--times", "infinite"));
+  const button = figure.getByRole("button");
+  await expect(button).toHaveText("Pause");
+  await expect(page.locator("html")).not.toHaveAttribute("data-ended");
+  await figure.evaluate((e) => {
+    e.style.setProperty("--times", "3");
+    for (const a of e.getAnimations({ subtree: true })) a.finish();
+  });
+  await expect(button).toHaveText("Play again");
+  await button.click();
+  await expect(button).toHaveText("Pause");
 });
 
 test("the play on Home stands still for a reader who asks for less motion", async ({ page }) => {

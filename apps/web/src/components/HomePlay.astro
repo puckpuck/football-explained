@@ -52,8 +52,10 @@ const css = [
   ),
   frames("go-ball", ballAt),
 ].join("");
+/* The stylesheet turns the name into an animation. With `animation-name` here, the animation could start and end in
+   zero seconds before the stylesheet applies. */
 const style = (name: string, [x, y]: readonly number[]) =>
-  `transform: translate(${round(x)}px, ${round(y)}px); animation-name: ${name}`;
+  `transform: translate(${round(x)}px, ${round(y)}px); --name: ${name}`;
 ---
 
 <style is:inline set:html={css}></style>
@@ -89,13 +91,19 @@ const style = (name: string, [x, y]: readonly number[]) =>
   const figure = document.querySelector<HTMLElement>(".home-play")!;
   const button = figure.querySelector("button")!;
   const moving = () => figure.getAnimations({ subtree: true });
+  const running = () => moving().some((a) => a.playState === "running");
   button.addEventListener("click", () => {
-    const pause = moving().some((a) => a.playState === "running");
+    const pause = running();
     for (const a of moving()) {
       if (pause) a.pause();
       else a.play();
     }
     button.textContent = pause ? "Play" : "Pause";
   });
-  figure.addEventListener("animationend", () => (button.textContent = "Play again"));
+  const ended = () => {
+    if (moving().every((a) => a.playState === "finished")) button.textContent = "Play again";
+  };
+  figure.addEventListener("animationend", ended);
+  // On a slow phone, the play can end before this script loads.
+  if (moving().length) ended();
 </script>
