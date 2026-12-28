@@ -49,6 +49,16 @@ test("the tab bar is the main navigation", { tag: "@safari" }, async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("12 personnel");
 });
 
+test("every section is two taps from any page", { tag: "@safari" }, async ({ page }) => {
+  await open(page, "formations/11-personnel/");
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await bar.getByRole("link", { name: "Learn" }).tap();
+  await expect(page.locator(".learn a")).toHaveCount(8);
+  await page.locator(".learn").getByRole("link", { name: "Coverages" }).tap();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Coverages and blitzes");
+  await expect(bar.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "true");
+});
+
 test("the title and arrows stay on screen while the reader scrolls", async ({ page }) => {
   await open(page, "formations/11-personnel/");
   await page.getByRole("heading", { name: "How defenses respond" }).scrollIntoViewIfNeeded();
@@ -114,6 +124,8 @@ test(
       "",
       "formations/",
       "offline/",
+      "learn/",
+      "stats/",
       "basics/",
       "basics/scoring/",
       "clock/",

@@ -3,10 +3,50 @@ import { expect, test } from "@playwright/test";
 const noSidewaysScroll = (page: import("@playwright/test").Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-test("home links to formations", async ({ page }) => {
+test("home leads a new fan to the game, and others to positions", async ({ page }) => {
   await page.goto("");
-  await page.getByRole("link", { name: "Explore formations" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "11 personnel" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See how the game works" })).toHaveAttribute(
+    "href",
+    /basics\/$/,
+  );
+  await page.getByRole("link", { name: "Go to positions" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Positions" })).toBeVisible();
+});
+
+test("the play on Home moves, and can pause", { tag: "@safari" }, async ({ page }) => {
+  await page.goto("");
+  const receiver = page.locator(".home-play .go").first();
+  const place = () =>
+    page.locator(".home-play .go").evaluateAll((all) => all.map((e) => getComputedStyle(e).transform).join());
+  await expect(receiver).toBeInViewport();
+  const start = await place();
+  await expect.poll(place).not.toBe(start);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.waitForTimeout(100);
+  const paused = await place();
+  await page.waitForTimeout(300);
+  expect(await place()).toBe(paused);
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect.poll(place).not.toBe(paused);
+});
+
+test("the play on Home stands still for a reader who asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("");
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeHidden();
+});
+
+test("a phone shows the whole play on the first screen of Home", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  for (const [width, height] of [
+    [360, 640],
+    [740, 360],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("");
+    await expect(page.locator(".home-play svg")).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test.describe("without JavaScript", () => {

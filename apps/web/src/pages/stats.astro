@@ -14,7 +14,10 @@ const percent = (share?: number) => (share === undefined ? "-" : `${share.toFixe
   <div class="below">
     <h1>Stats and sources</h1>
     <p class="muted">
-      The numbers behind <a href={viewHref({ kind: "topic", id: "formations" })}>Formations</a>
+      The numbers behind{" "}
+      <a class="next" href={viewHref({ kind: "topic", id: "formations" })}>
+        Formations
+      </a>
     </p>
     <section id="stats">
       <h2>Personnel by the numbers</h2>

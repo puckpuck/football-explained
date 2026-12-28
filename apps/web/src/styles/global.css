@@ -524,3 +524,91 @@ a.term:hover {
     animation: none;
   }
 }
+
+/* Home: the words on the left, and a moving play on the right. */
+.hero {
+  display: grid;
+  grid-template: "words play" auto "start play" 1fr / 1fr minmax(0, 1.25fr);
+  gap: 0 2.5rem;
+}
+.hero .words {
+  grid-area: words;
+}
+.hero .start {
+  grid-area: start;
+}
+.home-play {
+  grid-area: play;
+  margin: 0;
+}
+.home-play svg {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--turf);
+  box-shadow: var(--shadow);
+}
+.home-play text {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+.home-play .lit .mark {
+  stroke: var(--pick);
+  stroke-width: 0.28;
+}
+.home-play .go {
+  animation: linear var(--time) var(--times) both;
+}
+.home-play figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+.home-play button {
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-play .go {
+    animation: none;
+  }
+  .home-play button {
+    display: none;
+  }
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .hero {
+    display: block;
+  }
+  .home:has(.hero) {
+    padding-top: 1.2rem;
+  }
+  .hero h1 {
+    font-size: 1.75rem;
+  }
+  .hero .lead {
+    margin: 0.4rem 0 0.8rem;
+    font-size: 1.05rem;
+  }
+  .hero .start {
+    margin-top: 1rem;
+  }
+  .home-play a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+/* A phone on its side has room for both columns, as on a computer. */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    display: grid;
+    gap: 0 1.2rem;
+  }
+  .hero h1 {
+    font-size: 1.4rem;
+  }
+}

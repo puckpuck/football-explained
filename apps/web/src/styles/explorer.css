@@ -610,6 +610,7 @@ th {
 }
 @media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
   #info a.next,
+  .below a.next,
   #pop a.next {
     display: inline-flex;
     align-items: center;
