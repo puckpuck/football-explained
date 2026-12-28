@@ -18,4 +18,4 @@ Prefer the NFL rulebook and NFL Football Operations for rules. Use two sources f
 Open each page that you cite. A search summary is not a source. If a page doesn't load, say so.
 Label general football knowledge as such. Never fill a gap with a guess.
 
-Only write inside `docs/research/`. Return a short summary and your open questions.
+Only write inside `docs/research/`. Commit to your own branch. Report a short summary and your open questions.

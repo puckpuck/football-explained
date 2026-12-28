@@ -15,4 +15,4 @@ Formations section, which is the pattern to follow.
 6. Run `pnpm verify` until it passes. Never weaken a test to make it pass.
 
 Use only facts from the research file. If you need another fact, stop and report what is missing.
-Do not commit, push, or open a pull request. Return what you built, the files you changed, and any doubts.
+Commit to your own branch when `pnpm verify` passes. Do not push or open a pull request. Report what you built, the files you changed, and any doubts.
