@@ -12,6 +12,7 @@ import {
   playEndgame,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
+import NextLink from "./NextLink";
 import WholeField from "./WholeField";
 
 /** One good way to play it, for a reader without JavaScript. */
@@ -174,6 +175,7 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
             are rounded: 6 seconds for a catch, and 15 to line up again. A kick is 17 or 18 yards longer than
             the distance to the goal line, and this page uses 18.
           </p>
+          <NextLink topic="clock" />
         </aside>
       </div>
     </div>

@@ -122,6 +122,8 @@ test("targets are at least 44 pixels, and form fields do not zoom the page", asy
         .filter((e) => {
           const { width, height } = e.getBoundingClientRect();
           const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;
+          // A defined word is part of a sentence, but it gets extra height.
+          if (e.matches(".term")) return height < 36;
           return width < 43.5 || height < 43.5 || zooms;
         })
         .map((e) => e.outerHTML.slice(0, 80)),

@@ -236,6 +236,77 @@ dl.terms dd {
 .phone {
   display: none;
 }
+.onward {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.onward:hover {
+  border-color: var(--border-strong);
+}
+dl.terms dd a {
+  display: block;
+  font-size: 0.92rem;
+}
+/* A defined word. It stays quiet, so that the text is easy to read. */
+a.term {
+  color: inherit;
+  text-decoration: underline dotted var(--muted);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+a.term:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+#term {
+  position: fixed;
+  width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.7rem 2.9rem 0.8rem 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+#term::backdrop {
+  background: none;
+}
+#term h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+}
+#term .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  margin-top: 0.4rem;
+}
+#term button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+#term button:focus-visible {
+  outline-offset: -5px;
+}
 /* Phones: the page works like an app, with a tab bar at the bottom. Keep this width the same as in
    gestures.ts and explorer.css. */
 @media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
@@ -361,5 +432,59 @@ dl.terms dd {
   }
   .brand {
     display: none;
+  }
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  dl.terms dd a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* The padding makes a word easier to tap, and does not move the lines. */
+  a.term {
+    padding-block: 0.6rem;
+  }
+  #term {
+    inset: auto 0 0;
+    width: auto;
+    max-width: none;
+    padding: 1.3rem calc(var(--side) + 2.2rem) calc(1rem + env(safe-area-inset-bottom)) var(--side);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    font-size: 1rem;
+  }
+  #term[open] {
+    animation: term-sheet 0.22s ease-out;
+  }
+  #term::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+  }
+  #term::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  #term .links a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  #term .links a[hidden] {
+    display: none;
+  }
+}
+@keyframes term-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #term[open] {
+    animation: none;
   }
 }

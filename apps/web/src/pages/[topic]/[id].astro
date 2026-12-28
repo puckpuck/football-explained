@@ -4,7 +4,9 @@ import "../../styles/positions.css";
 import "../../styles/plays.css";
 import { LESSONS, TOPICS, findLesson, formationById, lessonsIn } from "@football/content";
 import Cites from "../../components/Cites";
+import Facts from "../../components/Facts.astro";
 import LessonList from "../../components/LessonList.astro";
+import NextLink from "../../components/NextLink";
 import PlayDiagram from "../../components/PlayDiagram";
 import StepLinks from "../../components/StepLinks.astro";
 import Base from "../../layouts/Base.astro";
@@ -52,26 +54,19 @@ const topic = TOPICS.find((t) => t.id === l.topic)!;
         <PlayDiagram client:load topic={l.topic} id={l.id} previous={previous} next={next} />
       </div>
       <aside id="info" aria-label="About this play" tabindex="0">
-        <p id="sum">{l.sum}</p>
-        {l.topic !== "coverages" && (
-          <p class="shown">
-            Shown against{" "}
-            {shown.map((d, i) => (
-              <>
-                {i > 0 && " and "}
-                <a href={d.link}>{d.name}</a>
-              </>
-            ))}
-          </p>
-        )}
-        <div class="facts">
-          {l.facts.map((f) => (
-            <div>
-              <h2>{f.title}</h2>
-              <p>{f.text}</p>
-            </div>
-          ))}
-        </div>
+        <Facts sum={l.sum} facts={l.facts}>
+          {l.topic !== "coverages" && (
+            <p class="shown">
+              Shown against{" "}
+              {shown.map((d, i) => (
+                <>
+                  {i > 0 && " and "}
+                  <a href={d.link}>{d.name}</a>
+                </>
+              ))}
+            </p>
+          )}
+        </Facts>
         {l.formation && (
           <p>
             <a class="next" href={viewHref({ kind: "formation", id: l.formation })}>
@@ -84,6 +79,7 @@ const topic = TOPICS.find((t) => t.id === l.topic)!;
           speeds and distances are not exact.
         </p>
         <Cites cites={l.cites} />
+        <NextLink topic={l.topic} id={l.id} />
       </aside>
     </div>
     <a class="all" href={viewHref({ kind: "topic", id: topic.id })}>

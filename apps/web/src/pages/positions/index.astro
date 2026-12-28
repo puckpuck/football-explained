@@ -4,6 +4,25 @@ import "../../styles/positions.css";
 import { PositionMap } from "../../components/PositionDiagram";
 import PositionList from "../../components/PositionList.astro";
 import Base from "../../layouts/Base.astro";
+import Facts from "../../components/Facts.astro";
+import NextLink from "../../components/NextLink";
+
+const sum =
+  "Each team has 11 players on the field. This is a common matchup: three wide receivers against five defensive backs.";
+const facts = [
+  {
+    title: "The offense",
+    text: "Circles. Five linemen block, the quarterback runs the play, and five others can carry the ball or catch it.",
+  },
+  {
+    title: "The defense",
+    text: "Squares. Linemen attack at the front, linebackers play behind them, and defensive backs cover the receivers.",
+  },
+  {
+    title: "Special teams",
+    text: "These players come in for kicks and punts. Their pages are at the end of the list.",
+  },
+];
 ---
 
 <Base
@@ -25,35 +44,13 @@ import Base from "../../layouts/Base.astro";
         <PositionMap client:load />
       </div>
       <aside id="info" aria-label="About positions" tabindex="0">
-        <p id="sum">
-          Each team has 11 players on the field. This is a common matchup: three wide receivers against five
-          defensive backs.
-        </p>
-        <div class="facts">
-          <div>
-            <h2>The offense</h2>
-            <p>
-              Circles. Five linemen block, the quarterback runs the play, and five others can carry the ball
-              or catch it.
-            </p>
-          </div>
-          <div>
-            <h2>The defense</h2>
-            <p>
-              Squares. Linemen attack at the front, linebackers play behind them, and defensive backs cover
-              the receivers.
-            </p>
-          </div>
-          <div>
-            <h2>Special teams</h2>
-            <p>These players come in for kicks and punts. Their pages are at the end of the list.</p>
-          </div>
-        </div>
+        <Facts sum={sum} facts={facts} />
         <p class="note">
           A position says where a player usually starts and what he usually does. It is not a limit, and teams
           use letters and nicknames in different ways. The plays are examples, and the distances are not
           exact.
         </p>
+        <NextLink topic="positions" />
       </aside>
     </div>
   </div>
