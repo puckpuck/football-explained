@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRIVE, DRIVE_STEPS, GUIDES, TOPICS, driveSteps, spotName, stepFigure } from "../src";
+import { afterStep, DRIVE, DRIVE_STEPS, GUIDES, TOPICS, driveSteps, spotName, stepFigure } from "../src";
 
 const step = (id: string) => DRIVE_STEPS.find((s) => s.play.id === id)!;
 
@@ -34,6 +34,15 @@ describe("the example drive", () => {
     expect(step("first-and-goal").situation).toBe("1st & goal");
     expect(step("touchdown").score).toBe(6);
     expect(DRIVE_STEPS.at(-1)!.score).toBe(7);
+  });
+
+  it("ends each play with the numbers that the next one starts with", () => {
+    expect(afterStep(DRIVE_STEPS, 1)).toEqual({ situation: "2nd & 6", spot: "Own 34", score: 0 });
+    const touchdown = DRIVE.findIndex((p) => p.id === "touchdown");
+    expect(afterStep(DRIVE_STEPS, touchdown)).toMatchObject({ situation: "Extra point", score: 6 });
+    // The gain stops at the goal line.
+    const band = stepFigure(DRIVE_STEPS, touchdown).marks.find((m) => m.type === "band");
+    expect(band).toMatchObject({ to: 100, label: "+5" });
   });
 
   it("kicks from the legal spots", () => {

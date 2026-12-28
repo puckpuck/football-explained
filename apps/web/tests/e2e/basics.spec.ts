@@ -5,13 +5,17 @@ test("the drive steps through downs, spots, and score", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   const bug = page.locator(".bug");
   const next = page.getByRole("button", { name: "Next play" }).first();
-  await expect(bug).toContainText("Kickoff");
+  // The page opens with the kickoff over, and Blue about to start.
+  await expect(bug).toContainText("Next1st & 10");
+  await expect(bug).toContainText("Own 30");
   await expect(page.getByRole("button", { name: "Previous play" })).toBeDisabled();
   await next.click();
-  await expect(bug).toContainText("1st & 10");
-  await expect(bug).toContainText("Own 30");
+  // The scoreboard shows the start of the play, then the result when the ball stops.
+  await expect(bug).toContainText("Down1st & 10");
+  await expect(bug).toContainText("Next2nd & 6");
+  await expect(bug).toContainText("Own 34");
   await next.click();
-  await expect(bug).toContainText("2nd & 6");
+  await expect(bug).toContainText("Next3rd & 6");
   await expect(page).toHaveURL(/basics\/\?play=incomplete$/);
   await page.getByRole("button", { name: "1st & goal" }).click();
   await expect(bug.locator(".blue dd")).toHaveText("0");
@@ -50,4 +54,17 @@ test.describe("without JavaScript", () => {
     await expect(page.getByText("Six points.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Next play" })).toHaveCount(0);
   });
+});
+
+test("a small phone shows the result and the start of the reason", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Computers show the text beside the field.");
+  await page.setViewportSize({ width: 360, height: 640 });
+  for (const id of ["first-run", "third-and-six", "go-for-it", "thrown-away", "touchdown"]) {
+    await page.goto(`basics/?play=${id}`);
+    await page.waitForLoadState("networkidle");
+    const bar = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+    const why = (await page.locator(".why").boundingBox())!;
+    // One line of text is about 25 pixels tall.
+    expect(why.y + 25, id).toBeLessThanOrEqual(bar.y);
+  }
 });

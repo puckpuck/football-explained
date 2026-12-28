@@ -9,6 +9,8 @@ export interface DrivePlay {
   how: Movement;
   /** For a kickoff, the spot of the kick. For any other play, it must match the end of the play before. */
   from: Yard;
+  /** Where the ball was when it was kicked, if that is behind the start of the play. */
+  kickedFrom?: Yard;
   /** Where a pass was aimed or a kick came down, when that is not where the play ended. */
   target?: Yard;
   /** Where the ball was dead. */
@@ -45,31 +47,31 @@ export const DRIVE: DrivePlay[] = [
     result: "Gain of 4.",
     why: "A run rarely loses the ball, and even a few yards make the next downs easier.",
     learn:
-      "Blue gets four tries, called downs, to gain 10 yards. “1st & 10” means the first try, with 10 yards to go.",
+      "Blue gets four tries, called downs, to gain 10 yards. “1st & 10” means the first try, with 10 yards to go. The blue line is where the play starts. The yellow line is the line to gain, 10 yards ahead.",
   },
   {
     id: "incomplete",
     kind: "scrimmage",
-    call: "Pass to the sideline",
+    call: "Pass down the field",
     how: "incomplete",
     from: 34,
     target: 46,
     to: 34,
     result: "Incomplete. Nobody catches it, so the ball goes back to the own 34.",
-    why: "With two more downs before a hard choice, Blue can afford to miss once and try for more yards.",
+    why: "The run left only 6 yards to go, so Blue can try for more. If this misses, Blue still has third down.",
     learn: "An incomplete pass gains nothing, but it still uses up a down.",
   },
   {
     id: "third-and-six",
     kind: "scrimmage",
-    call: "Quick pass past the yellow line",
+    call: "Quick pass over the middle",
     how: "pass",
     from: 34,
     to: 43,
     result: "Gain of 9. First down.",
-    why: "Six yards is a lot to ask of a run, so both teams expect a pass. The receiver runs just past the yellow line before he turns, so a catch is enough.",
+    why: "Six yards is a lot to ask of a run, so both teams expect a pass. The receiver runs just past the line to gain before he turns, so a catch is enough.",
     learn:
-      "Blue passed the line to gain, so it gets four new downs. That is why third down is the one to watch.",
+      "Blue reached the yellow line, so it earns a first down: four new tries. A miss here would have left only fourth down, which is why third down is the one to watch.",
   },
   {
     id: "play-action",
@@ -79,7 +81,7 @@ export const DRIVE: DrivePlay[] = [
     from: 43,
     to: 60,
     result: "Gain of 17. First down, and Blue is over midfield.",
-    why: "Gold must respect the run on 1st & 10. The fake pulls defenders forward and leaves room behind them.",
+    why: "Blue has shown that it runs on 1st & 10. The fake makes Gold's defenders step forward to stop a run, and that leaves room behind them.",
     learn: "A fake handoff followed by a pass is called play-action.",
   },
   {
@@ -90,7 +92,7 @@ export const DRIVE: DrivePlay[] = [
     from: 60,
     to: 63,
     result: "Gain of 3.",
-    why: "After a deep pass, Gold's defenders play farther back. That gives the runner some room in front.",
+    why: "Blue's last run went up the middle. This one goes around the defenders who gather there.",
     learn: "Past midfield the numbers count down. “Gold's 40” is 40 yards from the end zone Blue attacks.",
   },
   {
@@ -121,7 +123,7 @@ export const DRIVE: DrivePlay[] = [
     from: 69,
     to: 72,
     result: "Gain of 3. First down.",
-    why: "A field goal from here is about 48 or 49 yards and worth 3 points. Blue needs only one yard to keep its chance at a touchdown. If the run fails, Gold gets the ball at its own 31.",
+    why: "Blue could kick a field goal: 3 points for a kick between the posts. From here that is a long one, about 48 or 49 yards. Blue needs only one yard to keep its chance at a touchdown, worth 6. If the run fails, Gold gets the ball right here.",
     learn:
       "Fourth down is the last try. Teams can go for it, kick a field goal, or punt, which means kicking the ball far away to the other team.",
   },
@@ -144,7 +146,7 @@ export const DRIVE: DrivePlay[] = [
     from: 91,
     to: 95,
     result: "Gain of 4.",
-    why: "There is little field left to throw into, so the defense is packed close together. A run is safe and gets closer.",
+    why: "A run gains a few yards with little risk, and it leaves three more tries.",
     learn:
       "The goal line is closer than 10 yards, so there is no yellow line. Blue must score in four downs. That is “1st & goal”.",
   },
@@ -156,13 +158,14 @@ export const DRIVE: DrivePlay[] = [
     from: 95,
     target: 106,
     to: 95,
-    result: "Incomplete. Everyone is covered, so the quarterback throws it out of reach.",
-    why: "An interception here would cost Blue its chance to score. A missed pass costs only a down.",
+    result:
+      "Incomplete. A defender is close to every receiver, so the quarterback throws the ball out of reach.",
+    why: "If a Gold player caught the pass, that would be an interception, and Gold would have the ball. A pass that nobody can catch costs only a down.",
   },
   {
     id: "touchdown",
     kind: "scrimmage",
-    call: "Quick pass to the corner",
+    call: "Quick pass into the end zone",
     how: "pass",
     from: 95,
     to: 104,
@@ -181,7 +184,8 @@ export const DRIVE: DrivePlay[] = [
     to: 110,
     points: 1,
     result: "Good. One more point.",
-    why: "After a touchdown, a team gets one try for more. A kick from the 15 is worth 1 point. A run or pass from the 2 is worth 2, but it is harder. Early in a game, most teams take the kick.",
+    why: "After a touchdown, a team gets one try for more. The usual choice is this kick for 1 point. The play starts at the 15, and the kick is made about 7 yards farther back. A run or pass from the 2 is worth 2 points, but it is harder.",
+    kickedFrom: 77,
   },
   {
     id: "kick-back",
@@ -248,6 +252,21 @@ export const playIndex = (id?: string) => DRIVE.findIndex((p) => p.id === id);
 /** Shorter moves show as a shaded gain only. An arrow would be too small to read. */
 const ARROW_FROM = 8;
 
+/** What the scoreboard says after a play: the start of the next one. */
+export function afterStep(
+  steps: DriveStep[],
+  index: number,
+): Pick<DriveStep, "situation" | "spot" | "score"> {
+  const { score, play } = steps[index];
+  const next = steps[index + 1];
+  if (next) return { situation: next.situation, spot: next.spot, score };
+  const spot = spotName(play.to);
+  return { situation: "Gold's 1st & 10", spot: spot[0].toUpperCase() + spot.slice(1), score };
+}
+
+/** Rules that the drive depends on. */
+export const DRIVE_RULES = ["3-8-2", "3-8-3", "3-35-3", "6-1-2", "8-1-4", "11-2-1", "11-3-2"];
+
 /** The picture of one step: the lines the reader sees on TV, how the ball moved, and the drive so far. */
 export function stepFigure(steps: DriveStep[], index: number): FieldFigure {
   const { play, down, lineToGain, goalToGo, situation, spot } = steps[index];
@@ -257,13 +276,15 @@ export function stepFigure(steps: DriveStep[], index: number): FieldFigure {
     for (const { play: p } of steps.slice(0, index))
       if (p.kind === "scrimmage" && p.to > p.from)
         marks.push({ type: "path", from: p.from, to: p.to, how: "run", past: true });
-    if (to !== from)
-      marks.push({ type: "band", from, to, as: "gain", label: `${to > from ? "+" : ""}${to - from}` });
+    // Yards in the end zone don't count.
+    const end = Math.min(to, 100);
+    if (end !== from)
+      marks.push({ type: "band", from, to: end, as: "gain", label: `${end > from ? "+" : ""}${end - from}` });
     marks.push({ type: "line", yard: from, as: "scrimmage" });
     if (lineToGain && !goalToGo) marks.push({ type: "line", yard: lineToGain, as: "gain" });
   }
   if (target !== undefined || Math.abs(to - from) >= ARROW_FROM)
-    marks.push({ type: "path", from, to: target ?? to, how });
+    marks.push({ type: "path", from: play.kickedFrom ?? from, to: target ?? to, how });
   // A kick that comes down and is then run back.
   if (play.kind === "kickoff" && target !== undefined)
     marks.push({ type: "path", from: target, to, how: "run" });

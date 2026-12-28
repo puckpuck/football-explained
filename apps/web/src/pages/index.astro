@@ -5,18 +5,21 @@ import { viewHref } from "../lib/url";
 ---
 
 <Base
-  title="Football Explained: understand the NFL beyond the basics"
+  title="Football Explained: understand the NFL, from the basics up"
   description="A free, interactive guide to how NFL football works: positions, formations, routes, penalties, and clock management, explained in plain language."
 >
   <div class="home">
     <h1>Understand what you're watching</h1>
     <p class="lead">
-      NFL football is complicated. This guide goes past the basic rules to show who the players are, where
-      they line up, and why coaches make the calls they do.
+      NFL football is complicated. This guide starts with how a game works. Then it shows who the players are,
+      where they line up, and why coaches make the calls they do.
     </p>
-    <a class="cta" href={viewHref({ kind: "topic", id: "formations" })}>
-      Explore formations
+    <a class="cta" href={viewHref({ kind: "topic", id: "basics" })}>
+      See how the game works
     </a>
+    <p class="skip">
+      Know the basics? <a href={viewHref({ kind: "topic", id: "formations" })}>Explore formations</a>
+    </p>
     <h2>Topics</h2>
     <ul class="topics">
       {TOPICS.map((t) => (
