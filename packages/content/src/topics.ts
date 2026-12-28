@@ -36,12 +36,12 @@ export const TOPICS: Topic[] = [
     summary: "The route tree, and how routes combine to get someone open.",
     live: true,
   },
-  { id: "run-game", name: "The run game", summary: "Gaps, blocking schemes, and options.", live: false },
+  { id: "run-game", name: "The run game", summary: "Gaps, blocking schemes, and options.", live: true },
   {
     id: "coverages",
     name: "Coverages and blitzes",
     summary: "How defenses cover, disguise, and bring pressure.",
-    live: false,
+    live: true,
   },
   {
     id: "penalties",

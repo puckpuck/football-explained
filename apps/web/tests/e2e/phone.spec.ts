@@ -107,6 +107,8 @@ test("targets are at least 44 pixels, and form fields do not zoom the page", asy
     "positions/guard/",
     "routes/",
     "routes/flood/",
+    "coverages/cover-3/",
+    "run-game/",
   ]) {
     await open(page, path);
     const small = await page.evaluate(() =>

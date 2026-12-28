@@ -3,17 +3,21 @@ import { findLesson, pathToView } from "@football/content";
 import { buildMotion } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
+import { usePlayerPopup } from "../lib/usePlayerPopup";
 import Field from "./Field";
+import Looks from "./Looks";
 
 interface Props {
+  /** True on a start screen, where the address stays the same. */
+  start?: boolean;
   topic: string;
   id: string;
-  previous: string;
-  next: string;
+  previous?: string;
+  next?: string;
 }
 
 /** An animated play, with a switch between the things that can happen. */
-export default function PlayDiagram({ topic, id, previous, next }: Props) {
+export default function PlayDiagram({ topic, id, previous, next, start }: Props) {
   const { versions } = findLesson(topic, id)!;
   const [versionId, setVersionId] = useState(versions[0].id);
   const version = versions.find((v) => v.id === versionId)!;
@@ -21,6 +25,7 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const touch = useRef(null);
+  const players = usePlayerPopup(motion.teams, versionId);
   const done = time >= motion.duration;
 
   // The page is static HTML, so a version named in the address applies after it loads.
@@ -46,6 +51,11 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
     if (done) setPlaying(false);
   }, [done]);
 
+  // The popup points at a player, so he has to stand still.
+  useEffect(() => {
+    if (players.selection) setPlaying(false);
+  }, [players.selection]);
+
   const play = () => {
     if (playing) return setPlaying(false);
     // Readers who ask for less motion get the end of the play. They can still step with the slider.
@@ -57,6 +67,7 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
     setVersionId(chosen);
     setTime(0);
     setPlaying(false);
+    if (start) return;
     const version = chosen === versions[0].id ? undefined : chosen;
     history.replaceState(null, "", viewHref({ kind: "lesson", topic, id, version }));
   };
@@ -65,8 +76,9 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
     <div
       className="diagram"
       {...swipeProps(touch, (direction, target) => {
-        if (!isPhone() || direction === "down" || target.closest("input")) return;
-        location.replace(direction === "left" ? next : previous);
+        const page = direction === "left" ? next : previous;
+        if (isPhone() && direction !== "down" && page && !target.closest("input, #pop"))
+          location.replace(page);
       })}
     >
       <Field
@@ -76,6 +88,9 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
         highlightOpponent={version.key.defense}
         arrows={motion.arrows}
         play={{ motion, time, zones: !!version.zones }}
+        hideLineRule
+        ringOffense={!version.focus}
+        {...players}
       />
       <div className="player needs-js">
         <button type="button" onClick={play}>
@@ -96,23 +111,18 @@ export default function PlayDiagram({ topic, id, previous, next }: Props) {
         />
       </div>
       <p className="caption">
-        One example play. Yellow is the offense, and white is the defender to watch. Distances are not exact.
+        One example play.{" "}
+        {version.focus
+          ? "Yellow is the defense, and white is the offense."
+          : version.type === "run"
+            ? "Yellow is the runner and the key blockers, and white is everyone else."
+            : version.only
+              ? "Yellow is the route."
+              : "Yellow is what to watch: these routes put the defender with the white ring in a bind."}{" "}
+        Distances are not exact.
+        <span className="needs-js"> Select any player to see his job.</span>
       </p>
-      <div className="looks" role="group" aria-label="What happens">
-        {versions.map((v) =>
-          versions.length > 1 ? (
-            <button key={v.id} type="button" aria-pressed={v.id === versionId} onClick={() => choose(v.id)}>
-              <b>{v.name}</b>
-              <span>{v.text}</span>
-            </button>
-          ) : (
-            <p key={v.id}>
-              <b>{v.name}</b>
-              <span>{v.text}</span>
-            </p>
-          ),
-        )}
-      </div>
+      <Looks label="What happens" choices={versions} chosen={versionId} onChoose={choose} />
     </div>
   );
 }

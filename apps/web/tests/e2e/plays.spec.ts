@@ -47,7 +47,15 @@ test("play pages and start screens fit the screen without errors", async ({ page
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  for (const path of ["routes/", "routes/flood/", "positions/"]) {
+  for (const path of [
+    "routes/",
+    "routes/flood/",
+    "positions/",
+    "coverages/",
+    "coverages/cover-3/",
+    "run-game/",
+    "run-game/read-option/",
+  ]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
@@ -62,8 +70,32 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("a play page has every version in words", async ({ page }) => {
     await page.goto("routes/smash/");
-    await expect(page.getByText("The short route is open in front of him.")).toBeVisible();
-    await expect(page.getByText("The space behind him is open.")).toBeVisible();
+    await expect(page.locator(".looks").getByText("The short route is open in front of him.")).toBeVisible();
+    await expect(page.locator(".looks").getByText("The space behind him is open.")).toBeVisible();
     await expect(page.locator(".player")).toBeHidden();
   });
+});
+
+test("a player in a play opens the same popup as in Formations", async ({ page }) => {
+  await page.goto("routes/smash/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Slot receiver" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Slot receiver");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("link", { name: "Cover 2", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cover 2");
+});
+
+test("on a phone, the choices, the field, and Play fit on one screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("run-game/power/");
+  await page.waitForLoadState("networkidle");
+  const choices = (await page.locator(".looks").boundingBox())!;
+  const field = (await page.locator(".field").boundingBox())!;
+  const player = (await page.locator(".player").boundingBox())!;
+  const bar = (await page.locator(".tabbar").boundingBox())!;
+  expect(choices.y).toBeLessThan(field.y);
+  expect(player.y + player.height).toBeLessThanOrEqual(bar.y);
 });

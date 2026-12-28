@@ -4,6 +4,7 @@ import {
   NO_OPPONENT,
   ROLES,
   against,
+  findLesson,
   formationById,
   hasLine,
   isOffense,
@@ -92,6 +93,19 @@ function Legend({ formation: f }: { formation: Formation }) {
       })}
     </div>
   );
+}
+
+/** Topics that show what happens after the snap from this formation. */
+function related(f: Formation): [string, View][] {
+  if (f.side === "special") return [];
+  if (f.side === "offense")
+    return [
+      ["See routes and passing concepts", { kind: "topic", id: "routes" }],
+      ["See running plays", { kind: "topic", id: "run-game" }],
+    ];
+  return findLesson("coverages", f.id)
+    ? [[`Watch ${f.name} in motion`, { kind: "lesson", topic: "coverages", id: f.id }]]
+    : [["See coverages and blitzes", { kind: "topic", id: "coverages" }]];
 }
 
 /** The same letter can mean different jobs, so spell out each one. It also works without JavaScript. */
@@ -373,6 +387,13 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
               </div>
             ))}
           </div>
+          {related(formation).map(([text, view]) => (
+            <p key={text}>
+              <a className="next" href={viewHref(view)}>
+                {text}
+              </a>
+            </p>
+          ))}
           <Letters formation={formation} />
           {hasLine(formation) && (
             <details className="letters">

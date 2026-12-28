@@ -48,6 +48,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         .needs-js {
           display: none !important;
         }
+        /* Every version of a play stays on the page. */
+        .looks span {
+          display: block !important;
+        }
         #list {
           display: block !important;
         }

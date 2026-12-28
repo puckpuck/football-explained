@@ -20,7 +20,8 @@ const topics = TOPICS.filter((t) => t.live && t.tab).map((t) => {
 });
 const formations = viewHref({ kind: "topic", id: "formations" });
 const tabs = [
-  { name: "Home", link: home, icon: HOME, current: path === home },
+  // The other topics start from Home, so its tab stays marked there.
+  { name: "Home", link: home, icon: HOME, current: !topics.some((t) => t.current) },
   ...topics,
   // Inside Formations, this link must not reload the page or lose the reader's place.
   {

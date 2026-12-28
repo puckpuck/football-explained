@@ -752,3 +752,24 @@ export const POSITIONS: Position[] = [
 ];
 
 export const positionById: Record<string, Position> = Object.fromEntries(POSITIONS.map((p) => [p.id, p]));
+
+/** The topic that shows a position at work, by position id. */
+export const POSITION_TOPICS: Record<string, string> = {
+  quarterback: "routes",
+  "wide-receiver": "routes",
+  "tight-end": "routes",
+  "running-back": "run-game",
+  fullback: "run-game",
+  center: "run-game",
+  guard: "run-game",
+  tackle: "run-game",
+  "nose-tackle": "run-game",
+  "defensive-tackle": "run-game",
+  "defensive-end": "coverages",
+  "edge-rusher": "coverages",
+  linebacker: "coverages",
+  cornerback: "coverages",
+  "slot-corner": "coverages",
+  "free-safety": "coverages",
+  "strong-safety": "coverages",
+};

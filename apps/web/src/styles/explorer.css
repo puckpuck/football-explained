@@ -622,3 +622,11 @@ th {
     transition: none;
   }
 }
+@media (max-width: 860px) {
+  #info a.next,
+  #pop a.next {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
