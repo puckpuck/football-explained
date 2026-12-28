@@ -1,11 +1,13 @@
 ---
 import "../../styles/explorer.css";
 import "../../styles/guide.css";
+import "../../styles/positions.css";
 import "../../styles/penalties.css";
 import {
   PENALTIES,
   PENALTY_GUIDES,
   RULES_SEASON,
+  foulSceneById,
   penaltyExample,
   signalById,
   termMarker,
@@ -13,6 +15,7 @@ import {
 import Cites from "../../components/Cites";
 import FlagExplorer from "../../components/FlagExplorer";
 import GuideEnd from "../../components/GuideEnd.astro";
+import FoulDiagram from "../../components/FoulDiagram";
 import GuidePage from "../../components/GuidePage";
 import GuideTabs from "../../components/GuideTabs.astro";
 import SignalDrawing from "../../components/SignalDrawing";
@@ -27,6 +30,7 @@ export const getStaticPaths = () => [
   ...PENALTY_GUIDES.map((guide) => ({ params: { id: guide.id }, props: { guide, penalty: undefined } })),
 ];
 const { penalty: p, guide } = Astro.props;
+const scene = p && foulSceneById[p.id];
 const example = p && penaltyExample(p);
 const title = p ? `${p.name} penalty explained` : guide!.name;
 const description = p
@@ -86,7 +90,8 @@ const also = [{ id: "basics", name: "Basics" }];
               </p>
             </div>
           </div>
-          <div class:list={["foul-show", { alone: !example }]}>
+          <div class:list={["foul-show", { alone: !example, drawn: scene }]}>
+            {scene && <FoulDiagram scene={scene} />}
             {p.signals && (
               <ul class="poses" aria-label="The referee's signal">
                 {p.signals.map((id, i) => (

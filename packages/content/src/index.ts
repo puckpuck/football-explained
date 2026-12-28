@@ -4,6 +4,7 @@ export * from "./drive";
 export * from "./endgame";
 export * from "./flagCalls";
 export * from "./formations";
+export * from "./foulScenes";
 export * from "./guides";
 export * from "./lineRules";
 export * from "./penalties";
