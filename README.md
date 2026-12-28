@@ -1,0 +1,15 @@
+# Football Explained
+
+A free, interactive guide to how NFL football works, for people who know the basics and want to understand
+what they're watching. It is a static site built with Astro and React.
+
+```sh
+pnpm install
+pnpm exec playwright install chromium
+pnpm dev      # local site
+pnpm verify   # format, types, unit tests, build, and browser tests
+```
+
+See [the plan](docs/plan.md) for what comes next and [the data notes](docs/data.md) for team and player data.
+
+This project is not affiliated with or endorsed by the NFL or its teams.
