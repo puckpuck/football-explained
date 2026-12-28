@@ -212,13 +212,33 @@ select:hover {
 .home h2 {
   margin-top: 3rem;
 }
+.glossary h2 {
+  margin: 2rem 0 0.6rem;
+}
+dl.terms {
+  margin: 0;
+  columns: 3 280px;
+  column-gap: 2.2rem;
+}
+dl.terms div {
+  padding-bottom: 0.7rem;
+  break-inside: avoid;
+  scroll-margin-top: 1rem;
+}
+dl.terms dt {
+  font-weight: 600;
+}
+dl.terms dd {
+  margin: 0;
+  color: var(--text-soft);
+}
 .tabbar,
 .phone {
   display: none;
 }
 /* Phones: the page works like an app, with a tab bar at the bottom. Keep this width the same as in
    gestures.ts and explorer.css. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
   :root {
     --tabbar: calc(56px + env(safe-area-inset-bottom));
     --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -300,5 +320,46 @@ select:hover {
 @media (max-width: 560px) {
   .home {
     padding: 2rem 1rem;
+  }
+}
+/* A phone on its side: the tabs move to the left edge, and the page header leaves only its theme button. */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --tabbar: 0px;
+    --rail: calc(68px + env(safe-area-inset-left));
+    --side: max(1rem, env(safe-area-inset-right));
+  }
+  body {
+    padding-left: var(--rail);
+  }
+  .tabbar {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    width: var(--rail);
+    height: auto;
+    padding: env(safe-area-inset-top) 0 50px env(safe-area-inset-left);
+    border-width: 0 1px 0 0;
+  }
+  .tabbar a {
+    font-size: 0.7rem;
+  }
+  .tabbar svg {
+    width: 20px;
+    height: 20px;
+  }
+  .site {
+    position: fixed;
+    inset: auto auto 0 env(safe-area-inset-left);
+    z-index: 21;
+    justify-content: center;
+    width: 68px;
+    height: 50px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .brand {
+    display: none;
   }
 }

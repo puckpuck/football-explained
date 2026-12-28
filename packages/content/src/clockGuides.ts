@@ -95,7 +95,7 @@ export const CLOCK_GUIDES: Guide[] = [
         heading: "What you see",
         text: [
           "The team that is ahead stands close together around the quarterback. He takes the snap and drops to one knee. The play is over at once, and the clock keeps running.",
-          "Each kneel loses a yard or two. In return, nobody can force a fumble. This is called the victory formation.",
+          "Each kneel loses a yard or two. In return, a fumble is very unlikely. This is called the victory formation.",
         ],
         rules: ["7-2-1"],
       },
@@ -178,7 +178,7 @@ export const CLOCK_GUIDES: Guide[] = [
         points: [
           "Distance. One yard is much easier than eight.",
           "Field position. A failed try gives the other team the ball right there.",
-          "Score and time. A team that is behind late must go for it.",
+          "Score and time. A team that is behind late often has to go for it.",
           "The kicker. A field goal is about 17 or 18 yards longer than the distance to the goal line.",
         ],
       },

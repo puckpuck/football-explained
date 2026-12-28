@@ -30,6 +30,7 @@ const description = p
   ? `${p.what} Cost: ${p.cost}.`
   : `${guide!.summary} NFL rules explained in plain language.`;
 const by = p && { either: "Either team" }[p.by as "either"];
+const place = (yard: number) => spotName(yard).replace(/^own /, "Blue's own ");
 const also = [{ id: "basics", name: "Basics" }];
 ---
 
@@ -51,17 +52,21 @@ const also = [{ id: "basics", name: "Basics" }];
           <div class="title">
             <div class="name">
               <h1>{p.name}</h1>
-              <p class="muted">{p.cost}</p>
+              <p class="what">{p.what}</p>
             </div>
           </div>
-          <div class:list={["show", { alone: !example }]}>
+          <div class:list={["foul-show", { alone: !example }]}>
             {p.signals && (
               <ul class="poses" aria-label="The referee's signal">
-                {p.signals.map((id) => (
+                {p.signals.map((id, i) => (
                   <li>
                     <a href={viewHref({ kind: "signal", id })}>
                       <SignalDrawing id={id} />
-                      <span>{signalById[id].name}</span>
+                      <span>
+                        {i
+                          ? `Then ${signalById[id].name[0].toLowerCase()}${signalById[id].name.slice(1)}`
+                          : signalById[id].name}
+                      </span>
                     </a>
                   </li>
                 ))}
@@ -71,14 +76,13 @@ const also = [{ id: "basics", name: "Basics" }];
           </div>
         </div>
         <aside id="info" aria-label="About this foul" tabindex="0">
-          <p id="sum">{p.what}</p>
           <div class="facts">
             <div>
               <h2>What it costs</h2>
               <p>
                 {p.cost}.{" "}
                 {example &&
-                  `For example, ${downLabel(example.before)} at ${spotName(example.before.yard)} becomes ${downLabel(example.after)} at ${spotName(example.after.yard)}.`}
+                  `For example, ${downLabel(example.before)} at ${place(example.before.yard)} becomes ${downLabel(example.after)} at ${place(example.after.yard)}.`}
                 {by && " This example is a foul by the defense. If the offense does it, the ball moves back."}
               </p>
             </div>

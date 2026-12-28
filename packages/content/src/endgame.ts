@@ -9,8 +9,8 @@ export const CATCH = 6;
 export const LINE_UP = 15;
 /** A kick is this much longer than the distance to the goal line. */
 export const KICK_EXTRA = 18;
-/** The coach sends the kicker out after this many passes. */
-export const MAX_PASSES = 2;
+/** The example stops offering passes after this many. */
+export const MAX_PASSES = 3;
 /** A team that waits calls its timeout with this many seconds left. */
 export const LAST_MOMENT = 3;
 
@@ -102,12 +102,26 @@ export function choicesFor(s: Endgame): Choice[] {
   if (s.end) return [];
   const passes: ChoiceId[] = s.passes < MAX_PASSES ? ["middle", "sideline"] : [];
   if (s.hurrying) return passes.map((id) => CHOICES[id]);
-  if (!s.running) return [...passes, "kick" as const].map((id) => CHOICES[id]);
+  if (!s.running) return [...(s.seconds > CATCH ? passes : []), "kick" as const].map((id) => CHOICES[id]);
   const ids: ChoiceId[] = ["spike"];
   if (s.timeouts > 0) ids.unshift("timeout");
   if (passes.length) ids.push("hurry");
   if (s.timeouts > 0 && s.seconds > LAST_MOMENT) ids.push("wait");
   return ids.map((id) => CHOICES[id]);
+}
+
+/** Why the reader can only kick. Null when there is something else to choose. */
+export function whyOnlyKick(s: Endgame): string | null {
+  if (
+    s.running ||
+    choicesFor(s)
+      .map((c) => c.id)
+      .join() !== "kick"
+  )
+    return null;
+  return s.seconds <= CATCH
+    ? `Only the kick is left. A throw takes about ${CATCH} seconds, and the clock shows ${clockText(s.seconds)}.`
+    : `Only the kick is left, because this example stops at ${MAX_PASSES} passes. With ${clockText(s.seconds)} left, a real team would often throw for the end zone first. A touchdown wins.`;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -157,9 +171,12 @@ function apply(s: Endgame, id: ChoiceId): Omit<EndgameStep, "choice" | "before">
       };
     case "wait":
       return {
-        after: { ...s, running: false, timeouts: s.timeouts - 1, seconds: LAST_MOMENT, passes: MAX_PASSES },
+        after: { ...s, running: false, timeouts: s.timeouts - 1, seconds: LAST_MOMENT },
         math: minus(s.seconds, s.seconds - LAST_MOMENT),
-        text: "If Gold wants time to answer, it must spend a timeout of its own. Now there is time for one play.",
+        text:
+          s.passes === 1
+            ? "There was time for another throw, which would have made the kick shorter. Now there is time for one play."
+            : "If Gold wants time to answer, it must spend a timeout of its own. Now there is time for one play.",
       };
     case "spike":
     case "hurry": {
@@ -226,7 +243,7 @@ export function endgameSummary(s: Endgame): { title: string; text: string[] } {
         : "This is the longest kick you could choose. You had time to get closer.",
       s.seconds <= LAST_MOMENT
         ? "If it is good, the game is tied and Gold has almost no time to answer."
-        : `If it is good, the game is tied. Gold then gets the ball with almost ${plural(s.seconds, "second")} to answer.`,
+        : `If it is good, the game is tied. Gold then gets the ball with less than ${plural(s.seconds, "second")} to answer, because the kick takes a few.`,
       s.timeouts
         ? "You still have your timeout. It is worth nothing after the game."
         : "You used your timeout, so it did its job.",
@@ -256,3 +273,6 @@ export function endgameFigure(steps: EndgameStep[]): FieldFigure {
     crop: [48, 110],
   };
 }
+
+/** One good way to play it: a short kick, with almost no time left for Gold. */
+export const GOOD_WAY: ChoiceId[] = ["middle", "hurry", "middle", "wait", "kick"];

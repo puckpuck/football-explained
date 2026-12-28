@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ENDGAME_SCORE,
   ENDGAME_START,
+  GOOD_WAY,
   choicesFor,
   clockText,
   downText,
@@ -10,12 +11,13 @@ import {
   kickLength,
   pathToView,
   playEndgame,
+  whyOnlyKick,
 } from "@football/content";
 import { sitePath, viewHref } from "../lib/url";
 import WholeField from "./WholeField";
 
 /** One good way to play it, for a reader without JavaScript. */
-const EXAMPLE = playEndgame(["middle", "timeout", "sideline", "kick"]);
+const EXAMPLE = playEndgame(GOOD_WAY);
 
 /** The end of a game. The reader makes each choice and sees what it does to the clock. */
 export default function EndgameExplorer({ children }: { children?: ReactNode }) {
@@ -25,6 +27,7 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
   const last = steps.at(-1);
   const state = last?.after ?? ENDGAME_START;
   const summary = state.end && endgameSummary(state);
+  const onlyKick = whyOnlyKick(state);
   const heading = useRef<HTMLHeadingElement>(null);
   const chosen = useRef(false);
 
@@ -50,7 +53,10 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
 
   // The button that was pressed is gone, so move the focus to the result.
   useEffect(() => {
-    if (chosen.current) heading.current?.focus({ preventScroll: true });
+    if (!chosen.current) return;
+    heading.current?.focus({ preventScroll: true });
+    // On a phone the scoreboard can be off the screen. Bring the new time back.
+    window.scrollTo({ top: 0 });
   }, [ids]);
 
   return (
@@ -111,12 +117,16 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
                 <p>{last.text}</p>
               </>
             ) : (
-              <p>
-                A field goal ties the game. From here it is {100 - state.yard} + 18 = {kickLength(state)}{" "}
-                yards, which is very long. Get closer before time runs out.
-              </p>
+              <>
+                <p>
+                  A field goal ties the game, and a touchdown wins it. A kick from here is {100 - state.yard}{" "}
+                  + 18 = {kickLength(state)} yards, which is very long. Get closer first.
+                </p>
+                <p>Every pass is caught in this example. A real one can fall incomplete or be intercepted.</p>
+              </>
             )}
           </div>
+          {onlyKick && <p>{onlyKick}</p>}
           {summary ? (
             <div className="outcome">
               <h3>{summary.title}</h3>
@@ -162,17 +172,16 @@ export default function EndgameExplorer({ children }: { children?: ReactNode }) 
           <div className="no-js">
             <h3>One good way</h3>
             <ol className="log">
-              {EXAMPLE.map((s) => (
-                <li key={s.choice.id}>
+              {EXAMPLE.map((s, i) => (
+                <li key={i}>
                   <b>{s.choice.name}</b> {s.math}. {s.text}
                 </li>
               ))}
             </ol>
           </div>
           <p className="note">
-            This example is made up. Every pass is caught here, which never happens in a real game. The times
-            are rounded: 6 seconds for a catch, and 15 to line up again. A kick is 17 or 18 yards longer than
-            the distance to the goal line, and this page uses 18.
+            This example is made up. The times are rounded: 6 seconds for a catch, and 15 to line up again. A
+            kick is 17 or 18 yards longer than the distance to the goal line, and this page uses 18.
           </p>
         </aside>
       </div>

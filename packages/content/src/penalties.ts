@@ -619,7 +619,7 @@ export function penaltyExample(
     before,
     after,
     figure: {
-      alt: `${downLabel(before)} at ${spotName(before.yard)}. After the penalty it is ${downLabel(after)} at ${spotName(after.yard)}.`,
+      alt: `The ball moves from ${spotName(before.yard)} to ${spotName(after.yard)}. ${downLabel(before)} becomes ${downLabel(after)}.`,
       marks: [
         {
           type: "band",

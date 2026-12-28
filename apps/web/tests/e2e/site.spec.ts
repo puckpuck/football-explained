@@ -119,3 +119,19 @@ test("the popup works by keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("11 personnel");
 });
+
+test("the header has room for eight topics at 1024px", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("");
+  const height = await page.locator(".site nav").evaluate((nav) => {
+    for (const name of ["Penalties", "Clock"]) {
+      if (nav.textContent!.includes(name)) continue;
+      const link = nav.lastElementChild!.cloneNode() as Element;
+      link.textContent = name;
+      nav.append(link);
+    }
+    return nav.getBoundingClientRect().height;
+  });
+  expect(height).toBeLessThan(50);
+});

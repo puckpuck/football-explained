@@ -18,6 +18,20 @@ test("the reader's choices change the clock, and the address keeps them", async 
   await expect(page.getByRole("button", { name: /Kick the field goal/ })).toBeVisible();
 });
 
+test("a small phone shows the clock after each choice, and says why only a kick is left", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("clock/");
+  await page.waitForLoadState("networkidle");
+  for (const name of [/over the middle/, /Hurry/, /over the middle/, /Let the clock run/]) {
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator(".bug")).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.getByText(/Only the kick is left/)).toBeVisible();
+});
+
 test("the clock topic is one step from home and from the basics", async ({ page }) => {
   await page.goto("");
   await page.getByRole("main").getByRole("link", { name: "Clock and game management" }).click();
@@ -69,6 +83,6 @@ test.describe("without JavaScript", () => {
   test("the page shows one worked example", async ({ page }) => {
     await page.goto("clock/");
     await expect(page.getByRole("heading", { name: "One good way" })).toBeVisible();
-    await expect(page.getByText("22 + 18 = 40 yards")).toBeVisible();
+    await expect(page.getByText("16 + 18 = 34 yards")).toBeVisible();
   });
 });

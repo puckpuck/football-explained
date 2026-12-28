@@ -106,5 +106,8 @@ exports[`never changes a published id 2`] = `
   "edge-rusher",
   "pocket",
   "motion",
+  "flat",
+  "read",
+  "pull",
 ]
 `;

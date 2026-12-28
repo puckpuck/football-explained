@@ -1,12 +1,6 @@
 ---
-import {
-  DEFENSE_PACKAGES,
-  FORMATION_SOURCES,
-  OFFENSE_PERSONNEL,
-  PERSONNEL_SEASON,
-  TERMS,
-} from "@football/content";
-import { formationHref } from "../lib/url";
+import { DEFENSE_PACKAGES, FORMATION_SOURCES, OFFENSE_PERSONNEL, PERSONNEL_SEASON } from "@football/content";
+import { formationHref, viewHref } from "../lib/url";
 
 const percent = (share?: number) => (share === undefined ? "-" : `${share.toFixed(1)}%`);
 ---
@@ -74,15 +68,10 @@ const percent = (share?: number) => (share === undefined ? "-" : `${share.toFixe
   </section>
 
   <section id="terms">
-    <h2>Terms</h2>
-    <dl class="terms">
-      {TERMS.map(({ id, term, meaning }) => (
-        <>
-          <dt id={`term-${id}`}>{term}</dt>
-          <dd>{meaning}</dd>
-        </>
-      ))}
-    </dl>
+    <h2>Terms and drawings</h2>
+    <p class="skip">
+      <a href={viewHref({ kind: "terms" })}>See every term in plain words</a>
+    </p>
     <p class="note">
       The dashed yellow line on a diagram marks the center's waist. Players whose marker crosses it are on the
       line of scrimmage. Diagrams are schematic. Spacing is widened between linemen and compressed near the
