@@ -15,6 +15,7 @@ import type { Box, Shape } from "./shapes";
 
 /** Yards per second. */
 const RUN = 6.5,
+  LINE = 5.6,
   DROP = 5;
 /** Seconds the pass rush takes to arrive, and pass blockers take to set. */
 const RUSH = 3.2,
@@ -65,6 +66,10 @@ function along(points: Point[], speed: number): Mover {
     return points[points.length - 1];
   };
 }
+const delayed =
+  (mover: Mover, wait = 0): Mover =>
+  (time) =>
+    mover(time - wait);
 const within = (points: Point[], seconds: number): Mover =>
   along(points, Math.max(0.01, lengthOf(points)) / seconds);
 
@@ -85,9 +90,7 @@ export function buildMotion(version: Version): Motion {
     const from: Point = [p.x, p.y];
     let mover: Mover = () => from;
     if (own) {
-      const go = along([from, ...own], RUN);
-      const wait = version.wait?.[p.id] ?? 0;
-      mover = (time) => go(time - wait);
+      mover = delayed(along([from, ...own], p.kind === "OL" ? LINE : RUN), version.wait?.[p.id]);
       const bold = !onDefense && (!version.key.offense || version.key.offense.includes(p.id));
       drawn.push({ points: [from, ...own], bold });
     } else if (isPass && p.kind === "OL") mover = within([from, [p.x * 1.3, p.y - 2.3]], SET);
@@ -122,13 +125,14 @@ export function buildMotion(version: Version): Motion {
   const last = version.ball[version.ball.length - 1];
   const runner = isPass && last ? null : typeof last?.to === "string" ? last.to : "qb";
   const run = runner && version.paths.offense[runner];
-  const duration = run
+  let duration = run
     ? Math.max(
+        1.1, // Long enough to see a very short run stop.
         (last?.at ?? 0) + 0.5,
         (version.wait?.[runner] ?? 0) + lengthOf([start(offense, runner), ...run]) / RUN,
       ) + 0.3
-    : last
-      ? last.at + AFTER
+    : last || version.denied
+      ? (last ?? version.denied)!.at + AFTER
       : RUSH;
 
   for (const p of defense.players) {
@@ -139,15 +143,20 @@ export function buildMotion(version: Version): Motion {
     const man = defense.man?.[p.id];
     let mover: Mover;
     if (own) {
-      mover =
-        defense.rush?.includes(p.id) && isPass
+      // Blockers slow down a lineman. A blitzer from farther back runs at full speed.
+      mover = delayed(
+        defense.rush?.includes(p.id) && isPass && p.kind === "DL"
           ? within([from, ...own], RUSH * Math.min(1, lengthOf([from, ...own]) / 8))
-          : along([from, ...own], DROP);
+          : along([from, ...own], DROP),
+        version.wait?.[p.id],
+      );
       if (isKey || onDefense) drawn.push({ points: [from, ...own], bold: onDefense });
     } else if (!isPass) mover = onRun(from, ends, ball, duration);
     else if (defense.rush?.includes(p.id) || (p.kind === "DL" && !zone)) {
       mover = (time) => {
-        const goal = passer(99);
+        // When the quarterback runs, the rushers still aim at the place where he set up.
+        const end = passer(99);
+        const goal: Point = end[1] > -3 ? [start(offense, "qb")[0], -7] : end;
         const edge = Math.abs(p.x) > 4;
         // An end goes around his blocker, and a tackle is stopped in front of him.
         if (!edge && p.kind === "DL") return within([from, [p.x * 0.9, -2.2]], RUSH / 2)(time);
@@ -175,6 +184,25 @@ export function buildMotion(version: Version): Motion {
     } else mover = () => from;
     movers[`1:${p.id}`] = mover;
   }
+
+  // A defender breaks up the pass: the ball reaches his hand, then falls beside him.
+  if (version.denied?.result === "broken up") {
+    const { to, at } = version.denied;
+    const target = movers[`0:${to}`](at);
+    const hand = defense.players
+      .map((p) => movers[`1:${p.id}`](at))
+      .reduce((a, b) => (distance(b, target) < distance(a, target) ? b : a));
+    const hit = between(target, hand, 0.6);
+    const side = Math.sign(hand[0] - target[0]) || 1;
+    stops.push({ mover: () => hit, at }, { mover: () => [hit[0] + side * 1.6, hit[1] - 1.6], at: at + 0.4 });
+  }
+  // Without a throw, the play ends when a rusher reaches the quarterback.
+  if (isPass && !run && !last && !version.denied)
+    for (let time = 1; time < RUSH; time += 0.05)
+      if (defense.players.some((p) => distance(movers[`1:${p.id}`](time), passer(time)) < 1.6)) {
+        duration = time + 0.3;
+        break;
+      }
 
   const shown = (f: Formation, ids?: string[]) =>
     ids ? { ...f, players: f.players.filter((p) => ids.includes(p.id)) } : f;

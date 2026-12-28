@@ -292,3 +292,9 @@
     animation: none;
   }
 }
+@media (max-width: 400px) {
+  .bug div:not(.blue, .gold) dd {
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+  }
+}

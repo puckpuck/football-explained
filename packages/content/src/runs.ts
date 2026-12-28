@@ -13,6 +13,8 @@ interface Stop {
   text: string;
   runner: Point[];
   defense: Paths;
+  /** Blockers who do something else when the defense wins. */
+  offense?: Paths;
 }
 interface Run {
   id: string;
@@ -24,7 +26,9 @@ interface Run {
   how: string;
   /** Seconds after the snap when the runner gets the ball. */
   handoff: number;
-  /** Changes to the paths from the research file. */
+  /** Defenders to point out when the play works. */
+  show?: string[];
+  /** Changes to the paths from the research file, so that each blocker can reach his man. */
   paths?: Paths;
   /** Where defenders go in both versions, when they do not chase the ball. */
   defense?: Paths;
@@ -52,17 +56,35 @@ const LIST: Run[] = [
     sum: "The linemen all step the same way and block whoever is in their area. The runner starts inside and picks the opening.",
     how: "Two blockers start on one defender, then one of them moves up to a linebacker. The runner takes the space that opens.",
     handoff: 0.45,
-    key: ["lg", "rt"],
+    key: ["lg", "rg"],
+    paths: {
+      lg: [
+        [-1.9, 0.2],
+        [-4.45, 3.9],
+      ],
+      rg: [
+        [2.2, 0.2],
+        [0, 3.9],
+      ],
+      rt: [[2.8, 0.4]],
+      rb: [
+        [1.2, -5],
+        [1.6, -1.5],
+        [1.6, 3],
+        [2.2, 8],
+      ],
+    },
     stop: {
-      text: "The linemen hold their gaps, and Mike runs into the hole before a blocker reaches him.",
+      text: "The linemen hold their gaps, so no blocker can leave to reach Mike. He runs into the hole and makes the tackle.",
       runner: [
         [1.2, -5],
         [1.6, -1.6],
-        [1.6, -0.2],
+        [1.6, -0.4],
       ],
-      defense: { m: [[1.6, 1.8]], "dt-right": [[2.9, 0.9]] },
+      defense: { m: [[1.5, 1]], "dt-right": [[3.3, 1.5]] },
+      offense: { rg: [[2.5, -0.2]], rt: [[3.6, 0]] },
     },
-    why: "It works against many fronts, because the blockers have areas and not fixed men.",
+    why: "It works no matter how the defense lines up, because the blockers have areas and not fixed men.",
     watch: "Watch the runner's feet. He takes a few patient steps, then makes one cut.",
     cites: cite("sum", "wiki-zone-blocking").concat(cite("versions", "wiki-zone-blocking")),
   },
@@ -75,7 +97,7 @@ const LIST: Run[] = [
     sum: "Every blocker steps wide to get outside his man. The runner heads for the edge, then cuts up where a space opens.",
     how: "The defense has to run sideways. The runner turns up the field when a gap opens.",
     handoff: 0.4,
-    // Wide enough to miss the tight end's block.
+    key: ["rg", "rt", "y"],
     paths: {
       rb: [
         [3, -6],
@@ -88,16 +110,26 @@ const LIST: Run[] = [
         [10.6, 0],
         [10.8, 5],
       ],
+      rt: [
+        [4.6, -0.4],
+        [5.1, 3.9],
+      ],
     },
-    key: ["rg", "rt", "y"],
     stop: {
-      text: "The end stays wide, so the runner can't get outside. The others run him down from behind.",
+      text: "The end stays wide, so the runner can't get outside. Sam fills the space inside the end and makes the tackle.",
       runner: [
         [3, -6],
         [6.4, -3.2],
         [7.2, -1.8],
       ],
-      defense: { "de-right": [[8.4, 0.2]], s: [[7.6, 1.2]], m: [[5.2, 1.6]] },
+      defense: { "de-right": [[8.7, -0.8]], s: [[7.3, -0.4]], m: [[5.2, 1.6]] },
+      offense: {
+        y: [[6.1, -0.5]],
+        fb: [
+          [4, -3],
+          [9.6, -2.2],
+        ],
+      },
     },
     why: "It stretches the defense from side to side until someone is out of place.",
     watch: "All five linemen run the same way at the snap, like dancers in a line.",
@@ -110,8 +142,35 @@ const LIST: Run[] = [
     offense: I,
     sum: "Blockers on the right push inward. The left guard leaves his spot and leads the runner through the hole. That move is called a pull.",
     how: "The fullback blocks the end toward the sideline. The guard goes inside that block and up to Mike.",
-    handoff: 0.36,
+    handoff: 0.85,
+    wait: { rb: 0.5 },
+    defense: { w: [[-1.2, 5.2]] },
     key: ["lg", "fb"],
+    paths: {
+      rb: [
+        [1, -5.5],
+        [4.4, -2],
+        [4.3, 3],
+        [4.4, 8],
+      ],
+      lg: [
+        [-1.05, -3],
+        [2.55, -2.8],
+        [4.3, -0.6],
+        [4, 2.4],
+        [1.6, 4.2],
+      ],
+      rg: [
+        [1.9, 0.2],
+        [-0.6, 3.6],
+      ],
+      rt: [[3, 0.4]],
+      y: [[5.7, 3.9]],
+      fb: [
+        [3, -3.5],
+        [6.4, 0.2],
+      ],
+    },
     stop: {
       text: "The end squeezes in and makes the hole small. Sam fills what is left.",
       runner: [
@@ -119,7 +178,19 @@ const LIST: Run[] = [
         [4.2, -2.6],
         [4.7, -1.2],
       ],
-      defense: { "de-right": [[6, -0.4]], s: [[4.9, 1]], m: [[3.4, 1.6]] },
+      defense: { "de-right": [[6, -0.6]], s: [[4.9, 0.1]], m: [[3.4, 1.6]] },
+      offense: {
+        fb: [
+          [3, -3.5],
+          [7.1, -1.4],
+        ],
+        y: [[6.1, 1.3]],
+        lg: [
+          [-1.05, -3],
+          [2.55, -2.8],
+          [3.5, -2],
+        ],
+      },
     },
     why: "It brings an extra blocker to one place, so the offense has more players there.",
     watch: "Look for a guard who runs behind the line. The runner follows him.",
@@ -133,10 +204,45 @@ const LIST: Run[] = [
     offense: I,
     sum: "The runner steps left, then goes right. The left guard and left tackle both pull to lead him.",
     how: "The first step fools the linebackers. The guard blocks the end, and the tackle leads up the field.",
-    handoff: 0.6,
+    handoff: 1.2,
+    wait: { rb: 0.6, fb: 0.35 },
+    defense: {
+      w: [[-1.2, 5.2]],
+      m: [
+        [-0.6, 4.8],
+        [1.2, 5.9],
+      ],
+    },
     key: ["lg", "lt"],
+    paths: {
+      rb: [
+        [-1.5, -7],
+        [1, -5],
+        [4.3, -2],
+        [4.3, 3],
+        [4.5, 8],
+      ],
+      lt: [
+        [-3.5, -3.6],
+        [2, -3.2],
+        [4.3, -0.6],
+        [4, 2.4],
+        [1.6, 4.2],
+      ],
+      lg: [
+        [-1.05, -3],
+        [4.05, -2.6],
+        [6.4, 0.2],
+      ],
+      rg: [
+        [1.9, 0.2],
+        [-0.6, 3.6],
+      ],
+      rt: [[3, 0.4]],
+      y: [[5.7, 3.9]],
+    },
     stop: {
-      text: "The linebackers wait and watch the two linemen who pull, not the runner's first step.",
+      text: "Mike and Sam watch the two linemen who pull, not the runner's first step. The left end gets past his blocker and chases the runner from behind.",
       runner: [
         [-1.5, -7],
         [1, -5],
@@ -144,12 +250,30 @@ const LIST: Run[] = [
         [4.4, -1],
       ],
       defense: {
-        m: [[4.4, 1.4]],
-        s: [[6, 1.6]],
+        m: [[4.3, 0.4]],
+        s: [[5.9, 0.6]],
         "de-left": [
           [-3.4, -2.6],
           [1.4, -3.4],
+          [3.3, -1.7],
         ],
+      },
+      offense: {
+        lt: [
+          [-3.5, -3.6],
+          [2, -3.2],
+          [3.1, -0.3],
+        ],
+        lg: [
+          [-1.05, -3],
+          [4.05, -2.6],
+          [6.8, -0.8],
+        ],
+        fb: [
+          [-2.2, -3],
+          [-6, 1],
+        ],
+        y: [[6.2, 2.2]],
       },
     },
     why: "Linebackers who follow the first step are going the wrong way when the run comes back.",
@@ -162,16 +286,48 @@ const LIST: Run[] = [
     group: GAP,
     offense: I,
     sum: "The offense lets a defensive tackle come through. Then a guard from the other side blocks him from the side.",
-    how: "Nobody blocks the right tackle at first. The left guard arrives and pushes him out of the way.",
-    handoff: 0.4,
+    how: "Nobody blocks the right tackle, so he comes through the line. The left guard hits him from the side and pushes him out of the way.",
+    handoff: 0.55,
+    wait: { rb: 0.15, "dt-right": 0.1 },
+    defense: {
+      "dt-right": [
+        [2.4, -1.3],
+        [4.3, -0.6],
+      ],
+    },
+    show: ["dt-right"],
     key: ["lg"],
+    paths: {
+      lg: [
+        [-0.6, -2.8],
+        [1.2, -2.2],
+        [2.8, -1.2],
+      ],
+      rg: [
+        [2.05, 1],
+        [1, 3.9],
+      ],
+      rb: [
+        [0.4, -5],
+        [1.6, -1],
+        [2, 4],
+        [2.2, 9],
+      ],
+    },
     stop: {
       text: "The tackle notices that nobody blocks him, so he stops and closes the hole.",
       runner: [
         [0.4, -5],
         [1.2, -2.6],
       ],
-      defense: { "dt-right": [[1.7, -0.6]], m: [[0.9, 1.4]] },
+      defense: { "dt-right": [[1.7, -1.4]], m: [[0.7, 0.2]] },
+      offense: {
+        lg: [[-0.4, -2.9]],
+        rg: [
+          [2.05, 1],
+          [2.6, 3],
+        ],
+      },
     },
     why: "It uses a defender's own speed against him. The harder he charges, the better it works.",
     watch: "A defensive tackle comes free, then disappears from the side of the picture.",
@@ -186,6 +342,19 @@ const LIST: Run[] = [
     how: "The tight end holds the end inside. The guards run in front of the runner and block the first defenders they meet.",
     handoff: 0.6,
     key: ["lg", "rg", "y"],
+    paths: {
+      lg: [
+        [-1.05, -3],
+        [5, -3],
+        [8.6, -0.6],
+        [7.6, 3.6],
+      ],
+      fb: [
+        [1.2, -3.6],
+        [0.8, 0],
+        [0.6, 3.9],
+      ],
+    },
     stop: {
       text: "The strong safety comes up outside and turns the runner back in. The linebackers are waiting.",
       runner: [
@@ -196,10 +365,21 @@ const LIST: Run[] = [
       defense: {
         ss: [
           [11.8, 1],
-          [11.6, -0.6],
+          [11.3, -1.4],
         ],
-        s: [[9.6, 0.2]],
+        s: [[9.8, -0.8]],
         m: [[7.4, 1.4]],
+      },
+      offense: {
+        lg: [
+          [-1.05, -3],
+          [5, -3],
+          [7.4, -1.2],
+        ],
+        rg: [
+          [3.05, -3],
+          [8.2, -2],
+        ],
       },
     },
     why: "It gets a fast runner to the outside with blockers in front of him.",
@@ -233,14 +413,32 @@ const LIST: Run[] = [
       ss: [[6, 15.4]],
     },
     key: ["lt", "rt", "c"],
+    paths: {
+      c: [
+        [0, -2],
+        [0.6, 3.9],
+      ],
+      rg: [
+        [2.25, -2.5],
+        [2.6, 0],
+      ],
+      rb: [
+        [1.2, -6],
+        [0.9, -3],
+        [1.5, 1],
+        [2.2, 5],
+        [2.4, 9],
+      ],
+    },
     stop: {
-      text: "The rushers stay in their lanes, and Mike waits instead of running back to cover a pass.",
+      text: "The two tackles stay in their lanes, and Mike waits instead of running back to cover a pass.",
       runner: [
         [1.2, -6],
         [0.8, -3],
         [0.7, -1.4],
       ],
-      defense: { m: [[0.7, 1.2]], "dt-right": [[1.9, 0]] },
+      defense: { m: [[0.5, -0.1]], "dt-right": [[2, -0.9]] },
+      offense: { c: [[-0.6, -1.5]] },
     },
     why: "Rushers who run hard at the quarterback run past the ball.",
     watch: "It is common on third down with a long way to go, when everyone expects a pass.",
@@ -256,9 +454,10 @@ const LIST: Run[] = [
     handoff: 0,
     key: ["c", "lg", "rg"],
     stop: {
-      text: "The big linemen get low and stop the push where it starts.",
-      runner: [[0.3, -1.9]],
-      defense: { "dt-left": [[-0.4, 0.4]], "dt-right": [[1.5, 0.4]], m: [[0.5, 1.6]] },
+      text: "The defensive tackles get low and stop the push where it starts. Mike fills the gap.",
+      runner: [[0.6, -1.7]],
+      defense: { "dt-left": [[-0.9, 1]], "dt-right": [[2.3, 1.1]], m: [[1, -0.3]] },
+      offense: { c: [[-0.3, -0.6]], lg: [[-1.7, -0.9]], rg: [[2.2, -0.6]] },
     },
     why: "It is over before the defense can react, and nobody has to hand the ball to anyone.",
     watch:
@@ -290,7 +489,7 @@ const simple: Lesson[] = LIST.map((r) => {
         name: "How it works",
         text: r.how,
         paths: { offense: moves, defense: r.defense },
-        key: { offense: [runner, ...r.key] },
+        key: { offense: [runner, ...r.key], defense: r.show },
         ball,
       },
       {
@@ -300,7 +499,7 @@ const simple: Lesson[] = LIST.map((r) => {
         text: r.stop.text,
         focus: "defense",
         paths: {
-          offense: { ...moves, [runner]: r.stop.runner },
+          offense: { ...moves, ...r.stop.offense, [runner]: r.stop.runner },
           defense: { ...r.defense, ...r.stop.defense },
         },
         key: { offense: [runner], defense: Object.keys(r.stop.defense) },
@@ -316,14 +515,23 @@ const simple: Lesson[] = LIST.map((r) => {
   };
 });
 
-const option = (v: Pick<Version, "id" | "name" | "text" | "paths" | "key" | "ball">): Version => ({
+const option = (v: Pick<Version, "id" | "name" | "text" | "paths" | "key" | "ball" | "wait">): Version => ({
   offense: GUN,
   defense: DEFENSE,
   type: "run",
   ...v,
 });
 
-const READ_OPTION = paths(GUN, "read-option");
+const READ_OPTION: Paths = {
+  ...paths(GUN, "read-option"),
+  c: [[0.6, 3.9]],
+  rb: [
+    [0, -5],
+    [0.7, -2],
+    [1.7, 3],
+    [2.2, 9],
+  ],
+};
 const RPO = paths(GUN, "rpo");
 
 const reads: Lesson[] = [
@@ -399,7 +607,11 @@ const reads: Lesson[] = [
         text: "The space behind him is empty. The quarterback throws the slant to H.",
         paths: {
           offense: RPO,
+          // Only Will reacts to the read. The others play the run.
           defense: {
+            m: [[1.2, 2.6]],
+            s: [[4.6, 2.6]],
+            ss: [[5, 8]],
             w: [
               [-3.4, 2],
               [-1.6, 0.9],
@@ -413,7 +625,28 @@ const reads: Lesson[] = [
         id: "give",
         name: "Will stays back",
         text: "He is in the way of the pass, and he is not stopping the run. The quarterback hands the ball off.",
-        paths: { offense: RPO, defense: { w: [[-6, 5.4]] } },
+        paths: {
+          // With a handoff, the center and right tackle can go on to the other linebackers.
+          offense: {
+            ...RPO,
+            c: [
+              [-0.5, 0.2],
+              [0.6, 3.9],
+            ],
+            rt: [
+              [4.6, 0.2],
+              [5.6, 3.9],
+            ],
+            rb: [
+              [0, -5],
+              [0.7, -2],
+              [1.7, 3],
+              [2.2, 9],
+            ],
+          },
+          defense: { w: [[-6, 5.4]] },
+        },
+        wait: { c: 0.3, rt: 0.3 },
         key: { offense: ["rb"], defense: ["w"] },
         ball: [{ to: "rb", at: 0.42 }],
       }),

@@ -177,3 +177,9 @@
     margin-top: 0.7rem;
   }
 }
+/* On a small phone, Play must stay above the tab bar. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .position .app {
+    --title: 60px;
+  }
+}

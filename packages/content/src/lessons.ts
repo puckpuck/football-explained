@@ -24,6 +24,8 @@ export interface Version {
   focus?: "defense";
   /** Draw only these players, for a lesson about one of them. */
   only?: { offense: string[]; defense: string[] };
+  /** A throw that the defense takes away. The quarterback holds the ball, or a defender breaks up the pass. */
+  denied?: { to: string; at: number; result: "held" | "broken up" };
   /** Defenders in man coverage who fall a few yards behind. */
   beaten?: string[];
   /** Seconds that a player waits before he moves. */

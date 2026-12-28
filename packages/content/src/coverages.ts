@@ -79,8 +79,8 @@ const COVER_0_RUSH: Paths = {
     [-4.4, -2.4],
   ],
   fs: [
-    [-7.4, -2.4],
-    [-4.4, -7],
+    [-6.6, -1.4],
+    [-1.4, -6.6],
   ],
   w: [
     [-1.2, 1],
@@ -156,21 +156,22 @@ const LIST: Entry[] = [
       version("nickel-4-2-5", {
         id: "rotate",
         name: "One safety comes down",
-        text: "At the snap, the strong safety runs to the flat and the free safety moves to the middle. It is now Cover 3, and the easy throw is gone.",
+        text: "At the snap, the strong safety runs to the flat and the free safety moves to the middle. It is now Cover 3, and that throw is gone.",
         paths: {
           offense: conceptPaths["curl-flat"],
           defense: {
             "cb-left": [[-13.4, 15.4]],
             "cb-right": [[13.4, 15.4]],
             fs: [[0, 15.6]],
-            ss: [[15.4, 4.6]],
+            ss: [[17.3, 3.9]],
             nb: [[-13, 6.4]],
             w: [[-4.4, 7]],
             m: [[4.4, 7]],
           },
         },
-        key: { defense: ["fs", "ss"] },
+        key: { offense: ["y"], defense: ["fs", "ss"] },
         ball: [],
+        denied: { to: "y", at: 2.9, result: "held" },
       }),
     ],
     spot: "Watch the safeties in the last second before the snap. A safety who creeps forward or starts to turn is giving it away.",
@@ -222,10 +223,19 @@ const LIST: Entry[] = [
     sum: "The one is a single safety in the deep middle. Five others play man coverage, and one linebacker is free to help.",
     versions: [
       strong("cover-1", {
-        text: "Each receiver has a defender next to him, so every throw is contested.",
-        paths: { offense: conceptPaths["curl-flat"] },
-        key: { defense: ["cb-left", "nb", "ss", "cb-right"] },
-        ball: [{ to: "x", at: 2.8 }],
+        text: "Each receiver has a defender next to him, so every throw is contested. Here the cornerback breaks up the pass to X.",
+        paths: {
+          defense: {
+            "cb-left": [
+              [-16.2, 12.6],
+              [-14.3, 12],
+            ],
+          },
+          offense: conceptPaths["curl-flat"],
+        },
+        key: { offense: ["x"], defense: ["cb-left", "nb", "ss", "cb-right"] },
+        ball: [],
+        denied: { to: "x", at: 2.8, result: "broken up" },
       }),
       weak("cover-1", {
         text: "Receivers who cross make defenders run through traffic. H gets away from the nickel back.",
@@ -257,14 +267,23 @@ const LIST: Entry[] = [
     sum: "Two safeties each take half of the deep field. Five defenders split the short area.",
     versions: [
       strong("cover-2", {
-        text: "A cornerback waits in each flat, so the quick outside throw has nowhere to go.",
-        paths: { offense: conceptPaths["curl-flat"] },
-        key: { defense: ["cb-left", "cb-right"] },
-        ball: [{ to: "h", at: 2 }],
+        text: "A cornerback waits in each flat. The quarterback wants the quick throw to H, but he has to hold the ball.",
+        paths: {
+          defense: {
+            "cb-left": [
+              [-16.2, 6],
+              [-17.3, 4],
+            ],
+          },
+          offense: conceptPaths["curl-flat"],
+        },
+        key: { offense: ["h"], defense: ["cb-left", "cb-right"] },
+        ball: [],
+        denied: { to: "h", at: 2, result: "held" },
       }),
       weak("cover-2", {
         text: "The outside receivers pull the safeties apart. Y runs into the deep middle between them.",
-        paths: { offense: POST_AND_GOS },
+        paths: { offense: POST_AND_GOS, defense: { fs: [[-9.5, 20.6]], ss: [[9.5, 20.6]] } },
         key: { defense: ["fs", "ss"] },
         ball: [{ to: "y", at: 3.3 }],
       }),
@@ -282,10 +301,11 @@ const LIST: Entry[] = [
     sum: "It is Cover 2 with one change: the middle linebacker runs back to guard the deep middle.",
     versions: [
       strong("tampa-2", {
-        text: "This is the throw that beats Cover 2. Now the middle linebacker is there.",
-        paths: { offense: POST_AND_GOS },
-        key: { defense: ["m"] },
-        ball: [{ to: "y", at: 3.3 }],
+        text: "This is the throw that beats Cover 2. Now the middle linebacker is there, and he breaks it up.",
+        paths: { defense: { m: [[0.6, 20]] }, offense: POST_AND_GOS },
+        key: { offense: ["y"], defense: ["m"] },
+        ball: [],
+        denied: { to: "y", at: 3.3, result: "broken up" },
       }),
       weak("tampa-2", {
         text: "With the middle linebacker gone, there is space between the other linebacker and the cornerback.",
@@ -315,10 +335,11 @@ const LIST: Entry[] = [
     sum: "Both cornerbacks and one safety each take a third of the deep field. Four defenders guard the short area.",
     versions: [
       strong("cover-3", {
-        text: "The deep throws outside are covered. A cornerback is behind each receiver.",
-        paths: { offense: DEEP_SHOTS },
-        key: { defense: ["cb-left", "fs", "cb-right"] },
-        ball: [{ to: "z", at: 3.3 }],
+        text: "The deep throws outside are covered. The cornerback stays behind Z and breaks up the pass.",
+        paths: { defense: { "cb-right": [[16.4, 20]] }, offense: DEEP_SHOTS },
+        key: { offense: ["z"], defense: ["cb-left", "fs", "cb-right"] },
+        ball: [],
+        denied: { to: "z", at: 3.3, result: "broken up" },
       }),
       weak("cover-3", {
         text: "Four receivers run deep against three deep defenders. The safety goes with Y, so H is open.",
@@ -344,10 +365,11 @@ const LIST: Entry[] = [
     sum: "Both cornerbacks and both safeties each take a quarter of the deep field. Three defenders guard the short area.",
     versions: [
       strong("cover-4", {
-        text: "Four receivers run deep, and four defenders are there.",
-        paths: { offense: conceptPaths["four-verticals"] },
-        key: { defense: ["cb-left", "fs", "ss", "cb-right"] },
-        ball: [{ to: "h", at: 3.3 }],
+        text: "Four receivers run deep, and four defenders are there. The quarterback has no deep throw.",
+        paths: { defense: { fs: [[-5.6, 19.4]] }, offense: conceptPaths["four-verticals"] },
+        key: { offense: ["h"], defense: ["cb-left", "fs", "ss", "cb-right"] },
+        ball: [],
+        denied: { to: "h", at: 3.3, result: "held" },
       }),
       weak("cover-4", {
         text: "Three short defenders can't reach both sidelines. H is alone in the flat.",
@@ -370,10 +392,19 @@ const LIST: Entry[] = [
     sum: "The field is split. One side plays Cover 4 and the other plays Cover 2. Four plus two is six.",
     versions: [
       strong("cover-6", {
-        text: "On the left, it is Cover 2. The cornerback stays short and takes away the flat.",
-        paths: { offense: conceptPaths["curl-flat"] },
-        key: { defense: ["cb-left", "fs"] },
-        ball: [{ to: "h", at: 2 }],
+        text: "On the left, it is Cover 2. The cornerback stays short and takes away the throw to H.",
+        paths: {
+          defense: {
+            "cb-left": [
+              [-16.2, 6],
+              [-17.3, 4],
+            ],
+          },
+          offense: conceptPaths["curl-flat"],
+        },
+        key: { offense: ["h"], defense: ["cb-left", "fs"] },
+        ball: [],
+        denied: { to: "h", at: 2, result: "held" },
       }),
       weak("cover-6", {
         text: "On the right, it is Cover 4. The cornerback goes deep, so the flat is open for Y.",
@@ -397,10 +428,19 @@ const LIST: Entry[] = [
     sum: "Two safeties split the deep field, and five defenders play tight man coverage below them.",
     versions: [
       strong("2-man", {
-        text: "H has a defender next to him and a safety over the top.",
-        paths: { offense: conceptPaths.smash },
-        key: { defense: ["nb", "fs"] },
-        ball: [{ to: "h", at: 3.3 }],
+        text: "H has a defender next to him and a safety over the top. The defender breaks up the pass.",
+        paths: {
+          defense: {
+            nb: [
+              [-9.4, 10.6],
+              [-15.2, 15.2],
+            ],
+          },
+          offense: conceptPaths.smash,
+        },
+        key: { offense: ["h"], defense: ["nb", "fs"] },
+        ball: [],
+        denied: { to: "h", at: 3.3, result: "broken up" },
       }),
       weak("2-man", {
         text: "The defenders run with their receivers and turn their backs. The quarterback runs, and nobody is watching him.",
@@ -441,7 +481,7 @@ const LIST: Entry[] = [
       version("cover-1", {
         id: "free",
         name: "Nobody blocks him",
-        text: "Will runs through a gap. The five linemen are busy with four rushers, and the back has left to catch a pass. The quarterback is hit.",
+        text: "The line expected four rushers, so two linemen block the same tackle. Will runs through the open gap. The back has left to catch a pass, so nobody stops him.",
         paths: {
           offense: {
             ...conceptPaths["curl-flat"],
@@ -498,7 +538,7 @@ const LIST: Entry[] = [
       version("cover-3", {
         id: "strong",
         name: "What it takes away",
-        text: "The quarterback sees a blitz and throws short, where a blitz often leaves space. The end is standing there.",
+        text: "The quarterback sees a blitz and throws short, where a blitz often leaves space. The end is standing there and knocks the ball down.",
         zones: false,
         paths: {
           offense: { ...conceptPaths.stick },
@@ -523,8 +563,9 @@ const LIST: Entry[] = [
             ],
           },
         },
-        key: { defense: ["de-right", "nb", "m"] },
-        ball: [{ to: "y", at: 1.9 }],
+        key: { offense: ["y"], defense: ["de-right", "nb", "m"] },
+        ball: [],
+        denied: { to: "y", at: 1.9, result: "broken up" },
       }),
       version("cover-3", {
         id: "weak",
@@ -578,14 +619,14 @@ const LIST: Entry[] = [
       version("mug", {
         id: "pressure",
         name: "Four rush, but which four?",
-        text: "Six defenders stand at the line. Will rushes, while Mike and the right end drop back. The defense keeps seven players in coverage.",
+        text: "Six defenders stand at the line. Will rushes, while Mike and the right end drop back. The defense still has seven in coverage.",
         zones: false,
         paths: {
           offense: conceptPaths["curl-flat"],
           defense: {
             w: [
               [-0.9, -1.4],
-              [-0.7, -4.8],
+              [-0.5, -5.8],
             ],
             m: [[-3, 6.6]],
             "de-right": [
@@ -602,10 +643,37 @@ const LIST: Entry[] = [
         key: { defense: ["w", "m", "de-right"] },
         ball: [],
       }),
+      version("mug", {
+        id: "weak",
+        name: "Where it is weak",
+        text: "The right end is a pass rusher, and now he has to cover. Y runs to the flat, and the end can't get there.",
+        zones: false,
+        paths: {
+          offense: conceptPaths["curl-flat"],
+          defense: {
+            w: [
+              [-0.9, -1.4],
+              [-0.5, -5.8],
+            ],
+            m: [[-3, 6.6]],
+            "de-right": [
+              [8.6, 3],
+              [9.4, 5.8],
+            ],
+            nb: [[-13, 6.4]],
+            "cb-left": [[-14, 15.4]],
+            "cb-right": [[14, 15.4]],
+            fs: [[0, 15.4]],
+            ss: [[4.4, 7.6]],
+          },
+        },
+        key: { offense: ["y"], defense: ["de-right"] },
+        ball: [{ to: "y", at: 2.1 }],
+      }),
     ],
     spot: "Count who comes, not who stands at the line. Four rushers means it was not a blitz.",
-    why: "The offense prepares for a blitz, but the defense doesn't give up any coverage.",
-    risk: "A lineman or linebacker who starts at the line has a long way to run to his area.",
+    why: "The offense prepares for a blitz, but only four defenders rush, and seven still cover.",
+    risk: "A lineman who drops back is covering in place of a better pass defender, and he starts far from his area.",
     cites: [],
   },
 ];
