@@ -1,0 +1,13 @@
+---
+import "../../styles/explorer.css";
+import FormationExplorer from "../../components/FormationExplorer";
+import Base from "../../layouts/Base.astro";
+import { formationLinks } from "../../lib/formationLinks";
+---
+
+<Base
+  title="NFL formations explained | Football Explained"
+  description="Interactive diagrams of NFL offensive, defensive, and special teams formations: how to spot them, when teams use them, and why they work."
+>
+  <FormationExplorer client:load links={formationLinks} initialId="11-personnel" />
+</Base>

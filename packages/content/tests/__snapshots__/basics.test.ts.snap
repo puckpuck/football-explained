@@ -1,0 +1,41 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps ids that links depend on 1`] = `
+[
+  "kickoff",
+  "first-run",
+  "incomplete",
+  "third-and-six",
+  "play-action",
+  "outside-run",
+  "short-pass",
+  "stuffed",
+  "go-for-it",
+  "to-the-red-zone",
+  "first-and-goal",
+  "thrown-away",
+  "touchdown",
+  "extra-point",
+  "kick-back",
+]
+`;
+
+exports[`keeps ids that links depend on 2`] = `
+[
+  "field",
+  "downs",
+  "scoring",
+  "fourth-down",
+  "possession",
+  "kickoffs",
+  "quarters",
+  "clock-stops",
+  "timeouts",
+  "kneel-down",
+  "spike-and-runoff",
+  "go-for-it",
+  "replay",
+  "how-penalties-work",
+  "accept-or-decline",
+]
+`;

@@ -1,0 +1,36 @@
+---
+import LessonStart from "../../components/LessonStart.astro";
+import Facts from "../../components/Facts.astro";
+import NextLink from "../../components/NextLink";
+
+const sum = "A run works when the blockers make a hole and the runner finds it.";
+const facts = [
+  {
+    title: "Gaps",
+    text: "A gap is the space between two blockers. Each defender near the line usually has one gap to fill. An empty gap is where the runner wants to go.",
+  },
+  {
+    title: "Zone runs and gap runs",
+    text: "On a zone run, each lineman blocks whoever is in his area. On a gap run, each has a chosen man, and one or two linemen often leave their spots to lead the way. That is called a pull.",
+  },
+  {
+    title: "Why the quarterback matters",
+    text: "On most runs he only hands the ball off, so the defense has one player more than the offense has blockers. When he can keep the ball or throw it, that advantage goes away.",
+  },
+];
+---
+
+<LessonStart
+  topic="run-game"
+  title="NFL running plays explained | Football Explained"
+  description="How NFL running plays work and how defenses stop them, from inside zone to the RPO, with animated plays."
+  first="power"
+  hint="First, one classic play: power"
+>
+  <Facts sum={sum} facts={facts} />
+  <p class="note">
+    These are teaching drawings made for this site. Each one shows a simple version. The runner goes to the
+    right, except when the quarterback keeps the ball.
+  </p>
+  <NextLink topic="run-game" />
+</LessonStart>

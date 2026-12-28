@@ -1,0 +1,67 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/positions.css";
+import { POSITIONS, POSITION_TOPICS, TOPICS } from "@football/content";
+import Cites from "../../components/Cites";
+import Facts from "../../components/Facts.astro";
+import NextLink from "../../components/NextLink";
+import { PositionDiagram } from "../../components/PositionDiagram";
+import PositionList from "../../components/PositionList.astro";
+import StepLinks from "../../components/StepLinks.astro";
+import Base from "../../layouts/Base.astro";
+import { positionProps } from "../../lib/playProps";
+import { viewHref } from "../../lib/url";
+
+export const getStaticPaths = () =>
+  POSITIONS.map((position, i) => {
+    const link = (n: number) =>
+      viewHref({ kind: "position", id: POSITIONS[(n + POSITIONS.length) % POSITIONS.length].id });
+    return { params: { id: position.id }, props: { position, previous: link(i - 1), next: link(i + 1) } };
+  });
+const { position: p, previous, next } = Astro.props;
+const facts = [
+  { title: "Where he lines up", text: p.where },
+  { title: "What to watch for on TV", text: p.watch },
+  { title: "What makes him good", text: p.good },
+  { title: "Who he works with", text: p.works },
+  ...(p.also ? [{ title: "Good to know", text: p.also }] : []),
+];
+const topic = TOPICS.find((t) => t.id === POSITION_TOPICS[p.id]);
+---
+
+<Base title={`${p.name} explained | Football Explained`} description={`${p.sum} ${p.where}`}>
+  <div class="screen position">
+    <div class="app">
+      <nav id="list" aria-label="Positions">
+        <PositionList current={p.id} />
+      </nav>
+      <div class="stage">
+        <div class="title">
+          <div class="name">
+            <h1>{p.name}</h1>
+            <p class="muted">Shown as {p.abbr}</p>
+          </div>
+          <div class="ctrl">
+            <StepLinks previous={previous} next={next} what="position" />
+          </div>
+        </div>
+        <PositionDiagram client:load {...positionProps(p.id)} previous={previous} next={next} />
+      </div>
+      <aside id="info" aria-label="About this position" tabindex="0">
+        <Facts sum={p.sum} facts={facts} />
+        {topic && (
+          <p>
+            <a class="next" href={viewHref({ kind: "topic", id: topic.id })}>
+              See him at work in {topic.name}
+            </a>
+          </p>
+        )}
+        <Cites cites={p.cites} />
+        <NextLink topic="positions" id={p.id} />
+      </aside>
+    </div>
+    <a class="all" href={viewHref({ kind: "topic", id: "positions" })}>
+      All positions
+    </a>
+  </div>
+</Base>

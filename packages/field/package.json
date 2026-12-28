@@ -1,0 +1,17 @@
+{
+  "name": "@football/field",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --project ."
+  },
+  "dependencies": {
+    "@football/content": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,28 @@
+---
+import { lessonsIn } from "@football/content";
+import { viewHref } from "../lib/url";
+
+interface Props {
+  topic: string;
+  current?: string;
+}
+const { topic, current } = Astro.props;
+const lessons = lessonsIn(topic);
+const groups = [...new Set(lessons.map((l) => l.group))];
+---
+
+{groups.map((group) => (
+  <div>
+    <h3>{group}</h3>
+    {lessons
+      .filter((l) => l.group === group)
+      .map((l) => (
+        <a
+          href={viewHref({ kind: "lesson", topic, id: l.id })}
+          aria-current={l.id === current ? "page" : undefined}
+        >
+          {l.name}
+        </a>
+      ))}
+  </div>
+))}

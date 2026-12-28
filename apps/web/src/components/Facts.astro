@@ -1,0 +1,28 @@
+---
+import { termMarker } from "@football/content";
+import Text from "./Text";
+
+/* The summary and the short facts beside a picture, with defined words linked at their first use. */
+interface Props {
+  sum: string;
+  facts: { title: string; text: string }[];
+}
+const mark = termMarker();
+const sum = mark(Astro.props.sum);
+const facts = Astro.props.facts.map(({ title, text }) => ({ title, parts: mark(text) }));
+---
+
+<p id="sum">
+  <Text parts={sum} />
+</p>
+<slot />
+<div class="facts">
+  {facts.map((f) => (
+    <div>
+      <h2>{f.title}</h2>
+      <p>
+        <Text parts={f.parts} />
+      </p>
+    </div>
+  ))}
+</div>

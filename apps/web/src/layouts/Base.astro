@@ -1,0 +1,122 @@
+---
+import "../styles/global.css";
+import { TOPICS } from "@football/content";
+import TabBar from "../components/TabBar.astro";
+import TermSheet from "../components/TermSheet.astro";
+import { searchSummary } from "../lib/summary";
+import { href, viewHref } from "../lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+  /** False keeps the page out of search engines. */
+  index?: boolean;
+}
+const { title, index = true } = Astro.props;
+const description = searchSummary(Astro.props.description);
+const preview = new URL(href("preview.png"), Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={href("favicon.svg")} />
+    <link rel="apple-touch-icon" href={href("icons/apple-touch-icon.png")} />
+    <link rel="manifest" href={href("manifest.webmanifest")} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="sitemap" href={href("sitemap-index.xml")} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Football Explained" />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A running play drawn on a football field, with arrows for the runner and his blockers."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Set the theme before first paint. Light unless the reader chose dark.
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        // The phone draws its status bar in this color. It matches --surface.
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#161b22" : "#ffffff";
+      }
+      try {
+        if (localStorage.getItem("theme") === "dark") setTheme("dark");
+      } catch {}
+    </script>
+    <noscript>
+      <style>
+        .needs-js {
+          display: none !important;
+        }
+        /* Every version of a play stays on the page. */
+        .looks span {
+          display: block !important;
+        }
+        #list {
+          display: block !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <header class="site">
+      <a class="brand" href={viewHref({ kind: "home" })}>
+        Football Explained
+      </a>
+      <nav aria-label="Topics">
+        {TOPICS.filter((t) => t.live).map((t) => (
+          <a
+            href={viewHref({ kind: "topic", id: t.id })}
+            aria-current={
+              Astro.url.pathname.startsWith(viewHref({ kind: "topic", id: t.id })) ? "true" : undefined
+            }
+          >
+            {t.short}
+          </a>
+        ))}
+      </nav>
+      <button id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"></path>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="foot">
+      An independent guide. Not affiliated with or endorsed by the NFL or its teams.
+    </footer>
+    <TabBar />
+    <TermSheet />
+    <script>
+      import { startOffline } from "../lib/offline";
+
+      startOffline();
+      const root = document.documentElement;
+      document.getElementById("themeToggle")?.addEventListener("click", () => {
+        window.setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+        try {
+          localStorage.setItem("theme", root.dataset.theme!);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

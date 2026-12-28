@@ -1,0 +1,56 @@
+---
+import { TERMS, TERM_GROUPS, viewName } from "@football/content";
+import Base from "../layouts/Base.astro";
+import { termHref, viewHref } from "../lib/url";
+
+/* Tells search engines that this page is a list of definitions. */
+const address = (path: string) => new URL(path, Astro.site).href;
+const set = address(viewHref({ kind: "terms" }));
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "DefinedTermSet",
+  "@id": set,
+  name: "Football terms",
+  url: set,
+  inLanguage: "en",
+  hasDefinedTerm: TERMS.map(({ id, term, meaning }) => ({
+    "@type": "DefinedTerm",
+    "@id": address(termHref(id)),
+    url: address(termHref(id)),
+    name: term,
+    description: meaning,
+    inDefinedTermSet: set,
+  })),
+};
+---
+
+<Base
+  title="Football terms explained in plain words | Football Explained"
+  description="Short definitions of the football words that announcers use, from down and drive to nickel, seam, and play-action."
+>
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")}
+  />
+  <div class="home glossary">
+    <h1>Terms</h1>
+    <p class="lead">The words that announcers use, in plain English.</p>
+    {TERM_GROUPS.map((group) => (
+      <section>
+        <h2>{group}</h2>
+        <dl class="terms">
+          {TERMS.filter((t) => t.group === group).map(({ id, term, meaning, see }) => (
+            <div id={`term-${id}`}>
+              <dt>{term}</dt>
+              <dd>
+                {meaning}
+                {see && <a href={viewHref(see)}>See it in {viewName(see)}</a>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</Base>

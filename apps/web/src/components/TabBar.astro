@@ -1,0 +1,62 @@
+---
+import { TOPICS } from "@football/content";
+import { viewHref } from "../lib/url";
+
+/* The tab bar shows on phones only. Computers use the links in the header. */
+const HOME = "M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z";
+const TERMS =
+  "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 21H19M9 7.5h6";
+const LEARN = "M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11";
+const ICONS: Record<string, string> = {
+  formations:
+    "M4 5l5 5M9 5l-5 5M15 14l5 5M20 14l-5 5M17.5 4.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6.5 13.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6",
+  penalties: "M6 21V4M6 4c5-3 7 3 13 0v9c-6 3-8-3-13 0",
+};
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const link = (kind: "home" | "learn" | "terms" | "stats") => viewHref({ kind });
+const topicLink = (id: string) => viewHref({ kind: "topic", id });
+const live = TOPICS.filter((t) => t.live);
+const tabs: { name: string; link: string; icon: string; current: boolean; opens?: boolean }[] = [
+  { name: "Home", link: link("home"), icon: HOME, current: path === link("home") },
+  {
+    name: "Learn",
+    link: link("learn"),
+    icon: LEARN,
+    // On a lesson, Learn opens the list at once. A first tap that only scrolls looks like a broken tab.
+    opens: path !== link("learn"),
+    // The topics without a tab start from here.
+    current: path === link("learn") || live.some((t) => !t.tab && path.startsWith(topicLink(t.id))),
+  },
+  ...live
+    .filter((t) => t.tab)
+    .map((t) => ({
+      name: t.short,
+      link: topicLink(t.id),
+      icon: ICONS[t.id],
+      // The numbers and sources belong to Formations.
+      current: path.startsWith(topicLink(t.id)) || (t.id === "formations" && path === link("stats")),
+    })),
+  { name: "Terms", link: link("terms"), icon: TERMS, current: path === link("terms") },
+];
+---
+
+<nav class="tabbar" aria-label="Main">
+  {tabs.map((t) => (
+    <a href={t.link} aria-current={t.current ? "true" : undefined} data-opens={t.opens}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={t.icon} />
+      </svg>
+      {t.name}
+    </a>
+  ))}
+</nav>
+<script>
+  import { scrollStyle } from "../lib/gestures";
+
+  // As in a phone app, the current tab scrolls to the top first. At the top, it opens the section's start.
+  document.querySelector(".tabbar")?.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest("[aria-current]:not([data-opens])") || scrollY < 40) return;
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: scrollStyle() });
+  });
+</script>

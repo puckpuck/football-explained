@@ -1,0 +1,109 @@
+---
+import { findLesson } from "@football/content";
+import { BALL_SHAPE, buildMotion, buildScene, teamsOf } from "@football/field";
+import { viewHref } from "../lib/url";
+import { ArrowHeads, Shapes } from "./Shapes";
+
+/* One play that moves by itself. The build turns it into CSS, so the browser loads no script to draw it.
+   A reader who asks for less motion sees the paths, and nothing moves. */
+const TOPIC = "routes";
+const LESSON = "slant-flat";
+/** Seconds of stillness before and after the play. */
+const BEFORE = 1;
+const AFTER = 1.8;
+/** It stops by itself after this many times. */
+const TIMES = 3;
+
+const version = findLesson(TOPIC, LESSON)!.versions[0];
+const motion = buildMotion(version, teamsOf(version));
+const { offense, defense } = motion.teams;
+const scene = buildScene(offense, defense, null, { zones: false });
+const { left, top, width, height } = { ...motion.view, top: -15, height: 24.4 };
+
+const total = BEFORE + motion.duration + AFTER;
+const STEPS = 16;
+const moments = Array.from({ length: STEPS + 1 }, (_, i) => (i * motion.duration) / STEPS);
+const round = (n: number) => Math.round(n * 100) / 100;
+/** The places of one thing at each moment, as a CSS animation. */
+function frames(name: string, at: (time: number) => [number, number]) {
+  const lines = moments.map((time, i) => {
+    const [x, y] = at(time).map(round);
+    const percent = (t: number) => `${round(((BEFORE + t) / total) * 100)}%`;
+    const when = i === 0 ? `0%,${percent(0)}` : i === STEPS ? `${percent(time)},100%` : percent(time);
+    return `${when}{transform:translate(${x}px,${y}px)}`;
+  });
+  return `@keyframes ${name}{${lines.join("")}}`;
+}
+const players = scene.markers.map((m) => ({
+  ...m,
+  name: `go-${m.key}`,
+  lit: (m.team ? version.key.defense : version.key.offense)?.includes(m.id),
+}));
+const ballAt = (time: number): [number, number] => {
+  const [x, y] = motion.ball(time);
+  return [x + 0.75, 0.45 - y];
+};
+const css = [
+  ...players.map((m) =>
+    frames(m.name, (time) => {
+      const [x, y] = motion.places(time)[`${m.team}:${m.id}`];
+      return [x, -y];
+    }),
+  ),
+  frames("go-ball", ballAt),
+].join("");
+/* The stylesheet turns the name into an animation. With `animation-name` here, the animation could start and end in
+   zero seconds before the stylesheet applies. */
+const style = (name: string, [x, y]: readonly number[]) =>
+  `transform: translate(${round(x)}px, ${round(y)}px); --name: ${name}`;
+---
+
+<style is:inline set:html={css}></style>
+<figure class="home-play" style={`--time: ${total}s; --times: ${TIMES}`}>
+  <svg
+    viewBox={`${left} ${top} ${width} ${height}`}
+    role="img"
+    aria-label="A short pass. One receiver runs inside while another runs outside, and a defender follows the outside one."
+  >
+    <ArrowHeads />
+    <Shapes shapes={scene.ground.filter((s) => s.type !== "text")} />
+    <Shapes shapes={motion.arrows} />
+    {players.map((m) => (
+      <g class:list={["p still go", { lit: m.lit }]} style={style(m.name, m.at)}>
+        <Shapes shapes={m.shapes} className="mark" />
+      </g>
+    ))}
+    <g class="go" style={style("go-ball", ballAt(0))}>
+      <Shapes shapes={[BALL_SHAPE]} />
+    </g>
+  </svg>
+  <figcaption>
+    <span>
+      The defender with the ring can't cover both routes.{" "}
+      <a href={viewHref({ kind: "lesson", topic: TOPIC, id: LESSON })}>See how it works</a>
+    </span>
+    <button type="button" class="needs-js">
+      Pause
+    </button>
+  </figcaption>
+</figure>
+<script>
+  const figure = document.querySelector<HTMLElement>(".home-play")!;
+  const button = figure.querySelector("button")!;
+  const moving = () => figure.getAnimations({ subtree: true });
+  const running = () => moving().some((a) => a.playState === "running");
+  button.addEventListener("click", () => {
+    const pause = running();
+    for (const a of moving()) {
+      if (pause) a.pause();
+      else a.play();
+    }
+    button.textContent = pause ? "Play" : "Pause";
+  });
+  const ended = () => {
+    if (moving().every((a) => a.playState === "finished")) button.textContent = "Play again";
+  };
+  figure.addEventListener("animationend", ended);
+  // On a slow phone, the play can end before this script loads.
+  if (moving().length) ended();
+</script>

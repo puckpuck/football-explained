@@ -1,0 +1,185 @@
+/* Used with explorer.css, on the Positions pages. */
+.diagram {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.p.dim .mark,
+.p.dim text {
+  opacity: 0.5;
+}
+.p.still {
+  cursor: default;
+}
+.p.top {
+  pointer-events: none;
+}
+.p.top text {
+  stroke-width: 0.24px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.looks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+.looks button,
+.looks p {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.looks b,
+.looks span {
+  display: block;
+}
+.looks span {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.looks button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.looks button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+.steps a {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.steps a:hover {
+  border-color: var(--border-strong);
+}
+.all {
+  display: none;
+}
+.stages {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+.stages button {
+  flex: 1;
+  max-width: 180px;
+  font-weight: 600;
+}
+.stages button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.caption {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+@media (min-width: 1080px) {
+  .screen.position {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .stage astro-island {
+    display: contents;
+  }
+  .stage .diagram {
+    flex: 1;
+  }
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .screen.position .diagram {
+    margin-top: 0.7rem;
+  }
+  .all {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    margin-top: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    text-decoration: none;
+  }
+}
+@media (max-width: 560px) {
+  .looks {
+    grid-auto-flow: row;
+  }
+  .stages button {
+    padding-inline: 0.3rem;
+    font-size: 0.92rem;
+  }
+}
+/* A start screen has no other way to reach the items, so the list stays on phones. */
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .start .app {
+    display: flex;
+    flex-direction: column;
+  }
+  .start #list {
+    display: block;
+    order: 1;
+    margin-top: 1rem;
+  }
+  .start #list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--accent);
+  }
+}
+
+.field.close svg {
+  aspect-ratio: 21 / 13.5;
+}
+@media (min-width: 1080px) {
+  .field.close svg {
+    aspect-ratio: auto;
+  }
+}
+.chosen {
+  display: none;
+}
+/* On a phone, short choices above the field keep the choice and the picture on one screen. */
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .looks:not(.single) {
+    order: -1;
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+  }
+  .looks:not(.single) button {
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+  .looks:not(.single) span {
+    display: none;
+  }
+  .chosen {
+    display: block;
+    margin-top: 0.7rem;
+  }
+}
+/* On a small phone, Play must stay above the tab bar. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .position .app {
+    --title: 60px;
+  }
+}

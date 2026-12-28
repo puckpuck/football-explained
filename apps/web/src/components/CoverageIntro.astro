@@ -1,0 +1,63 @@
+---
+import { against, formationById } from "@football/content";
+import { buildScene } from "@football/field";
+import { viewHref } from "../lib/url";
+import { ArrowHeads, Shapes } from "./Shapes";
+
+/* Three small drawings that teach what a coverage number means. The deep defenders have a ring. */
+const OFFENSE = "11-personnel";
+const pictures = [
+  {
+    id: "cover-1",
+    text: "One defender is deep. Most of the others play man: each dashed line joins a defender to his receiver.",
+  },
+  {
+    id: "cover-2",
+    text: "Two defenders are deep. This is zone, so each defender who covers guards a shaded area.",
+  },
+  { id: "cover-3", text: "Three defenders are deep, also in zone. Less of the deep field is open." },
+].map(({ id, text }) => {
+  const defense = against(formationById[id], OFFENSE);
+  const deep = (defense.zones ?? []).filter(([, , y]) => y > 10).map(([player]) => player);
+  // The rush is a different lesson.
+  const scene = buildScene({ ...defense, rush: [] }, formationById[OFFENSE]);
+  return { id, name: defense.name, text, deep, scene };
+});
+---
+
+<section class="covers">
+  <h2>What Cover 1, 2, and 3 mean</h2>
+  <p>
+    Every route works against some defenses and not others, so each page here names one. In <b>man</b>{" "}
+    coverage, a defender follows one receiver. In <b>zone</b> coverage, he guards an area. The number usually
+    says how many defenders are deep.
+  </p>
+  <ul>
+    {pictures.map(({ id, name, text, deep, scene }) => (
+      <li>
+        <svg viewBox="-19 -15 38 22" role="img" aria-label={`${name}, with ${deep.length} deep`}>
+          <ArrowHeads />
+          <Shapes shapes={scene.ground.filter((s) => s.type !== "text")} />
+          <Shapes shapes={scene.under} />
+          {scene.markers.map((m) => (
+            <g
+              class:list={["p still", { lit: m.team === 1 && deep.includes(m.id) }]}
+              style={`transform: translate(${m.at[0]}px, ${m.at[1]}px)`}
+            >
+              <Shapes shapes={m.shapes} className="mark" />
+            </g>
+          ))}
+        </svg>
+        <p>
+          <a href={viewHref({ kind: "lesson", topic: "coverages", id })}>{name}</a>
+          {text}
+        </p>
+      </li>
+    ))}
+  </ul>
+  <p>
+    <a class="next" href={viewHref({ kind: "topic", id: "coverages" })}>
+      See all the coverages
+    </a>
+  </p>
+</section>

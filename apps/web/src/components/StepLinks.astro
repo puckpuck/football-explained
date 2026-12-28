@@ -1,0 +1,28 @@
+---
+interface Props {
+  previous: string;
+  next: string;
+  /** What the arrows step through, such as "position". */
+  what: string;
+}
+const { previous, next, what } = Astro.props;
+---
+
+<div class="steps">
+  <a href={previous} aria-label={`Previous ${what}`}>
+    ←
+  </a>
+  <a href={next} aria-label={`Next ${what}`}>
+    →
+  </a>
+</div>
+<script>
+  // Stepping through a list must not fill the history. Back leaves the list, as in a phone app.
+  document.querySelector(".steps")?.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest("a");
+    const { metaKey, ctrlKey, shiftKey, altKey } = e as MouseEvent;
+    if (!link || metaKey || ctrlKey || shiftKey || altKey) return;
+    e.preventDefault();
+    location.replace(link.href);
+  });
+</script>

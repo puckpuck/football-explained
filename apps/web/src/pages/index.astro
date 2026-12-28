@@ -1,0 +1,41 @@
+---
+import { TOPICS } from "@football/content";
+import HomePlay from "../components/HomePlay.astro";
+import Base from "../layouts/Base.astro";
+import { viewHref } from "../lib/url";
+---
+
+<Base
+  title="Football Explained: understand the NFL, from the basics up"
+  description="A free, interactive guide to how NFL football works: positions, formations, routes, penalties, and clock management, explained in plain language."
+>
+  <div class="home">
+    <div class="hero">
+      <div class="words">
+        <h1>Understand what you're watching</h1>
+        <p class="lead">
+          Learn how an NFL game works, who the players are, and why coaches make the calls they do.
+        </p>
+      </div>
+      <HomePlay />
+      <div class="start">
+        <a class="cta" href={viewHref({ kind: "topic", id: "basics" })}>
+          See how the game works
+        </a>
+        <p class="skip">
+          Know the basics? <a href={viewHref({ kind: "topic", id: "positions" })}>Go to positions</a>
+        </p>
+      </div>
+    </div>
+    <h2>Topics</h2>
+    <ul class="topics">
+      {TOPICS.map((t) => (
+        <li>
+          <h3>{t.live ? <a href={viewHref({ kind: "topic", id: t.id })}>{t.name}</a> : t.name}</h3>
+          <p>{t.summary}</p>
+          {!t.live && <p class="note">Not ready yet</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

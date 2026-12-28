@@ -1,0 +1,21 @@
+---
+import { POSITIONS } from "@football/content";
+import { viewHref } from "../lib/url";
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const SIDES = { offense: "Offense", defense: "Defense", special: "Special teams" };
+---
+
+{Object.entries(SIDES).map(([side, name]) => (
+  <div>
+    <h3>{name}</h3>
+    {POSITIONS.filter((p) => p.side === side).map((p) => (
+      <a href={viewHref({ kind: "position", id: p.id })} aria-current={p.id === current ? "page" : undefined}>
+        {p.name}
+      </a>
+    ))}
+  </div>
+))}

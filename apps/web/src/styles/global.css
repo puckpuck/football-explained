@@ -1,0 +1,615 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --border: #d3dae2;
+  --border-strong: #a8b4c2;
+  --text: #16202b;
+  --text-soft: #33414f;
+  --muted: #5b6b7c;
+  --accent: #245f9f;
+  --accent-soft: rgba(36, 95, 159, 0.1);
+  --shadow: 0 10px 24px rgba(40, 55, 72, 0.09);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+  --header: 56px;
+  --turf: #2f7a46;
+  --turf-2: #2a7040;
+  --chalk: #f4f8f2;
+  --zone: rgba(255, 255, 255, 0.17);
+  --pick: #ffe14d;
+  --rush: #ff9f43;
+  --light-ink: #14202a;
+  --dark-ink: #ffffff;
+  --ol: #dfe4dc;
+  --qb: #ffffff;
+  --rb: #ffb454;
+  --te: #ff9fb0;
+  --wr: #9bd6ff;
+  --dl: #7d2222;
+  --lb: #56328a;
+  --db: #123f73;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1116;
+  --surface: #161b22;
+  --surface-2: #1d232c;
+  --border: #2c343f;
+  --border-strong: #46515f;
+  --text: #e8edf3;
+  --text-soft: #c3ccd7;
+  --muted: #8d9aa8;
+  --accent: #74b3f0;
+  --accent-soft: rgba(116, 179, 240, 0.14);
+  --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  --turf: #1f5632;
+  --turf-2: #1b4d2c;
+  --chalk: #dfe8dd;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 var(--sans);
+  overflow-x: clip;
+}
+h1 {
+  margin: 0 0 0.2rem;
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.24rem;
+}
+h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.95rem;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+}
+button,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+/* Safari ignores the height of a select that has its own look. The arrow is a drawing in a middle gray. */
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23808a96' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.7rem;
+}
+button:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#themeToggle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+#themeToggle svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-theme="dark"] .moon,
+:root:not([data-theme="dark"]) .sun {
+  display: none;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1.4rem;
+  min-height: var(--header);
+  padding: 0.3rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.site nav {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+.site nav a {
+  padding: 0.5rem 0;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+.site nav a:hover,
+.site nav a[aria-current] {
+  color: var(--accent);
+}
+.foot {
+  padding: 1.2rem 1.5rem 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.home {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+.home h1 {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  max-width: 18ch;
+}
+.lead {
+  margin: 0.8rem 0 1.4rem;
+  font-size: 1.15rem;
+  color: var(--text-soft);
+  max-width: 60ch;
+}
+.cta {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip {
+  margin-top: 0.6rem;
+}
+.skip a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+}
+.topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 2rem;
+}
+.topics li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.topics h3 {
+  font-size: 1.05rem;
+}
+.topics p {
+  color: var(--text-soft);
+}
+.learn {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: section;
+}
+.learn a {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+.learn a::before {
+  counter-increment: section;
+  content: counter(section);
+  grid-row: span 2;
+  color: var(--muted);
+}
+.learn a:hover b {
+  color: var(--accent);
+}
+.learn span {
+  color: var(--text-soft);
+}
+.home h2 {
+  margin-top: 3rem;
+}
+.glossary h2 {
+  margin: 2rem 0 0.6rem;
+}
+dl.terms {
+  margin: 0;
+  columns: 3 280px;
+  column-gap: 2.2rem;
+}
+dl.terms div {
+  padding-bottom: 0.7rem;
+  break-inside: avoid;
+  scroll-margin-top: 1rem;
+}
+dl.terms dt {
+  font-weight: 600;
+}
+dl.terms dd {
+  margin: 0;
+  color: var(--text-soft);
+}
+.tabbar,
+.phone {
+  display: none;
+}
+.onward {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.onward:hover {
+  border-color: var(--border-strong);
+}
+dl.terms dd a {
+  display: block;
+  font-size: 0.92rem;
+}
+/* A defined word. It stays quiet, so that the text is easy to read. */
+a.term {
+  color: inherit;
+  text-decoration: underline dotted var(--muted);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+a.term:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+#term {
+  position: fixed;
+  width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.7rem 2.9rem 0.8rem 0.9rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+}
+#term::backdrop {
+  background: none;
+}
+#term h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+}
+#term .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  margin-top: 0.4rem;
+}
+#term button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+#term button:focus-visible {
+  outline-offset: -5px;
+}
+/* Phones: the page works like an app, with a tab bar at the bottom. Keep this width the same as in
+   gestures.ts and explorer.css. */
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  :root {
+    --tabbar: calc(56px + env(safe-area-inset-bottom));
+    --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  body {
+    padding-bottom: var(--tabbar);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Covers the space beside a camera notch, where the page would show through. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 11;
+    height: env(safe-area-inset-top);
+    background: var(--surface);
+  }
+  .phone {
+    display: inline;
+  }
+  .site {
+    justify-content: space-between;
+    padding: calc(0.3rem + env(safe-area-inset-top)) var(--side) 0.3rem;
+  }
+  .site nav {
+    display: none;
+  }
+  .brand {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: flex;
+    height: var(--tabbar);
+    padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(0.5rem, env(safe-area-inset-left));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    user-select: none;
+  }
+  .tabbar a {
+    flex: 1 0 auto;
+    min-width: 17%;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .tabbar a[aria-current] {
+    color: var(--accent);
+  }
+  .tabbar a:focus-visible {
+    outline-offset: -4px;
+  }
+  .tabbar svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .topics h3 a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  .home {
+    padding: 2rem 1rem;
+  }
+}
+/* A phone on its side: the tabs move to the left edge, and the page header leaves only its theme button. */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --tabbar: 0px;
+    --rail: calc(68px + env(safe-area-inset-left));
+    --side: max(1rem, env(safe-area-inset-right));
+  }
+  body {
+    padding-left: var(--rail);
+  }
+  .tabbar {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    width: var(--rail);
+    height: auto;
+    padding: env(safe-area-inset-top) 0 50px env(safe-area-inset-left);
+    border-width: 0 1px 0 0;
+  }
+  .tabbar a {
+    font-size: 0.7rem;
+  }
+  .tabbar svg {
+    width: 20px;
+    height: 20px;
+  }
+  .site {
+    position: fixed;
+    inset: auto auto 0 env(safe-area-inset-left);
+    z-index: 21;
+    justify-content: center;
+    width: 68px;
+    height: 50px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .brand {
+    display: none;
+  }
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  dl.terms dd a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* The padding makes a word easier to tap, and does not move the lines. */
+  a.term {
+    padding-block: 0.6rem;
+  }
+  #term {
+    inset: auto 0 0;
+    width: auto;
+    max-width: none;
+    padding: 1.3rem calc(var(--side) + 2.2rem) calc(1rem + env(safe-area-inset-bottom)) var(--side);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    font-size: 1rem;
+  }
+  #term[open] {
+    animation: term-sheet 0.22s ease-out;
+  }
+  #term::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+  }
+  #term::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  #term .links a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+  #term .links a[hidden] {
+    display: none;
+  }
+}
+@keyframes term-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #term[open] {
+    animation: none;
+  }
+}
+
+/* Home: the words on the left, and a moving play on the right. */
+.hero {
+  display: grid;
+  grid-template: "words play" auto "start play" 1fr / 1fr minmax(0, 1.25fr);
+  gap: 0 2.5rem;
+}
+.hero .words {
+  grid-area: words;
+}
+.hero .start {
+  grid-area: start;
+}
+.home-play {
+  grid-area: play;
+  margin: 0;
+}
+.home-play svg {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--turf);
+  box-shadow: var(--shadow);
+}
+.home-play text {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+.home-play .lit .mark {
+  stroke: var(--pick);
+  stroke-width: 0.28;
+}
+.home-play .go {
+  animation: var(--name) linear var(--time) var(--times) both;
+}
+.home-play figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+.home-play button {
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-play .go {
+    animation: none;
+  }
+  .home-play button {
+    display: none;
+  }
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .hero {
+    display: block;
+  }
+  .home:has(.hero) {
+    padding-top: 1.2rem;
+  }
+  .hero h1 {
+    font-size: 1.75rem;
+  }
+  .hero .lead {
+    margin: 0.4rem 0 0.8rem;
+    font-size: 1.05rem;
+  }
+  .hero .start {
+    margin-top: 1rem;
+  }
+  .home-play a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+/* A phone on its side has room for both columns, as on a computer. */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    display: grid;
+    gap: 0 1.2rem;
+  }
+  .hero h1 {
+    font-size: 1.4rem;
+  }
+}

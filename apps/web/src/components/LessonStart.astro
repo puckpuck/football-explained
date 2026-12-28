@@ -1,0 +1,44 @@
+---
+import "../styles/explorer.css";
+import "../styles/positions.css";
+import "../styles/plays.css";
+import { TOPICS, findLesson } from "@football/content";
+import Base from "../layouts/Base.astro";
+import { lessonProps } from "../lib/playProps";
+import LessonList from "./LessonList.astro";
+import PlayDiagram from "./PlayDiagram";
+
+/* The start screen of a topic with animated plays. The text about the topic goes in the slot. */
+interface Props {
+  topic: string;
+  title: string;
+  description: string;
+  /** Id of the lesson to show first. */
+  first: string;
+  hint: string;
+}
+const { topic, title, description, first, hint } = Astro.props;
+const { name } = TOPICS.find((t) => t.id === topic)!;
+---
+
+<Base title={title} description={description}>
+  <div class="screen position start">
+    <div class="app">
+      <nav id="list" aria-label={name}>
+        <LessonList topic={topic} />
+      </nav>
+      <div class="stage">
+        <div class="title">
+          <div class="name">
+            <h1>{name}</h1>
+            <p class="muted">{hint}</p>
+          </div>
+        </div>
+        <PlayDiagram client:load {...lessonProps(findLesson(topic, first)!)} start />
+      </div>
+      <aside id="info" aria-label={`About ${name.toLowerCase()}`} tabindex="0">
+        <slot />
+      </aside>
+    </div>
+  </div>
+</Base>

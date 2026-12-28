@@ -1,0 +1,90 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/positions.css";
+import "../../styles/plays.css";
+import { LESSONS, TOPICS, findLesson, formationById, lessonsIn } from "@football/content";
+import Cites from "../../components/Cites";
+import Facts from "../../components/Facts.astro";
+import LessonList from "../../components/LessonList.astro";
+import NextLink from "../../components/NextLink";
+import PlayDiagram from "../../components/PlayDiagram";
+import StepLinks from "../../components/StepLinks.astro";
+import Base from "../../layouts/Base.astro";
+import { lessonProps } from "../../lib/playProps";
+import { viewHref } from "../../lib/url";
+
+/* Every page with an animated play: routes, coverages, and the run game. */
+export const getStaticPaths = () =>
+  LESSONS.map((lesson) => {
+    const list = lessonsIn(lesson.topic);
+    const i = list.indexOf(lesson);
+    const link = (n: number) =>
+      viewHref({ kind: "lesson", topic: lesson.topic, id: list[(n + list.length) % list.length].id });
+    return {
+      params: { topic: lesson.topic, id: lesson.id },
+      props: { lesson, previous: link(i - 1), next: link(i + 1) },
+    };
+  });
+const { lesson: l, previous, next } = Astro.props;
+// Coverages has a page for most defenses. The others link to Formations.
+const shown = [...new Set(l.versions.map((v) => v.defense))].map((id) => ({
+  name: formationById[id].name,
+  link: viewHref(
+    findLesson("coverages", id) ? { kind: "lesson", topic: "coverages", id } : { kind: "formation", id },
+  ),
+}));
+const topic = TOPICS.find((t) => t.id === l.topic)!;
+---
+
+<Base title={`${l.name} explained | Football Explained`} description={l.sum}>
+  <div class="screen position">
+    <div class="app">
+      <nav id="list" aria-label={topic.name}>
+        <LessonList topic={l.topic} current={l.id} />
+      </nav>
+      <div class="stage">
+        <div class="title">
+          <div class="name">
+            <h1>{l.name}</h1>
+            {l.aka && <p class="muted">Also called: {l.aka}</p>}
+          </div>
+          <div class="ctrl">
+            <StepLinks previous={previous} next={next} what="play" />
+          </div>
+        </div>
+        <PlayDiagram client:load {...lessonProps(l)} previous={previous} next={next} />
+      </div>
+      <aside id="info" aria-label="About this play" tabindex="0">
+        <Facts sum={l.sum} facts={l.facts}>
+          {l.topic !== "coverages" && (
+            <p class="shown">
+              Shown against{" "}
+              {shown.map((d, i) => (
+                <>
+                  {i > 0 && " and "}
+                  <a href={d.link}>{d.name}</a>
+                </>
+              ))}
+            </p>
+          )}
+        </Facts>
+        {l.formation && (
+          <p>
+            <a class="next" href={viewHref({ kind: "formation", id: l.formation })}>
+              See how it lines up in Formations
+            </a>
+          </p>
+        )}
+        <p class="note">
+          This is a teaching drawing made for this site. Teams run the same play in different ways, and the
+          speeds and distances are not exact.
+        </p>
+        <Cites cites={l.cites} />
+        <NextLink topic={l.topic} id={l.id} />
+      </aside>
+    </div>
+    <a class="all" href={viewHref({ kind: "topic", id: topic.id })}>
+      All of {topic.name}
+    </a>
+  </div>
+</Base>

@@ -1,0 +1,93 @@
+/* Used with explorer.css and positions.css, on pages with an animated play. */
+.field.play svg,
+.field.tree svg {
+  aspect-ratio: 38 / 34;
+}
+.field.short svg {
+  aspect-ratio: 38 / 29;
+}
+/* The script places the players for every frame. */
+.field.play .p {
+  transition: none;
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.7rem;
+}
+.player button {
+  min-width: 118px;
+  font-weight: 600;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.player input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 1rem;
+  accent-color: var(--accent);
+}
+.route text {
+  stroke: var(--turf);
+  stroke-width: 0.3px;
+  paint-order: stroke;
+  text-decoration: none;
+}
+.route:hover text,
+.route:focus-visible text {
+  text-decoration: underline;
+}
+.route:focus {
+  outline: none;
+}
+@media (min-width: 1080px) {
+  .field.play svg,
+  .field.short svg,
+  .field.tree svg {
+    aspect-ratio: auto;
+  }
+  .diagram .looks span {
+    font-size: 0.9rem;
+  }
+}
+.shown {
+  margin-bottom: 0.7rem;
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .shown a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+/* The small drawings of coverages on the start screen of Routes. */
+.covers ul {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0.7rem 0;
+  padding: 0;
+  list-style: none;
+}
+.covers svg {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: var(--turf);
+}
+.covers li p {
+  margin-top: 0.3rem;
+}
+.covers li a {
+  display: block;
+  font-weight: 600;
+}
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .covers li a {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+}

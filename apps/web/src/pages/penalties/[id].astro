@@ -1,0 +1,134 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/guide.css";
+import "../../styles/positions.css";
+import "../../styles/penalties.css";
+import {
+  PENALTIES,
+  PENALTY_GUIDES,
+  RULES_SEASON,
+  foulSceneById,
+  penaltyExample,
+  signalById,
+  termMarker,
+} from "@football/content";
+import Cites from "../../components/Cites";
+import FlagExplorer from "../../components/FlagExplorer";
+import GuideEnd from "../../components/GuideEnd.astro";
+import FoulDiagram from "../../components/FoulDiagram";
+import GuidePage from "../../components/GuidePage";
+import GuideTabs from "../../components/GuideTabs.astro";
+import SignalDrawing from "../../components/SignalDrawing";
+import NextLink from "../../components/NextLink";
+import Text from "../../components/Text";
+import WholeField from "../../components/WholeField";
+import Base from "../../layouts/Base.astro";
+import { viewHref } from "../../lib/url";
+
+export const getStaticPaths = () => [
+  ...PENALTIES.map((penalty) => ({ params: { id: penalty.id }, props: { penalty, guide: undefined } })),
+  ...PENALTY_GUIDES.map((guide) => ({ params: { id: guide.id }, props: { guide, penalty: undefined } })),
+];
+const { penalty: p, guide } = Astro.props;
+const scene = p && foulSceneById[p.id];
+const example = p && penaltyExample(p);
+const title = p ? `${p.name} penalty explained` : guide!.name;
+const description = p
+  ? `${p.what} Cost: ${p.cost}.`
+  : `${guide!.summary} NFL rules explained in plain language.`;
+const mark = termMarker();
+const what = p ? mark(p.what) : [];
+const cost =
+  p &&
+  [
+    `${p.cost}.`,
+    example?.text,
+    p.by === "either" &&
+      "This example is a foul by the defense. If the offense does it, the ball moves back.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+const facts = p
+  ? [
+      { title: "What it costs", text: cost! },
+      { title: "Why it is a rule", text: p.why },
+      { title: "Who usually does it", text: `${p.who}.` },
+      ...(p.signals ? [] : [{ title: "The signal", text: "The rulebook shows no signal for this foul." }]),
+      ...(p.note ? [{ title: "Good to know", text: p.note }] : []),
+    ].map(({ title, text }) => ({ title, parts: mark(text) }))
+  : [];
+const also = [{ id: "basics", name: "Basics" }];
+---
+
+<Base title={`${title} | Football Explained`} description={description}>
+  {guide?.id === "accept-or-decline" && (
+    <FlagExplorer client:load guide={guide}>
+      <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
+      <GuideEnd slot="end" guide={guide} />
+    </FlagExplorer>
+  )}
+  {guide && guide.id !== "accept-or-decline" && (
+    <GuidePage client:load guide={guide}>
+      <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
+      <GuideEnd slot="end" guide={guide} />
+    </GuidePage>
+  )}
+  {p && (
+    <div class="screen guide foul">
+      <div class="bar">
+        <a class="back" href={viewHref({ kind: "topic", id: "penalties" })}>
+          ← All penalties
+        </a>
+      </div>
+      <div class="app">
+        <div class="stage">
+          <div class="title">
+            <div class="name">
+              <h1>{p.name}</h1>
+              <p class="what">
+                <Text parts={what} />
+              </p>
+            </div>
+          </div>
+          <div class:list={["foul-show", { alone: !example, drawn: scene }]}>
+            {scene && <FoulDiagram scene={scene} />}
+            {p.signals && (
+              <ul class="poses" aria-label="The referee's signal">
+                {p.signals.map((id, i) => (
+                  <li>
+                    <a href={viewHref({ kind: "signal", id })}>
+                      <SignalDrawing id={id} />
+                      <span>
+                        {i
+                          ? `Then ${signalById[id].name[0].toLowerCase()}${signalById[id].name.slice(1)}`
+                          : signalById[id].name}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {example && <WholeField figure={example.figure} />}
+          </div>
+        </div>
+        <aside id="info" aria-label="About this foul" tabindex="0">
+          <div class="facts">
+            {facts.map((f) => (
+              <div>
+                <h2>{f.title}</h2>
+                <p>
+                  <Text parts={f.parts} />
+                </p>
+              </div>
+            ))}
+          </div>
+          <p class="note">
+            Rules for the {RULES_SEASON} season. The drawings are simplified and made for this site.
+          </p>
+          <Cites cites={p.rules.map((rule) => ({ field: "cost", source: "rulebook", rule }))} />
+          <NextLink topic="penalties" id={p.id} />
+        </aside>
+      </div>
+    </div>
+  )}
+</Base>

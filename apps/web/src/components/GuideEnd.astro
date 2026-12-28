@@ -1,0 +1,17 @@
+---
+import type { Guide } from "@football/content";
+import Cites from "./Cites";
+import NextLink from "./NextLink";
+
+/* The sources of a guide and the link to the next page. */
+interface Props {
+  guide: Guide;
+}
+const { id, topicId, sections, cites = [] } = Astro.props.guide;
+const rules = sections.flatMap((s) =>
+  (s.rules ?? []).map((rule) => ({ field: "sections", source: "rulebook", rule })),
+);
+---
+
+<Cites cites={[...rules, ...cites]} />
+<NextLink topic={topicId} id={id} />

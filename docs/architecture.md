@@ -23,7 +23,7 @@ apps/
   mobile/     Later. Expo (React Native). Draws the same shapes with react-native-svg.
 ```
 
-`content` and `field` must run anywhere: browser, server, and React Native. Lint or tests enforce that they
+`content` and `field` must run anywhere: browser, server, and React Native. Tests enforce that they
 import no browser or framework code.
 
 ## Views
@@ -37,8 +37,29 @@ type View =
   | { kind: "position"; id: string };
 ```
 
-One function turns a `View` into a URL, and one reads it back. Content ids are permanent, because links,
+`viewToPath` turns a `View` into a URL, and `pathToView` reads it back. `pathToView` needs all the content, so a
+page that reads its own address in the browser uses `splitPath`. Content ids are permanent, because links,
 search, and AI answers depend on them. Add a kind when a section needs it, not before.
+
+## Pages stay small
+
+A page loads only the content that it shows:
+
+- Text that never changes is plain HTML from the build. Home, Learn, Terms, Routes, and each penalty page load no React.
+- An interactive component gets its data from the page as props. `apps/web/src/lib/playProps.ts` prepares it in the
+  build. The component must not import a function that needs all the content, such as `nextStep`.
+- A browser test limits the script size of each section. The largest part of what is left is React itself.
+
+## Colors on the field
+
+Paths of the offense are yellow, paths of the defense are white, and pass rushers are orange. A ring marks the player
+to watch. `PATH_COLOR` and `pathNote` in `packages/field/src/scene.ts` hold this rule and the words for the captions.
+
+## Tests
+
+Unit tests check the content rules and the movement of each play. Browser tests run in Chromium at computer and phone
+sizes. Tests with the tag `@safari` also run in WebKit, the engine of Safari. Give the tag to a test when it covers
+touch, layout, or a new section.
 
 ## Content files
 
@@ -49,7 +70,7 @@ version folder.
 ## Phone first
 
 - Design each screen at 390px, then widen it.
-- On a phone: a bottom tab bar, a sticky title, sheets that slide up in place of popups, 44px targets, and
+- On a phone: a bottom tab bar with five tabs, a sticky title, sheets that slide up in place of popups, 44px targets, and
   swipe between formations. No hover-only actions.
 - Respect safe areas, and keep the page from zooming when a field gets focus.
 - Installable, with an icon. Pages already visited open without a connection.
