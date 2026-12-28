@@ -5,6 +5,7 @@ import {
   PENALTIES,
   SIGNALS,
   chooserOf,
+  downLabel,
   enforce,
   outcomes,
   penaltiesWithSignal,
@@ -69,6 +70,17 @@ describe("enforce", () => {
     expect(enforce(penaltyById["running-into-the-kicker"], at(4, 7, 45))).toEqual(at(4, 2, 50));
   });
 
+  it("counts from the end of a run, from the throw, or from a foul on a return", () => {
+    const after = (id: string) => penaltyExample(penaltyById[id])!.after;
+    // 8 yards for the run and 15 for the foul (14-3-6).
+    for (const id of ["face-mask", "horse-collar", "hip-drop-tackle", "unnecessary-roughness"])
+      expect(after(id), id).toEqual(at(1, 10, 68));
+    expect(after("illegal-forward-pass")).toEqual(at(3, 9, 43));
+    expect(after("block-in-the-back")).toEqual(at(1, 10, 25));
+    expect(after("clipping")).toEqual(at(1, 10, 20));
+    expect(downLabel(enforce(penaltyById["face-mask"], at(1, 8, 92)))).toBe("1st & goal");
+  });
+
   it("stops at half the distance to the goal line", () => {
     expect(enforce(penaltyById["face-mask"], at(1, 8, 92)).yard).toBe(96);
     expect(enforce(penaltyById["offensive-holding"], at(1, 10, 8)).yard).toBe(4);
@@ -97,6 +109,16 @@ describe("search", () => {
     expect(names("the referee is rolling his arms")).toContain("false-start");
     expect(names("late hit")).toContain("unnecessary-roughness");
     expect(names("12 men on the field")).toEqual(["too-many-players"]);
+  });
+
+  it("finds the fouls that fans hear on TV", () => {
+    expect(names("tripping")[0]).toBe("tripping");
+    expect(names("clipping")[0]).toBe("clipping");
+    expect(names("blindside block")[0]).toBe("blindside-block");
+    expect(names("low block")).toContain("block-below-the-waist");
+    expect(names("pick play")).toContain("offensive-pass-interference");
+    expect(names("personal foul")).toContain("horse-collar");
+    expect(names("personal foul")).not.toContain("running-into-the-kicker");
   });
 
   it("gives everything for no text, and nothing for nonsense", () => {

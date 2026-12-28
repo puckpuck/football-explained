@@ -133,6 +133,7 @@ export default function PenaltyFinder({ children }: { children?: ReactNode }) {
           {!all && !found.length && (
             <p>Nothing matches “{text}”. Try one word, such as “holding”, or look for his signal.</p>
           )}
+          <p className="note">This list covers the common fouls, not every foul in the rulebook.</p>
           <NextLink topic="penalties" />
         </aside>
       </div>

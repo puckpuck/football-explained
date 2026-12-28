@@ -6,11 +6,9 @@ import {
   PENALTIES,
   PENALTY_GUIDES,
   RULES_SEASON,
-  downLabel,
   penaltyExample,
   signalById,
   termMarker,
-  placeName,
 } from "@football/content";
 import Cites from "../../components/Cites";
 import FlagExplorer from "../../components/FlagExplorer";
@@ -39,8 +37,7 @@ const cost =
   p &&
   [
     `${p.cost}.`,
-    example &&
-      `For example, ${downLabel(example.before)} at ${placeName(example.before.yard)} becomes ${downLabel(example.after)} at ${placeName(example.after.yard)}.`,
+    example?.text,
     p.by === "either" &&
       "This example is a foul by the defense. If the offense does it, the ball moves back.",
   ]
@@ -51,6 +48,7 @@ const facts = p
       { title: "What it costs", text: cost! },
       { title: "Why it is a rule", text: p.why },
       { title: "Who usually does it", text: `${p.who}.` },
+      ...(p.signals ? [] : [{ title: "The signal", text: "The rulebook shows no signal for this foul." }]),
       ...(p.note ? [{ title: "Good to know", text: p.note }] : []),
     ].map(({ title, text }) => ({ title, parts: mark(text) }))
   : [];

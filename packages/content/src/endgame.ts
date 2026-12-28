@@ -139,7 +139,7 @@ function pass(s: Endgame, gain: number, inBounds: boolean): Omit<EndgameStep, "c
     hurrying: false,
     yard,
     down: firstDown ? 1 : s.down + 1,
-    lineToGain: firstDown ? yard + 10 : s.lineToGain,
+    lineToGain: firstDown ? Math.min(yard + 10, 100) : s.lineToGain,
     passes: s.passes + 1,
   };
   if (after.seconds <= 0)
@@ -252,7 +252,8 @@ export function endgameSummary(s: Endgame): { title: string; text: string[] } {
 }
 
 const ORDINALS = ["1st", "2nd", "3rd", "4th"];
-export const downText = (s: Endgame) => `${ORDINALS[s.down - 1]} & ${s.lineToGain - s.yard}`;
+export const downText = (s: Endgame) =>
+  `${ORDINALS[s.down - 1]} & ${s.lineToGain === 100 ? "goal" : s.lineToGain - s.yard}`;
 
 export function endgameFigure(steps: EndgameStep[]): FieldFigure {
   const last = steps.at(-1);
@@ -264,8 +265,9 @@ export function endgameFigure(steps: EndgameStep[]): FieldFigure {
     marks.push({ type: "path", from, to: s.yard, how: "pass" });
   }
   marks.push({ type: "line", yard: s.yard, as: "scrimmage" });
-  if (s.end !== "kick") marks.push({ type: "line", yard: s.lineToGain, as: "gain" });
-  else marks.push({ type: "path", from: s.yard - 8, to: 110, how: "kick" });
+  // The goal line is the line to gain, so there is no yellow line, as in the Basics drive.
+  if (s.end !== "kick" && s.lineToGain < 100) marks.push({ type: "line", yard: s.lineToGain, as: "gain" });
+  if (s.end === "kick") marks.push({ type: "path", from: s.yard - 8, to: 110, how: "kick" });
   return {
     alt: `Blue has the ball on Gold's ${100 - s.yard}, with ${clockText(s.seconds)} left.`,
     marks,
