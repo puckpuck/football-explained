@@ -2,7 +2,7 @@
 import "../../styles/explorer.css";
 import "../../styles/positions.css";
 import "../../styles/plays.css";
-import { LESSONS, TOPICS, lessonsIn } from "@football/content";
+import { LESSONS, TOPICS, findLesson, formationById, lessonsIn } from "@football/content";
 import Cites from "../../components/Cites";
 import LessonList from "../../components/LessonList.astro";
 import PlayDiagram from "../../components/PlayDiagram";
@@ -23,6 +23,13 @@ export const getStaticPaths = () =>
     };
   });
 const { lesson: l, previous, next } = Astro.props;
+// Coverages has a page for most defenses. The others link to Formations.
+const shown = [...new Set(l.versions.map((v) => v.defense))].map((id) => ({
+  name: formationById[id].name,
+  link: viewHref(
+    findLesson("coverages", id) ? { kind: "lesson", topic: "coverages", id } : { kind: "formation", id },
+  ),
+}));
 const topic = TOPICS.find((t) => t.id === l.topic)!;
 ---
 
@@ -46,6 +53,17 @@ const topic = TOPICS.find((t) => t.id === l.topic)!;
       </div>
       <aside id="info" aria-label="About this play" tabindex="0">
         <p id="sum">{l.sum}</p>
+        {l.topic !== "coverages" && (
+          <p class="shown">
+            Shown against{" "}
+            {shown.map((d, i) => (
+              <>
+                {i > 0 && " and "}
+                <a href={d.link}>{d.name}</a>
+              </>
+            ))}
+          </p>
+        )}
         <div class="facts">
           {l.facts.map((f) => (
             <div>

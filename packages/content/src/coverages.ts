@@ -468,6 +468,7 @@ const LIST: Entry[] = [
         paths: {
           offense: { ...conceptPaths["slant-flat"], rb: [[-1.6, -5]] },
           defense: {
+            m: [[1.6, 2.6]],
             "cb-left": [
               [-16.4, 5.4],
               [-14.3, 7.6],

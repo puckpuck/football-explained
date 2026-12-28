@@ -3,10 +3,12 @@
 .field.tree svg {
   aspect-ratio: 38 / 34;
 }
+.field.short svg {
+  aspect-ratio: 38 / 29;
+}
 /* The script places the players for every frame. */
 .field.play .p {
   transition: none;
-  cursor: default;
 }
 .player {
   display: flex;
@@ -43,10 +45,25 @@
 }
 @media (min-width: 1080px) {
   .field.play svg,
+  .field.short svg,
   .field.tree svg {
     aspect-ratio: auto;
   }
   .diagram .looks span {
     font-size: 0.9rem;
+  }
+}
+.field.play .p.second:not(.on) .mark {
+  stroke: var(--chalk);
+  stroke-width: 0.3;
+}
+.shown {
+  margin-bottom: 0.7rem;
+}
+@media (max-width: 860px) {
+  .shown a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

@@ -22,6 +22,10 @@ export interface Version {
   ball: { to: string | Point; at: number }[];
   /** The team that the lesson is about. Its paths are drawn boldly. It is the offense when left out. */
   focus?: "defense";
+  /** Draw only these players, for a lesson about one of them. */
+  only?: { offense: string[]; defense: string[] };
+  /** Defenders in man coverage who fall a few yards behind. */
+  beaten?: string[];
   /** Seconds that a player waits before he moves. */
   wait?: Record<string, number>;
   /** Draw the areas of the zone defenders. */

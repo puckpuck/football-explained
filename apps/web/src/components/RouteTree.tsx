@@ -7,7 +7,7 @@ import { ArrowHeads, Shapes } from "./Shapes";
 const LABELS: Record<string, [number, number]> = {
   flat: [-18.2, 2.9],
   slant: [-3.4, 8.2],
-  comeback: [-13, 9],
+  comeback: [-10.7, 7.5],
   curl: [-7.4, 9],
   out: [-18.2, 14.6],
   dig: [-1.5, 14.6],
@@ -25,7 +25,7 @@ export default function RouteTree() {
     <div className="field tree">
       <svg viewBox={`${left} ${top} ${width} ${height}`} role="group" aria-label="The route tree">
         <ArrowHeads />
-        <Shapes shapes={scene.ground} />
+        <Shapes shapes={scene.ground.filter((s) => s.type !== "text")} />
         {scene.markers.map((m) => (
           <g
             key={m.key}

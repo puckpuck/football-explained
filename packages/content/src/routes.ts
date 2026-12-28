@@ -23,6 +23,10 @@ interface Route {
   why: string;
   watch: string;
   depth: string;
+  /** What the picture shows, when it needs more than the usual sentence. */
+  shown?: string;
+  /** The path of the deep safety, when he matters. */
+  safety?: Point[];
   sources: string[];
 }
 
@@ -147,6 +151,9 @@ const ROUTE_LIST: Route[] = [
     ],
     at: 3.6,
     depth: "Breaks at 10 to 20 yards",
+    shown:
+      "The slot receiver runs it here. The deep safety has moved to the other side, so the middle is open.",
+    safety: [[5, 17]],
     sum: "He runs up the field, then angles toward the goal posts.",
     why: "It attacks the deep middle. It works best when no safety is there, or when another route has moved him.",
     watch: "Find the deep safety. If he moves the wrong way, this route can score.",
@@ -186,11 +193,19 @@ const routeLessons: Lesson[] = ROUTE_LIST.map((r) => ({
     {
       id: "route",
       name: `Number ${r.number} on the route tree`,
-      text: "The slot receiver runs it here. The nickel back follows him.",
+      text: r.shown ?? "The slot receiver runs it here. The nickel back follows him, a step behind.",
       offense: TREE_FORMATION,
       defense: "cover-1",
       type: "pass",
-      paths: { offense: pathsFrom(TREE_FORMATION, { [TREE_PLAYER]: r.steps }) },
+      paths: {
+        offense: pathsFrom(TREE_FORMATION, { [TREE_PLAYER]: r.steps }),
+        defense: { w: [[0.4, 7.4]], ...(r.safety && { fs: r.safety }) },
+      },
+      beaten: ["nb"],
+      only: {
+        offense: ["lt", "lg", "c", "rg", "rt", "qb", TREE_PLAYER],
+        defense: ["nb", "w", "fs"],
+      },
       key: { offense: [TREE_PLAYER] },
       ball: [{ to: TREE_PLAYER, at: r.at }],
     },
@@ -221,7 +236,10 @@ interface Concept {
   offense?: string;
   defense: string;
   steps: Paths;
+  /** The defender to watch. */
   key: string[];
+  /** The routes that put him in a bind. They are drawn boldly. */
+  pair: string[];
   cases: Case[];
   beats: string;
   watch: string;
@@ -263,6 +281,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["nb"],
+    pair: ["x", "h"],
     cases: [
       {
         id: "flat-covered",
@@ -314,6 +333,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["ss"],
+    pair: ["y", "rb"],
     cases: [
       {
         id: "flat-covered",
@@ -334,7 +354,7 @@ const CONCEPT_LIST: Concept[] = [
       "Short zone defenders. Against man coverage, the tight end keeps running outside and doesn't stop.",
     watch:
       "It is a favorite when the offense needs a few yards. Look for the tight end to turn around quickly.",
-    answer: "Two defenders can take the two routes and let the deep receiver go to a safety.",
+    answer: "Two defenders can take the two routes and let a cornerback take the deep receiver.",
     cites: [...cite("sum", "fpc-stick"), ...cite("Meant to beat", "fpc-stick")],
   },
   {
@@ -366,6 +386,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["nb"],
+    pair: ["x", "h"],
     cases: [
       {
         id: "flat-covered",
@@ -416,6 +437,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["cb-left"],
+    pair: ["x", "h"],
     cases: [
       {
         id: "corner-covered",
@@ -472,6 +494,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["nb", "ss"],
+    pair: ["h", "y"],
     cases: [
       {
         id: "nickel-back-stuck",
@@ -513,7 +536,7 @@ const CONCEPT_LIST: Concept[] = [
     name: "Four verticals",
     aka: "Four verts",
     group: DEEP,
-    sum: "Four receivers run straight up the field. The defense needs a deep defender for each of them.",
+    sum: "Four receivers run straight up the field. The defense needs a deep defender for each of them. Cover 3, shown here, has only three.",
     defense: "cover-3",
     steps: {
       x: [
@@ -538,6 +561,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["fs"],
+    pair: ["h", "y"],
     cases: [
       {
         id: "safety-right",
@@ -592,6 +616,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["ss"],
+    pair: ["y", "rb"],
     cases: [
       {
         id: "short-covered",
@@ -644,6 +669,7 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["fs"],
+    pair: ["h", "x"],
     cases: [
       {
         id: "safety-deep",
@@ -696,27 +722,32 @@ const CONCEPT_LIST: Concept[] = [
         [12.15, 4.7],
       ],
       x: [
-        [0, 6.7],
-        [10.5, 14.7],
-        [26.5, 17.7],
+        [0, 14.7],
+        [7, 22.7],
       ],
       z: [
-        [0.5, 17.9],
-        [2, 14.9],
+        [1, 8.9],
+        [1, 23.5],
       ],
       h: [
-        [0, 12.9],
-        [6, 20.9],
+        [0, 6.9],
+        [19, 16.4],
       ],
     },
     key: ["ss"],
+    pair: ["h", "y", "qb"],
     cases: [
       {
         id: "flat-covered",
         name: "The strong safety takes the tight end",
-        text: "The deeper crossing route is open behind him. Throw it to X.",
+        text: "The deeper crossing route is open behind him. Throw it to H.",
         defense: {
-          ss: [[15.4, 3.6]],
+          ss: [[14.4, 3.6]],
+          "dt-left": [[-2.5, 1.6]],
+          "dt-right": [[1.4, 1.6]],
+          "de-left": [[-6, 1.5]],
+          fs: [[-4, 21.6]],
+          "cb-right": [[16, 21.6]],
           "de-right": [
             [5.6, 0.2],
             [4.6, -2.2],
@@ -727,7 +758,7 @@ const CONCEPT_LIST: Concept[] = [
             [3.4, 6],
           ],
         },
-        ball: [{ to: "x", at: 4.1 }],
+        ball: [{ to: "h", at: 4.2 }],
       },
       {
         id: "flat-open",
@@ -735,6 +766,11 @@ const CONCEPT_LIST: Concept[] = [
         text: "The tight end is alone in the flat. Throw it to Y.",
         defense: {
           ss: [[10.6, 9.6]],
+          "dt-left": [[-2.5, 1.6]],
+          "dt-right": [[1.4, 1.6]],
+          "de-left": [[-6, 1.5]],
+          fs: [[-4, 21.6]],
+          "cb-right": [[16, 21.6]],
           "de-right": [
             [5.6, 0.2],
             [4.6, -2.2],
@@ -797,12 +833,21 @@ const CONCEPT_LIST: Concept[] = [
       ],
     },
     key: ["de-right"],
+    pair: ["rb", "c", "rg", "rt"],
     cases: [
       {
         id: "rush",
         name: "The end rushes",
         text: "He runs past the play. Throw it to the back, behind three linemen.",
         defense: {
+          "dt-left": [
+            [-1, -2.4],
+            [-1.6, -6.9],
+          ],
+          "dt-right": [
+            [2.6, -2.4],
+            [1.6, -6.9],
+          ],
           "de-right": [
             [6.6, -3],
             [2, -8],
@@ -816,6 +861,14 @@ const CONCEPT_LIST: Concept[] = [
         name: "The end stays with the back",
         text: "The screen is covered. Throw it at the back's feet and try again.",
         defense: {
+          "dt-left": [
+            [-1, -2.4],
+            [-1.6, -6.9],
+          ],
+          "dt-right": [
+            [2.6, -2.4],
+            [1.6, -6.9],
+          ],
           "de-right": [
             [7, -1.6],
             [10.8, -1.8],
@@ -850,7 +903,7 @@ const conceptLessons: Lesson[] = CONCEPT_LIST.map((c) => ({
     defense: c.defense,
     type: "pass" as const,
     paths: { offense: conceptPaths[c.id], defense },
-    key: { defense: c.key },
+    key: { offense: c.pair, defense: c.key },
   })),
   facts: [
     { title: "Meant to beat", text: c.beats },

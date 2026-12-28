@@ -6,8 +6,8 @@ import {
   type Teams,
   type Version,
 } from "@football/content";
-import { boldArrow } from "./scene";
-import type { Shape } from "./shapes";
+import { PLAY_VIEW, RUN_VIEW, boldArrow } from "./scene";
+import type { Box, Shape } from "./shapes";
 
 /* Turns one version of a play into movement. Players without a path in the content get a sensible one:
    linemen block, rushers rush, defenders follow their man or drop to their zone, and on a run the free
@@ -27,6 +27,8 @@ const DEEPEST = 22.6;
 type Mover = (time: number) => Point;
 
 export interface Motion {
+  /** The part of the field to show. */
+  view: Box;
   teams: Teams;
   /** Seconds from the snap to the end. */
   duration: number;
@@ -153,11 +155,15 @@ export function buildMotion(version: Version): Motion {
       };
     } else if (man) {
       const target = movers[`0:${man}`];
+      const isBeaten = version.beaten?.includes(p.id);
       const side = p.x <= start(offense, man)[0] - 0.5 ? -1 : 1;
       mover = (time) => {
-        const seen = target(time - 0.3);
+        const seen = target(time - (isBeaten ? 0.55 : 0.3));
         const share = Math.min(1, time / 1.6);
-        const close: Point = [Math.max(-18, Math.min(18, seen[0] + side * 1.1)), seen[1] + 1.5];
+        // A beaten defender chases in the receiver's footsteps. Any other one stays next to him.
+        const close: Point = isBeaten
+          ? seen
+          : [Math.max(-18, Math.min(18, seen[0] + side * 1.1)), seen[1] + 1.5];
         return between(from, close, share * share * (3 - 2 * share));
       };
     } else if (zone) {
@@ -168,8 +174,15 @@ export function buildMotion(version: Version): Motion {
     movers[`1:${p.id}`] = mover;
   }
 
+  const shown = (f: Formation, ids?: string[]) =>
+    ids ? { ...f, players: f.players.filter((p) => ids.includes(p.id)) } : f;
+
   return {
-    teams,
+    view: isPass ? PLAY_VIEW : RUN_VIEW,
+    teams: {
+      offense: shown(offense, version.only?.offense),
+      defense: shown(defense, version.only?.defense),
+    },
     duration,
     ball,
     places: (time) => Object.fromEntries(Object.entries(movers).map(([key, move]) => [key, move(time)])),

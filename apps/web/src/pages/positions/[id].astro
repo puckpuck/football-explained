@@ -1,7 +1,7 @@
 ---
 import "../../styles/explorer.css";
 import "../../styles/positions.css";
-import { POSITIONS } from "@football/content";
+import { POSITIONS, POSITION_TOPICS, TOPICS } from "@football/content";
 import Cites from "../../components/Cites";
 import { PositionDiagram } from "../../components/PositionDiagram";
 import PositionList from "../../components/PositionList.astro";
@@ -16,6 +16,7 @@ export const getStaticPaths = () =>
     return { params: { id: position.id }, props: { position, previous: link(i - 1), next: link(i + 1) } };
   });
 const { position: p, previous, next } = Astro.props;
+const topic = TOPICS.find((t) => t.id === POSITION_TOPICS[p.id]);
 ---
 
 <Base title={`${p.name} explained | Football Explained`} description={`${p.sum} ${p.where}`}>
@@ -62,6 +63,13 @@ const { position: p, previous, next } = Astro.props;
             </div>
           )}
         </div>
+        {topic && (
+          <p>
+            <a class="next" href={viewHref({ kind: "topic", id: topic.id })}>
+              See him at work in {topic.name}
+            </a>
+          </p>
+        )}
         <Cites cites={p.cites} />
       </aside>
     </div>

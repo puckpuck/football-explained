@@ -1,6 +1,6 @@
 import { LESSONS, type Version } from "@football/content";
 import { describe, expect, it } from "vitest";
-import { PLAY_VIEW, buildMotion } from "../src";
+import { buildMotion } from "../src";
 
 const ALL = LESSONS.flatMap((l) =>
   l.versions.map((v): [string, Version] => [`${l.topic}/${l.id} ${v.id}`, v]),
@@ -16,7 +16,7 @@ describe.each(ALL)("%s", (_, version) => {
     expect(Object.keys(start)).toHaveLength(22);
     for (const [team, f] of [motion.teams.offense, motion.teams.defense].entries())
       for (const p of f.players) expect(gap(start[`${team}:${p.id}`], [p.x, p.y]), p.id).toBeLessThan(0.01);
-    const { left, top, width, height } = PLAY_VIEW;
+    const { left, top, width, height } = motion.view;
     for (const time of times)
       for (const [id, [x, y]] of Object.entries(motion.places(time))) {
         expect(Math.abs(x), `${id} at ${time}`).toBeLessThan(-left);
@@ -82,7 +82,7 @@ describe.each(ALL)("%s", (_, version) => {
       // Some versions show a throw that the defense covers.
       if (!version.ball.length || (version.focus && version.id !== "weak")) return;
       const { to, at } = version.ball[version.ball.length - 1];
-      if (typeof to !== "string" || version.key.offense) return;
+      if (typeof to !== "string") return;
       const places = motion.places(at);
       const near = Math.min(
         ...Object.entries(places)

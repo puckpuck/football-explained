@@ -152,3 +152,28 @@
     aspect-ratio: auto;
   }
 }
+.chosen {
+  display: none;
+}
+/* On a phone, short choices above the field keep the choice and the picture on one screen. */
+@media (max-width: 860px) {
+  .looks:not(.single) {
+    order: -1;
+    grid-auto-flow: column;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+  }
+  .looks:not(.single) button {
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+  .looks:not(.single) span {
+    display: none;
+  }
+  .chosen {
+    display: block;
+    margin-top: 0.7rem;
+  }
+}

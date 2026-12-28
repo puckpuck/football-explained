@@ -97,6 +97,8 @@ interface FieldProps {
   arrows?: Shape[];
   /** Ids of players in the other formation to point out. */
   highlightOpponent?: string[];
+  /** The yellow ring means the offense. The other team gets a white ring. Without this, it is the reverse. */
+  ringOffense?: boolean;
   /** A play to draw at one moment, instead of the players in their places. */
   play?: { motion: Motion; time: number; zones: boolean };
   /** Leave out the line that explains the line rules. */
@@ -113,7 +115,7 @@ interface FieldProps {
 
 export default function Field(props: FieldProps) {
   const { formation, opponent, highlight, focus, arrows, linkFor, selection = null, onSelect, popup } = props;
-  const { highlightOpponent, play, hideLineRule, view } = props;
+  const { highlightOpponent, play, hideLineRule, view, ringOffense } = props;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -130,6 +132,7 @@ export default function Field(props: FieldProps) {
   }
   if (hideLineRule) scene.lineRule = null;
   if (play) {
+    scene.view = play.motion.view;
     const places = play.motion.places(play.time);
     for (const m of scene.markers) {
       const [x, y] = places[`${m.team}:${m.id}`];
@@ -209,7 +212,10 @@ export default function Field(props: FieldProps) {
   };
 
   return (
-    <div className={`field${play ? " play" : ""}${view ? " close" : ""}`} ref={root}>
+    <div
+      className={`field${play ? (scene.view.height < 30 ? " play short" : " play") : ""}${view ? " close" : ""}`}
+      ref={root}
+    >
       <svg
         ref={svg}
         onClickCapture={onTouchSelect}
@@ -240,7 +246,7 @@ export default function Field(props: FieldProps) {
             <PlayerMarker
               key={m.key}
               marker={m}
-              state={`${isSelected(m) ? " on" : ""}${lit ? " lit" : ""}${focus && !lit ? " dim" : ""}`}
+              state={`${isSelected(m) ? " on" : ""}${lit ? (play && (m.team === 0) !== !!ringOffense ? " lit second" : " lit") : ""}${focus && !lit ? " dim" : ""}`}
               link={linkFor?.(m)}
               onSelect={onSelect && (() => onSelect({ team: m.team, id: m.id }))}
             />

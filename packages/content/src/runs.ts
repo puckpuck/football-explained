@@ -26,6 +26,8 @@ interface Run {
   handoff: number;
   /** Changes to the paths from the research file. */
   paths?: Paths;
+  /** Where defenders go in both versions, when they do not chase the ball. */
+  defense?: Paths;
   /** Seconds that a player waits before he moves. */
   wait?: Record<string, number>;
   /** The blockers who make the play. */
@@ -213,6 +215,23 @@ const LIST: Run[] = [
     how: "The receivers run deep and take defenders with them. The quarterback waits, then hands the ball off.",
     handoff: 1.1,
     wait: { rb: 0.85 },
+    // They expect a pass: the ends rush wide, and the others go back with the receivers.
+    defense: {
+      "de-left": [
+        [-6.8, -1.6],
+        [-5.4, -5],
+      ],
+      "de-right": [
+        [8.4, -1.6],
+        [6, -5],
+      ],
+      w: [[-7.4, 10.4]],
+      s: [[8, 11]],
+      "cb-left": [[-16.3, 17.6]],
+      "cb-right": [[16.3, 17.6]],
+      fs: [[-5, 16]],
+      ss: [[6, 15.4]],
+    },
     key: ["lt", "rt", "c"],
     stop: {
       text: "The rushers stay in their lanes, and Mike waits instead of running back to cover a pass.",
@@ -270,7 +289,7 @@ const simple: Lesson[] = LIST.map((r) => {
         id: "works",
         name: "How it works",
         text: r.how,
-        paths: { offense: moves },
+        paths: { offense: moves, defense: r.defense },
         key: { offense: [runner, ...r.key] },
         ball,
       },
@@ -280,7 +299,10 @@ const simple: Lesson[] = LIST.map((r) => {
         name: "How the defense stops it",
         text: r.stop.text,
         focus: "defense",
-        paths: { offense: { ...moves, [runner]: r.stop.runner }, defense: r.stop.defense },
+        paths: {
+          offense: { ...moves, [runner]: r.stop.runner },
+          defense: { ...r.defense, ...r.stop.defense },
+        },
         key: { offense: [runner], defense: Object.keys(r.stop.defense) },
         ball,
       },
