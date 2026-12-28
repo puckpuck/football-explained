@@ -82,8 +82,37 @@ A half can't end on a defensive foul if the offense wants one more play: it gets
 - A failed challenge costs a timeout.
 - The coach can't challenge after the two-minute warning of either half, on scoring plays, on tries, on turnovers,
   or in overtime. Replay officials start those reviews.
-- Penalties such as holding and grounding are generally **not** reviewable.
+- Most foul calls can't be challenged. See the lists below.
 - A call changes only with **clear and obvious** video evidence.
+
+## What can be reviewed [15-3]
+
+| Kind                            | The question replay can answer                                                                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Possession [15-3-2]             | Catch or no catch? Who recovered the loose ball? Fumble or forward pass? Did the runner lose the ball before he was down?                                              |
+| Ball or ground contact [15-3-3] | Was the runner down by contact? Was the pass thrown before the passer was down? Did someone touch the pass, kick, or loose ball? Did a kick hit the ground?            |
+| Goal line [15-3-4]              | Did the ball break the plane? Where did a returner's momentum carry him from?                                                                                          |
+| Boundary lines [15-3-5]         | Was the runner, receiver, passer, or kick coverage player out of bounds? Where did a loose ball cross the sideline?                                                    |
+| Line of scrimmage [15-3-6]      | Was a pass or kick made from beyond the line?                                                                                                                          |
+| Line to gain [15-3-7]           | Was the ball short of the first down or past it?                                                                                                                       |
+| Player count [15-3-8]           | How many players were on the field?                                                                                                                                    |
+| Game clock [15-3-9]             | Can time be put back? Replay never takes time off under this article. Restoring time after the last play of a half needs at least 2 seconds left, with further limits. |
+| Ejection [15-3-10]              | Should a player have been disqualified?                                                                                                                                |
+| Other [15-3-11]                 | Was a pass forward or backward, or an illegal forward pass? Did a field goal or try go through? Was a handoff forward? Did the ball hit a foreign object?              |
+| Penalty details [15-7-1]        | Down, yardage, player number, and spot of a foul.                                                                                                                      |
+
+**Not reviewable** [15-4]: an erroneous whistle, an illegal bat or kick, intentional grounding, an ineligible
+receiver downfield, illegal contact, an illegal block, and anything not listed in 15-3.
+
+**But replay officials may help correct some called fouls** when the video is clear and obvious [15-9]:
+
+- roughing the passer called only for a hit to the head or neck that did not happen
+- grounding called when the passer was out of the pocket
+- unnecessary roughness called for an out of bounds hit, or a defenseless head hit, that did not happen
+- face mask, horse-collar, or tripping called with no such contact
+- roughing or running into the kicker when the defender touched the kick
+
+This is not a coach's challenge. It lets replay fix certain flags, not add new ones from this list.
 
 ## Overtime [16]
 
@@ -174,7 +203,6 @@ comes with a 10-second runoff [4-7-1]. The offense has no timeout to use instead
 
 - **Times per play** (2 seconds for a kneel, 6 for a catch) are teaching assumptions.
 - **Field goal distance:** "plus 17 or 18" depends on where the holder sets up.
-- **Challenge list:** the builder should check Rule 15-3 before listing reviewable plays.
 - Fourth-down numbers come from one data site [Vertize] that uses public nflverse data.
 
 ## Sources
