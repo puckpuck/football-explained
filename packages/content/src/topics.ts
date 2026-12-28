@@ -61,7 +61,7 @@ export const TOPICS: Topic[] = [
     name: "Penalties",
     short: "Penalties",
     summary: "What each flag means, what it costs, and why it was called.",
-    live: false,
+    live: true,
   },
   {
     id: "clock",

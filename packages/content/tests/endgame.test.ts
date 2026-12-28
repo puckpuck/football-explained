@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ENDGAME_START,
+  GOOD_WAY,
   GUIDES,
   choicesFor,
   endgameFigure,
@@ -9,6 +10,7 @@ import {
   knownChoices,
   playEndgame,
   sourceById,
+  whyOnlyKick,
   type EndgameStep,
 } from "../src";
 
@@ -51,6 +53,25 @@ describe("the end of a game", () => {
 
   it("can run out of time, so that the choice matters", () => {
     expect(PATHS.some((p) => endOf(playEndgame(p)).end === "expired")).toBe(true);
+  });
+
+  it("allows a third pass whenever there is time, and says why when only a kick is left", () => {
+    for (const path of PATHS)
+      for (const { after: s } of playEndgame(path)) {
+        const ids = choicesFor(s).map((c) => c.id);
+        if (!s.end && !s.running && s.passes < 3 && s.seconds > 6)
+          expect(ids, path.join()).toContain("middle");
+        const only = ids.join() === "kick";
+        expect(whyOnlyKick(s) !== null, path.join()).toBe(only);
+      }
+    expect(PATHS.some((p) => endOf(playEndgame(p)).passes === 3)).toBe(true);
+  });
+
+  it("has a good way with a short kick and no time to answer", () => {
+    const steps = playEndgame(GOOD_WAY);
+    expect(steps.map((s) => s.after.seconds)).toEqual([34, 19, 13, 3, 3]);
+    expect(kickLength(endOf(steps))).toBe(34);
+    expect(endOf(steps).end).toBe("kick");
   });
 
   it("never offers a kick while the clock runs", () => {

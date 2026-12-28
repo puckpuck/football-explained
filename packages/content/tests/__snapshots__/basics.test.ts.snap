@@ -35,5 +35,7 @@ exports[`keeps ids that links depend on 2`] = `
   "spike-and-runoff",
   "go-for-it",
   "replay",
+  "how-penalties-work",
+  "accept-or-decline",
 ]
 `;

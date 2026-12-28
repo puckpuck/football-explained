@@ -1,7 +1,9 @@
 import { FORMATIONS, formationById } from "./formations";
 import { GUIDES, guideById } from "./guides";
 import { findLesson, lessonsIn } from "./lessonList";
+import { PENALTIES, penaltyById } from "./penalties";
 import { POSITIONS, positionById } from "./positions";
+import { signalById } from "./signals";
 import { TOPICS } from "./topics";
 import type { View } from "./view";
 
@@ -20,6 +22,12 @@ export function viewName(view: View): string {
       return formationById[view.id].name;
     case "guide":
       return guideById[view.id].name;
+    case "penalty":
+      return penaltyById[view.id].name;
+    case "signal":
+      return signalById[view.id].name;
+    case "flag":
+      return guideById["accept-or-decline"].name;
     case "drive":
       return viewName({ kind: "topic", id: "basics" });
     case "endgame":
@@ -34,7 +42,10 @@ export function pagesOf(topicId: string): View[] {
   if (topicId === "positions") return POSITIONS.map(({ id }) => ({ kind: "position", id }));
   if (topicId === "formations") return FORMATIONS.map(({ id }) => ({ kind: "formation", id }));
   const guides = GUIDES.filter((g) => g.topicId === topicId);
-  if (guides.length) return guides.map(({ id }) => ({ kind: "guide", id }));
+  const guideViews = guides.map(({ id }): View => ({ kind: "guide", id }));
+  if (topicId === "penalties")
+    return [...guideViews, ...PENALTIES.map(({ id }): View => ({ kind: "penalty", id }))];
+  if (guides.length) return guideViews;
   return lessonsIn(topicId).map(({ id }) => ({ kind: "lesson", topic: topicId, id }));
 }
 

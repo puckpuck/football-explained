@@ -21,8 +21,15 @@ import Base from "../../layouts/Base.astro";
     </style>
   </noscript>
   <DriveExplorer client:load>
-    <GuideTabs topicId="basics" first="One drive" also={[{ id: "clock", name: "The clock" }]} />
     <Cites slot="sources" cites={DRIVE_RULES.map((rule) => ({ field: "drive", source: "rulebook", rule }))} />
     <NextLink slot="end" topic="basics" />
+    <GuideTabs
+      topicId="basics"
+      first="One drive"
+      also={[
+        { id: "clock", name: "The clock" },
+        { id: "penalties", name: "Penalties" },
+      ]}
+    />
   </DriveExplorer>
 </Base>

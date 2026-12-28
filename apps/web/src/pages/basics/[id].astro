@@ -20,7 +20,10 @@ const { guide } = Astro.props;
     <GuideTabs
       topicId="basics"
       first="One drive"
-      also={[{ id: "clock", name: "The clock" }]}
+      also={[
+        { id: "clock", name: "The clock" },
+        { id: "penalties", name: "Penalties" },
+      ]}
       current={guide.id}
     />
     <GuideEnd slot="end" guide={guide} />

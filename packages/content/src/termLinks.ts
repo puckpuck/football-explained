@@ -12,6 +12,8 @@ interface Spelling {
   after?: string;
 }
 const SPELLINGS: Record<string, Spelling> = {
+  penalty: { words: "penalt(?:y|ies)" },
+  "loss-of-down": { words: "loss of down|lost down" },
   down: { words: "(?:first|second|third|fourth|early) downs?" },
   drive: { words: "drives?", before: "(?:a|the|this|that|each|its|last|long|one|next|whole) " },
   read: { words: "reads?", after: " (?:him|one)\\b" },

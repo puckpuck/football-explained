@@ -13,4 +13,6 @@ export const guideTopics: Record<string, string> = {
   "spike-and-runoff": "clock",
   "go-for-it": "clock",
   replay: "clock",
+  "how-penalties-work": "penalties",
+  "accept-or-decline": "penalties",
 };

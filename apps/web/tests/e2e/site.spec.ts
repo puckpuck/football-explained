@@ -161,6 +161,9 @@ for (const [path, limit] of [
   ["basics/", 270],
   ["basics/downs/", 270],
   ["clock/", 270],
+  ["penalties/", 270],
+  ["penalties/roughing-the-passer/", 10],
+  ["penalties/accept-or-decline/", 270],
 ] as const)
   test(`the scripts stay under ${limit} kB: ${path || "home"}`, async ({ page, isMobile }) => {
     test.skip(isMobile, "Both sizes load the same files.");

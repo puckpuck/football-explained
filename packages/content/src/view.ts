@@ -14,6 +14,11 @@ export type View =
   | { kind: "endgame"; choices: string[] }
   /** A short page of text and pictures inside a topic. */
   | { kind: "guide"; id: string }
+  | { kind: "penalty"; id: string }
+  /** The penalty finder, showing one signal of the referee. */
+  | { kind: "signal"; id: string }
+  /** One play on the accept-or-decline page. */
+  | { kind: "flag"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
   | { kind: "position"; id: string; look?: string }
   /** A page with an animated play. `version` is one thing that can happen. Leave it out for the first one. */
@@ -45,6 +50,12 @@ export function viewToPath(view: View): string {
       return `clock/?do=${view.choices.join(",")}`;
     case "guide":
       return `${guideTopics[view.id]}/${view.id}/`;
+    case "penalty":
+      return `penalties/${view.id}/`;
+    case "signal":
+      return `penalties/?signal=${view.id}`;
+    case "flag":
+      return `penalties/accept-or-decline/?play=${view.id}`;
     case "position":
       return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
     case "lesson":

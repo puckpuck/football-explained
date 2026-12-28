@@ -118,6 +118,8 @@ test(
       "basics/scoring/",
       "clock/",
       "clock/kneel-down/",
+      "penalties/",
+      "penalties/roughing-the-passer/",
       "positions/",
       "positions/guard/",
       "routes/",

@@ -15,6 +15,41 @@ export type TermGroup = (typeof TERM_GROUPS)[number];
 
 export const TERMS: Term[] = [
   {
+    id: "foul",
+    group: "Playing the game",
+    see: { kind: "topic", id: "penalties" },
+    term: "Foul",
+    meaning: "A broken rule. An official marks it with a yellow flag.",
+  },
+  {
+    id: "penalty",
+    group: "Playing the game",
+    see: { kind: "guide", id: "how-penalties-work" },
+    term: "Penalty",
+    meaning: "The cost of a foul, usually in yards.",
+  },
+  {
+    id: "spot-foul",
+    group: "Playing the game",
+    see: { kind: "penalty", id: "defensive-pass-interference" },
+    term: "Spot foul",
+    meaning: "A foul that is enforced from the place where it happened.",
+  },
+  {
+    id: "loss-of-down",
+    group: "Playing the game",
+    see: { kind: "penalty", id: "intentional-grounding" },
+    term: "Loss of down",
+    meaning: "The team does not get to play the down again.",
+  },
+  {
+    id: "offsetting",
+    group: "Playing the game",
+    see: { kind: "guide", id: "accept-or-decline" },
+    term: "Offsetting",
+    meaning: "Fouls by both teams cancel, and the down is played again.",
+  },
+  {
     id: "play-clock",
     group: "The clock",
     see: { kind: "guide", id: "clock-stops" },
