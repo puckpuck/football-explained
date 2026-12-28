@@ -4,6 +4,7 @@ import {
   GUIDES,
   FORMATIONS,
   LESSONS,
+  FLAG_CALLS,
   NO_OPPONENT,
   PENALTIES,
   POSITIONS,
@@ -29,6 +30,7 @@ const views: View[] = [
   { kind: "endgame", choices: ["middle"] },
   { kind: "endgame", choices: ["middle", "timeout", "sideline", "kick"] },
   ...PENALTIES.map((p): View => ({ kind: "penalty", id: p.id })),
+  ...FLAG_CALLS.map((c): View => ({ kind: "flag", id: c.id })),
   ...SIGNALS.map((s): View => ({ kind: "signal", id: s.id })),
   ...GUIDES.map((g): View => ({ kind: "guide", id: g.id })),
   ...FORMATIONS.flatMap((f): View[] => [

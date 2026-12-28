@@ -204,3 +204,34 @@
     height: 112px;
   }
 }
+/* The two outcomes of a flag, side by side. */
+.guide > .app .no-js {
+  display: none;
+}
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0.7rem 0;
+}
+.answers button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  line-height: 1.35;
+  border-width: 2px;
+}
+.answers b {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.answers button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.outcome h3:focus {
+  outline: none;
+}

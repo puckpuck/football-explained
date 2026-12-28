@@ -9,9 +9,10 @@ import {
   downLabel,
   penaltyExample,
   signalById,
-  spotName,
+  placeName,
 } from "@football/content";
 import Cites from "../../components/Cites";
+import FlagExplorer from "../../components/FlagExplorer";
 import GuidePage from "../../components/GuidePage";
 import GuideTabs from "../../components/GuideTabs.astro";
 import SignalDrawing from "../../components/SignalDrawing";
@@ -30,12 +31,16 @@ const description = p
   ? `${p.what} Cost: ${p.cost}.`
   : `${guide!.summary} NFL rules explained in plain language.`;
 const by = p && { either: "Either team" }[p.by as "either"];
-const place = (yard: number) => spotName(yard).replace(/^own /, "Blue's own ");
 const also = [{ id: "basics", name: "Basics" }];
 ---
 
 <Base title={`${title} | Football Explained`} description={description}>
-  {guide && (
+  {guide?.id === "accept-or-decline" && (
+    <FlagExplorer client:load>
+      <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
+    </FlagExplorer>
+  )}
+  {guide && guide.id !== "accept-or-decline" && (
     <GuidePage client:load id={guide.id}>
       <GuideTabs topicId="penalties" first="Find a penalty" current={guide.id} also={also} />
     </GuidePage>
@@ -82,7 +87,7 @@ const also = [{ id: "basics", name: "Basics" }];
               <p>
                 {p.cost}.{" "}
                 {example &&
-                  `For example, ${downLabel(example.before)} at ${place(example.before.yard)} becomes ${downLabel(example.after)} at ${place(example.after.yard)}.`}
+                  `For example, ${downLabel(example.before)} at ${placeName(example.before.yard)} becomes ${downLabel(example.after)} at ${placeName(example.after.yard)}.`}
                 {by && " This example is a foul by the defense. If the offense does it, the ball moves back."}
               </p>
             </div>

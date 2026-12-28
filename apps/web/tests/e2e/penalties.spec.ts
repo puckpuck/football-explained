@@ -39,6 +39,7 @@ test("penalty screens fit, and show the signal and the field", async ({ page, is
     "block-in-the-back/",
     "kick-catch-interference/",
     "how-penalties-work/",
+    "accept-or-decline/",
   ];
   for (const path of paths) {
     await page.goto(`penalties/${path}`);
@@ -97,4 +98,23 @@ test.describe("without JavaScript", () => {
     await page.getByRole("link", { name: /Hip-drop tackle/ }).click();
     await expect(page.getByRole("heading", { name: "What it costs" })).toBeVisible();
   });
+});
+
+test("the reader accepts or declines, and sees both outcomes side by side", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("penalties/accept-or-decline/");
+  await page.waitForLoadState("networkidle");
+  const answers = page.locator(".answers button");
+  await expect(answers).toContainText(["3rd & 3", "1st & 10"]);
+  const [a, b] = [(await answers.nth(0).boundingBox())!, (await answers.nth(1).boundingBox())!];
+  expect(a.y).toBe(b.y);
+  await answers.nth(0).click();
+  await expect(page.getByRole("heading", { name: "Most teams decline here." })).toBeVisible();
+  await page.goto("penalties/accept-or-decline/?play=close-call");
+  await page.waitForLoadState("networkidle");
+  await answers.nth(1).click();
+  await expect(page.getByRole("heading", { name: /A close call/ })).toBeVisible();
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(page).toHaveURL(/play=free-play$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

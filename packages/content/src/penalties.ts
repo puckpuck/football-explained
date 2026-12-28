@@ -594,6 +594,9 @@ export interface DownState {
 const ORDINALS = ["1st", "2nd", "3rd", "4th"];
 export const downLabel = ({ down, toGo }: DownState) => `${ORDINALS[down - 1]} & ${toGo}`;
 
+/** A place on the field, for use in a sentence. */
+export const placeName = (yard: number) => spotName(yard).replace(/^own /, "Blue's own ");
+
 /** Where the ball goes after the foul. Blue has the ball, and "either" means a foul by Gold. */
 export function enforce(p: Penalty, before: DownState): DownState {
   const { down, toGo, yard } = before;

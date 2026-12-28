@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  FLAG_CALLS,
   GUIDES,
   PENALTIES,
   SIGNALS,
+  chooserOf,
   enforce,
+  outcomes,
   penaltiesWithSignal,
   penaltyById,
   penaltyExample,
@@ -103,5 +106,20 @@ describe("search", () => {
 
   it("finds each foul by its own name first", () => {
     for (const p of PENALTIES) expect(names(p.name)[0], p.name).toBe(p.id);
+  });
+});
+
+describe("accept or decline", () => {
+  it("works out both outcomes", () => {
+    const states = Object.fromEntries(FLAG_CALLS.map((c) => [c.id, outcomes(c)]));
+    expect(states["free-play"]).toEqual({ accept: at(3, 3, 45), decline: at(1, 10, 52) });
+    expect(states["stopped-anyway"]).toEqual({ accept: at(3, 20, 35), decline: at(4, 10, 45) });
+    expect(states["big-gain"]).toEqual({ accept: at(2, 17, 35), decline: at(1, 10, 60) });
+    expect(states["close-call"]).toEqual({ accept: at(3, 20, 38), decline: at(4, 3, 55) });
+  });
+
+  it("has a clear yes, a clear no, and a close call", () => {
+    expect(new Set(FLAG_CALLS.map((c) => c.best))).toEqual(new Set(["accept", "decline", "close"]));
+    expect(FLAG_CALLS.map(chooserOf)).toEqual(["Blue", "Gold", "Gold", "Gold"]);
   });
 });

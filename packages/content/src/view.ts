@@ -1,5 +1,6 @@
 import { playIndex } from "./drive";
 import { knownChoices } from "./endgame";
+import { flagCallById } from "./flagCalls";
 import { formationById } from "./formations";
 import { guideById } from "./guides";
 import { findLesson } from "./lessonList";
@@ -25,6 +26,8 @@ export type View =
   | { kind: "penalty"; id: string }
   /** The penalty finder, showing one signal of the referee. */
   | { kind: "signal"; id: string }
+  /** One play on the accept-or-decline page. */
+  | { kind: "flag"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
   | { kind: "position"; id: string; look?: string }
   /** A page with an animated play. `version` is one thing that can happen. Leave it out for the first one. */
@@ -60,6 +63,8 @@ export function viewToPath(view: View): string {
       return `penalties/${view.id}/`;
     case "signal":
       return `penalties/?signal=${view.id}`;
+    case "flag":
+      return `penalties/accept-or-decline/?play=${view.id}`;
     case "position":
       return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
     case "lesson":
@@ -103,6 +108,8 @@ export function pathToView(path: string): View | null {
     return { kind: "position", id, ...(known && { look: query.play }) };
   }
   if (topicId === "penalties" && Object.hasOwn(penaltyById, id)) return { kind: "penalty", id };
+  if (id === "accept-or-decline" && Object.hasOwn(flagCallById, query.play ?? ""))
+    return { kind: "flag", id: query.play };
   if (Object.hasOwn(guideById, id) && guideById[id].topicId === topicId) return { kind: "guide", id };
   const lesson = findLesson(topicId, id);
   if (lesson) {

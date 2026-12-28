@@ -80,32 +80,13 @@ export const PENALTY_GUIDES: Guide[] = [
     id: "accept-or-decline",
     topicId: "penalties",
     name: "Accept, decline, or offset",
-    tab: "Decline",
+    tab: "Accept or decline",
     summary: "Why a team sometimes says no to free yards.",
     sections: [
       {
         heading: "Why say no?",
         text: [
           "The team that was fouled can refuse almost any penalty and keep the result of the play. It takes whichever is better.",
-          "On 3rd & 8, the defense is offside, but the offense gains 12 yards. The gain is a first down. The penalty is only 5 yards, so the offense declines it.",
-        ],
-        figure: {
-          alt: "Third and 8 at Blue's own 40. The play reaches Gold's 48, past the line to gain. The penalty would reach only the own 45.",
-          crop: [30, 70],
-          marks: [
-            { type: "line", yard: 40, as: "scrimmage" },
-            { type: "line", yard: 48, as: "gain" },
-            { type: "line", yard: 45, as: "plain", label: "Penalty" },
-            { type: "path", from: 40, to: 52, how: "pass" },
-            { type: "spot", yard: 52, label: "The play" },
-          ],
-        },
-        rules: ["14-1-1"],
-      },
-      {
-        heading: "The defense declines too",
-        text: [
-          "The offense is called for holding on 3rd & 10, and the pass is incomplete anyway. If the defense says no, it is fourth down, and the offense will probably punt. If it says yes, the offense gets another try on 3rd & 20.",
         ],
         rules: ["14-1-1"],
       },
