@@ -133,11 +133,10 @@ export function buildMotion(version: Version): Motion {
       mover = (time) => {
         const goal = passer(99);
         const edge = Math.abs(p.x) > 4;
-        const turn: Point = edge ? [p.x * 1.12, -2.6] : [p.x * 0.8, -1.2];
-        const stop: Point = [
-          goal[0] + (p.x < goal[0] ? -1 : 1) * (edge ? 2.4 : 1.7),
-          goal[1] + (edge ? 0.8 : 2.4),
-        ];
+        // An end goes around his blocker, and a tackle is stopped in front of him.
+        if (!edge && p.kind === "DL") return within([from, [p.x * 0.9, -2.2]], RUSH / 2)(time);
+        const turn: Point = edge ? [Math.sign(p.x) * 7, -4.2] : [p.x * 0.8, -1.2];
+        const stop: Point = [goal[0] * 0.6 + Math.sign(p.x) * (edge ? 4.2 : 1.7), goal[1] + (edge ? 0 : 2.4)];
         return within([from, turn, stop], RUSH)(time);
       };
     } else if (man) {

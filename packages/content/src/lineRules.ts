@@ -46,7 +46,7 @@ export function lineReport(f: Formation): LineReport {
       );
     if (outside.length)
       notes.push(
-        `${names(outside)} ${be(outside)} a step back so that ${end.label} stays the end of the line. If ${outside.length > 1 ? "one of them" : outside[0].label} moved up, ${end.label} would be covered: he would no longer be the end, so he couldn't catch a pass.`,
+        `${names(outside)} ${be(outside)} a step back so that ${end.label} stays the end of the line. If ${outside.length > 1 ? "one of them" : outside[0].label} moved up, ${end.label} would be covered: he would no longer be the end, so he couldn't catch a pass. It would also be illegal, because both ends must be eligible: a five-yard penalty.`,
       );
   }
   return { on: on.map((p) => p.label), off: off.map((p) => p.label), notes: [...new Set(notes)] };

@@ -20,6 +20,9 @@ test.describe("without JavaScript", () => {
     await page.getByText("What each letter means").click();
     await expect(page.getByText("Covers the outside receivers.")).toBeVisible();
     await expect(page.getByText("Select a player")).toBeHidden();
+    await page.goto("formations/11-personnel/");
+    await page.getByText("How it meets the line rules").click();
+    await expect(page.getByText("On the line (7):")).toBeVisible();
   });
 });
 

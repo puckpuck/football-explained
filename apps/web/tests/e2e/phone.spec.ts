@@ -181,7 +181,9 @@ test("a swipe and a near touch work on the position pages", async ({ page }) => 
   await swipe(page, [300, y + height / 2], [120, y + height / 2]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Center");
   await open(page, "positions/");
-  const marker = (await page.locator(".field").getByRole("link", { name: "Split end (X)" }).boundingBox())!;
+  const marker = (await page.locator(".field").getByRole("button", { name: "Split end (X)" }).boundingBox())!;
   await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height + 8);
+  await expect(page.getByRole("dialog")).toContainText("Split end (X)");
+  await page.getByRole("link", { name: "More about this position" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wide receiver");
 });

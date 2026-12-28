@@ -1,14 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import { PLAYS, ROLES, against, formationById, pathToView, positionById, type Play } from "@football/content";
-import { playArrows, type Marker } from "@football/field";
+import { LINE_VIEW, playArrows, type Marker } from "@football/field";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { sitePath, viewHref } from "../lib/url";
-import Field from "./Field";
+import Field, { type Selection } from "./Field";
+import { rolePopup } from "./rolePopup";
 
 const teamsOf = (play: Play) => ({
   offense: against(formationById[play.offense], play.defense),
   defense: against(formationById[play.defense], play.offense),
 });
+
+/** A player opens a popup with a link to his page. Without JavaScript, he is the link. */
+function usePlayers(play: Play, look?: string) {
+  const [selection, setSelection] = useState<Selection>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).closest("#pop, .p")) setSelection(null);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelection(null);
+    document.addEventListener("click", onClick);
+    addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      removeEventListener("keydown", onKey);
+    };
+  }, []);
+  useEffect(() => setSelection(null), [look]);
+  if (!ready) return { linkFor: linker(play, look) };
+  let popup = null;
+  if (selection && selection !== "line") {
+    const team = selection.team ? "defense" : "offense";
+    const player = teamsOf(play)[team].players.find((p) => p.id === selection.id);
+    if (player) popup = rolePopup(player, lookFor(ROLES[player.role].position, look));
+  }
+  return { selection, onSelect: setSelection, popup };
+}
+
+/** The same kind of play on another position's page, if it has one that is not already the first. */
+const lookFor = (id?: string, look?: string) =>
+  id && positionById[id].looks.slice(1).some((l) => l.id === look) ? look : undefined;
 
 /** The players of a play link to their position pages. */
 function linker(play: Play, look?: string) {
@@ -17,12 +50,7 @@ function linker(play: Play, look?: string) {
     const player = teams[m.team ? "defense" : "offense"].players.find((p) => p.id === m.id);
     const id = player && ROLES[player.role].position;
     if (!id) return undefined;
-    const known = positionById[id].looks.some((l) => l.id === look);
-    return viewHref({
-      kind: "position",
-      id,
-      look: known && look !== positionById[id].looks[0].id ? look : undefined,
-    });
+    return viewHref({ kind: "position", id, look: lookFor(id, look) });
   };
 }
 
@@ -51,8 +79,9 @@ export function PositionDiagram({ id, previous, next }: { id: string; previous: 
   return (
     <div
       className="diagram"
-      {...swipeProps(touch, (direction) => {
-        if (isPhone() && direction !== "down") location.assign(direction === "left" ? next : previous);
+      {...swipeProps(touch, (direction, target) => {
+        if (isPhone() && direction !== "down" && !target.closest("#pop"))
+          location.replace(direction === "left" ? next : previous);
       })}
     >
       <Field
@@ -61,8 +90,15 @@ export function PositionDiagram({ id, previous, next }: { id: string; previous: 
         highlight={look.players}
         focus
         arrows={playArrows(play, teams, { [position.team]: look.players }, look.also)}
-        linkFor={linker(play, lookId)}
+        hideLineRule
+        view={look.close ? LINE_VIEW : undefined}
+        {...usePlayers(play, lookId)}
       />
+      <p className="caption">
+        One example play. Yellow is this player, and white is someone he works with or against.{" "}
+        {teams.offense.drawing ?? "Distances are not exact."}
+        <span className="needs-js"> Select any player to see his job.</span>
+      </p>
       <div className="looks" role="group" aria-label="Kind of play">
         {position.looks.map((l) =>
           position.looks.length > 1 ? (
@@ -112,7 +148,8 @@ export function PositionMap() {
         formation={teams.offense}
         opponent={teams.defense}
         arrows={stage === "start" ? [] : playArrows(play, teams, { offense: "all" }, { defense: "all" })}
-        linkFor={linker(play, stage)}
+        hideLineRule
+        {...usePlayers(play, stage)}
       />
       <p className="caption" aria-live="polite">
         {NOTES[stage]}

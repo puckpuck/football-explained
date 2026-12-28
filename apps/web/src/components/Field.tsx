@@ -7,7 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import { isOffense, type Formation } from "@football/content";
-import { BALL_SHAPE, buildScene, pickTarget, type Marker, type Motion, type Shape } from "@football/field";
+import {
+  BALL_SHAPE,
+  buildScene,
+  pickTarget,
+  type Box,
+  type Marker,
+  type Motion,
+  type Shape,
+} from "@football/field";
 import { isPhone, scrollStyle, swipeProps } from "../lib/gestures";
 import { ArrowHeads, Shapes, color } from "./Shapes";
 
@@ -91,6 +99,10 @@ interface FieldProps {
   highlightOpponent?: string[];
   /** A play to draw at one moment, instead of the players in their places. */
   play?: { motion: Motion; time: number; zones: boolean };
+  /** Leave out the line that explains the line rules. */
+  hideLineRule?: boolean;
+  /** The part of the field to show, when it is not the usual one. */
+  view?: Box;
   /** Turns each player into a link. Use this or `onSelect`. */
   linkFor?: (m: Marker) => string | undefined;
   selection?: Selection;
@@ -101,7 +113,7 @@ interface FieldProps {
 
 export default function Field(props: FieldProps) {
   const { formation, opponent, highlight, focus, arrows, linkFor, selection = null, onSelect, popup } = props;
-  const { highlightOpponent, play } = props;
+  const { highlightOpponent, play, hideLineRule, view } = props;
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -111,6 +123,12 @@ export default function Field(props: FieldProps) {
   const lastOpponent = useRef(opponent);
   if (opponent) lastOpponent.current = opponent;
   const scene = buildScene(formation, opponent, lastOpponent.current, play && { zones: play.zones });
+  if (view) {
+    scene.view = view;
+    // The words on the field are at its left edge, which this view cuts off.
+    scene.ground = scene.ground.filter((s) => s.type !== "text");
+  }
+  if (hideLineRule) scene.lineRule = null;
   if (play) {
     const places = play.motion.places(play.time);
     for (const m of scene.markers) {
@@ -191,7 +209,7 @@ export default function Field(props: FieldProps) {
   };
 
   return (
-    <div className={`field${play ? " play" : ""}`} ref={root}>
+    <div className={`field${play ? " play" : ""}${view ? " close" : ""}`} ref={root}>
       <svg
         ref={svg}
         onClickCapture={onTouchSelect}

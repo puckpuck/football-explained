@@ -24,6 +24,8 @@ export function playArrows(
         if (!move || !who[side] || (who[side] !== "all" && !who[side].includes(p.id))) return [];
         // Start at the edge of the marker, so that a short block still shows.
         const [x, y] = move[0];
+        // A player who holds his ground barely moves. An arrow would only hide his letters.
+        if (bold && move.length === 1 && Math.hypot(x - p.x, y - p.y) < 1.1) return [];
         const share = Math.min(0.9 / Math.hypot(x - p.x, y - p.y), 0.8);
         const points = [[p.x + (x - p.x) * share, p.y + (y - p.y) * share] as [number, number], ...move];
         const arrow = boldArrow(points);

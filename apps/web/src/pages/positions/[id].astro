@@ -5,6 +5,7 @@ import { POSITIONS } from "@football/content";
 import Cites from "../../components/Cites";
 import { PositionDiagram } from "../../components/PositionDiagram";
 import PositionList from "../../components/PositionList.astro";
+import StepLinks from "../../components/StepLinks.astro";
 import Base from "../../layouts/Base.astro";
 import { viewHref } from "../../lib/url";
 
@@ -30,14 +31,7 @@ const { position: p, previous, next } = Astro.props;
             <p class="muted">Shown as {p.abbr}</p>
           </div>
           <div class="ctrl">
-            <div class="steps">
-              <a href={previous} aria-label="Previous position">
-                ←
-              </a>
-              <a href={next} aria-label="Next position">
-                →
-              </a>
-            </div>
+            <StepLinks previous={previous} next={next} what="position" />
           </div>
         </div>
         <PositionDiagram client:load id={p.id} previous={previous} next={next} />

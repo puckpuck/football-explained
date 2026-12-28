@@ -26,6 +26,22 @@ describe.each(ALL)("%s", (_, version) => {
     expect(width).toBe(-left * 2);
   });
 
+  it("keeps teammates out of each other's way", () => {
+    for (const time of times) {
+      const places = motion.places(time);
+      const skill = motion.teams.offense.players.filter((p) => p.kind !== "OL");
+      for (const [i, a] of skill.entries())
+        for (const b of skill.slice(i + 1)) {
+          // A handoff brings two players together on purpose.
+          if ([a, b].some((p) => p.id === "qb")) continue;
+          expect(
+            gap(places[`0:${a.id}`], places[`0:${b.id}`]),
+            `${a.id} and ${b.id} at ${time}`,
+          ).toBeGreaterThan(0.6);
+        }
+    }
+  });
+
   it("moves without jumps", () => {
     let last = motion.places(0);
     let ball = motion.ball(0);
@@ -44,6 +60,21 @@ describe.each(ALL)("%s", (_, version) => {
     }
   });
 
+  if (version.type === "pass")
+    it("meets every rushing lineman with a blocker", () => {
+      if (version.paths.offense.c) return; // On screens and fakes, linemen leave rushers alone on purpose.
+      const blockers = motion.teams.offense.players.filter((p) => p.kind === "OL");
+      for (const p of motion.teams.defense.players) {
+        if (p.kind !== "DL" || motion.teams.defense.zones?.some(([id]) => id === p.id)) continue;
+        const near = Math.min(
+          ...times.flatMap((time) => {
+            const places = motion.places(time);
+            return blockers.map((b) => gap(places[`0:${b.id}`], places[`1:${p.id}`]));
+          }),
+        );
+        expect(near, p.id).toBeLessThan(2.2);
+      }
+    });
   if (version.type === "pass")
     it("throws to someone who is open", () => {
       const { to, at } = version.ball[version.ball.length - 1];

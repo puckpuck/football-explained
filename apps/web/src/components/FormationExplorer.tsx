@@ -18,6 +18,7 @@ import { formationHref, sitePath, viewHref } from "../lib/url";
 import { isPhone, swipeProps } from "../lib/gestures";
 import { keepPage } from "../lib/offline";
 import Cites from "./Cites";
+import { rolePopup } from "./rolePopup";
 import Field, { type Selection } from "./Field";
 
 const SIDES: Record<Side, string> = { offense: "Offense", defense: "Defense", special: "Special teams" };
@@ -110,6 +111,19 @@ function Letters({ formation: f }: { formation: Formation }) {
         ))}
       </dl>
     </details>
+  );
+}
+
+function LineRules({ formation }: { formation: Formation }) {
+  const r = lineReport(formation);
+  return (
+    <>
+      <p>
+        <b>On the line ({r.on.length}):</b> {r.on.join(", ")}. <b>Off the line ({r.off.length}):</b>{" "}
+        {r.off.join(", ")}.
+      </p>
+      <p>{r.notes.join(" ")}</p>
+    </>
   );
 }
 
@@ -235,41 +249,12 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
   const lineTeam = [formation, opponent].find((f) => f && hasLine(f));
   let popup = null;
   if (selection === "line" && lineTeam) {
-    const r = lineReport(lineTeam);
-    popup = {
-      title: "How it meets the line rules",
-      body: (
-        <>
-          <p>
-            <b>On the line ({r.on.length}):</b> {r.on.join(", ")}. <b>Off the line ({r.off.length}):</b>{" "}
-            {r.off.join(", ")}.
-          </p>
-          <p>{r.notes.join(" ")}</p>
-        </>
-      ),
-    };
+    popup = { title: "How it meets the line rules", body: <LineRules formation={lineTeam} /> };
   } else if (selection && selection !== "line") {
     const ownTeam = isOffense(formation.players[0].kind) ? 0 : 1;
     const f = selection.team === ownTeam ? formation : opponent;
     const player = f?.players.find((p) => p.id === selection.id);
-    if (player) {
-      const { name, job, position } = ROLES[player.role];
-      popup = {
-        title: name,
-        body: (
-          <>
-            <p>{job}</p>
-            {position && (
-              <p>
-                <a className="next" href={viewHref({ kind: "position", id: position })}>
-                  More about this position
-                </a>
-              </p>
-            )}
-          </>
-        ),
-      };
-    }
+    if (player) popup = rolePopup(player);
   }
 
   return (
@@ -389,6 +374,12 @@ export default function FormationExplorer({ initialId }: { initialId: string }) 
             ))}
           </div>
           <Letters formation={formation} />
+          {hasLine(formation) && (
+            <details className="letters">
+              <summary>How it meets the line rules</summary>
+              <LineRules formation={formation} />
+            </details>
+          )}
           <Cites cites={formation.cites ?? []} />
         </aside>
       </div>
