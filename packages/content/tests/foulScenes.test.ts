@@ -5,7 +5,9 @@ describe("foul scenes", () => {
   it.each(FOUL_SCENES)("$foul shows a real foul by the right team", (scene) => {
     const penalty = penaltyById[scene.foul];
     expect(penalty).toBeDefined();
-    expect(["either", scene.by.team]).toContain(penalty.by);
+    // A returner's team has the ball, but the kicking team is the offense in the drawing.
+    const team = penalty.example?.kickReturn ? "offense" : scene.by.team;
+    expect(["either", team]).toContain(penalty.by);
     const teams = sceneTeams(scene);
     expect(teams.offense.players).toHaveLength(11);
     expect(teams.defense.players).toHaveLength(11);
@@ -29,5 +31,10 @@ describe("foul scenes", () => {
           ),
       );
     }
+  });
+
+  it("names the slot corner in the same way as the play pages", () => {
+    for (const { text } of FOUL_SCENES)
+      expect(text.replaceAll("slot corner (nickel back)", "")).not.toMatch(/nickel back|slot corner/);
   });
 });
