@@ -115,7 +115,7 @@ export function PositionMap() {
         linkFor={linker(play, stage)}
       />
       <p className="caption" aria-live="polite">
-        {NOTES[stage]} <b>Select a player to learn his position.</b>
+        {NOTES[stage]}
       </p>
     </div>
   );

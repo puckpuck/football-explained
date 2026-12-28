@@ -1,21 +1,21 @@
 ---
 import "../../styles/explorer.css";
-import "../../styles/lesson.css";
-import { BASICS_LESSONS } from "@football/content";
-import LessonPage from "../../components/LessonPage";
-import LessonTabs from "../../components/LessonTabs.astro";
+import "../../styles/guide.css";
+import { BASICS_GUIDES } from "@football/content";
+import GuidePage from "../../components/GuidePage";
+import GuideTabs from "../../components/GuideTabs.astro";
 import Base from "../../layouts/Base.astro";
 
 export const getStaticPaths = () =>
-  BASICS_LESSONS.map((lesson) => ({ params: { id: lesson.id }, props: { lesson } }));
-const { lesson } = Astro.props;
+  BASICS_GUIDES.map((guide) => ({ params: { id: guide.id }, props: { guide } }));
+const { guide } = Astro.props;
 ---
 
 <Base
-  title={`${lesson.name} | Football Explained`}
-  description={`${lesson.summary} NFL rules explained in plain language.`}
+  title={`${guide.name} | Football Explained`}
+  description={`${guide.summary} NFL rules explained in plain language.`}
 >
-  <LessonPage client:load id={lesson.id}>
-    <LessonTabs topicId="basics" first="One drive" current={lesson.id} />
-  </LessonPage>
+  <GuidePage client:load id={guide.id}>
+    <GuideTabs topicId="basics" first="One drive" current={guide.id} />
+  </GuidePage>
 </Base>

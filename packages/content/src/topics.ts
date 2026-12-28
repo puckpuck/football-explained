@@ -34,7 +34,7 @@ export const TOPICS: Topic[] = [
     id: "routes",
     name: "Routes and passing concepts",
     summary: "The route tree, and how routes combine to get someone open.",
-    live: false,
+    live: true,
   },
   { id: "run-game", name: "The run game", summary: "Gaps, blocking schemes, and options.", live: false },
   {

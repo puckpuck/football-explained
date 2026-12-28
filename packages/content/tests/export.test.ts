@@ -17,8 +17,9 @@ it("keeps the version 1 shape", () => {
     "topics",
     "formations",
     "positions",
-    "personnel",
     "lessons",
+    "guides",
+    "personnel",
     "terms",
     "sources",
   ]);

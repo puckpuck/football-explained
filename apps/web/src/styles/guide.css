@@ -11,11 +11,11 @@
 .ball {
   transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-.lesson-tabs {
+.guide-tabs {
   display: flex;
   gap: 0.4rem;
 }
-.lesson-tabs a {
+.guide-tabs a {
   flex: none;
   display: grid;
   place-items: center;
@@ -28,10 +28,10 @@
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.lesson-tabs a:hover {
+.guide-tabs a:hover {
   border-color: var(--border-strong);
 }
-.lesson-tabs a[aria-current] {
+.guide-tabs a[aria-current] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--bg);
@@ -174,65 +174,65 @@
   opacity: 0.4;
   cursor: default;
 }
-.lesson #info section + section {
+.guide #info section + section {
   margin-top: 1.4rem;
 }
-.lesson #info section p + p {
+.guide #info section p + p {
   margin-top: 0.5rem;
 }
-.lesson #info section ul {
+.guide #info section ul {
   margin: 0.4rem 0 0;
   padding-left: 1.2rem;
 }
-.lesson #info section h2 {
+.guide #info section h2 {
   margin-bottom: 0.3rem;
   font-size: 1.1rem;
 }
-.lesson .small {
+.guide .small {
   margin: 0.5rem 0 0.7rem;
 }
-.lesson .small .field svg {
+.guide .small .field svg {
   position: static;
 }
-.lesson .big,
-.lesson .show {
+.guide .big,
+.guide .show {
   display: none;
 }
 @media (min-width: 1080px) {
-  .lesson .app {
+  .guide .app {
     grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 480px);
   }
-  .lesson .app.text-only {
+  .guide .app.text-only {
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
   }
-  .lesson #info {
+  .guide #info {
     font-size: 1rem;
     line-height: 1.5;
   }
-  .lesson .full text {
+  .guide .full text {
     font-size: 2.7px;
   }
-  .lesson .big {
+  .guide .big {
     flex: 1;
     display: flex;
     min-height: 0;
   }
-  .lesson .small {
+  .guide .small {
     display: none;
   }
-  .lesson .show {
+  .guide .show {
     display: block;
     margin-top: 0.5rem;
     font-size: 0.9rem;
   }
-  .lesson .show[aria-pressed="true"] {
+  .guide .show[aria-pressed="true"] {
     color: var(--accent);
     background: var(--accent-soft);
     border-color: transparent;
   }
   /* The play stays in place, and only the list scrolls. */
-  .lesson #info:has(.plays) {
+  .guide #info:has(.plays) {
     display: flex;
     flex-direction: column;
   }
@@ -243,13 +243,13 @@
   }
 }
 @media (max-width: 860px) {
-  .lesson-tabs {
+  .guide-tabs {
     margin-inline: calc(-1 * var(--side));
     padding: 3px var(--side);
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .lesson .bar {
+  .guide .bar {
     display: block;
   }
   .bug {
@@ -258,7 +258,7 @@
   .bug div {
     padding-inline: 0.6rem;
   }
-  .lesson #info {
+  .guide #info {
     margin-top: 0.9rem;
   }
   /* In reach of a thumb, however long the text is. */

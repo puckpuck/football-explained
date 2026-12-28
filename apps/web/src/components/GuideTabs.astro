@@ -1,5 +1,5 @@
 ---
-import { LESSONS } from "@football/content";
+import { GUIDES } from "@football/content";
 import { viewHref } from "../lib/url";
 
 /* The pages of a topic, as a row of tabs. On a phone the row scrolls sideways. */
@@ -7,21 +7,21 @@ interface Props {
   topicId: string;
   /** Name of the topic's first page. */
   first: string;
-  /** Id of the lesson on screen. Leave it out on the first page. */
+  /** Id of the guide on screen. Leave it out on the first page. */
   current?: string;
 }
 const { topicId, first, current } = Astro.props;
 const tabs = [
   { name: first, link: viewHref({ kind: "topic", id: topicId }), on: !current },
-  ...LESSONS.filter((l) => l.topicId === topicId).map((l) => ({
+  ...GUIDES.filter((l) => l.topicId === topicId).map((l) => ({
     name: l.tab,
-    link: viewHref({ kind: "lesson", id: l.id }),
+    link: viewHref({ kind: "guide", id: l.id }),
     on: l.id === current,
   })),
 ];
 ---
 
-<nav class="lesson-tabs" aria-label="Pages in this topic">
+<nav class="guide-tabs" aria-label="Pages in this topic">
   {tabs.map((t) => (
     <a href={t.link} aria-current={t.on ? "page" : undefined}>
       {t.name}
@@ -30,7 +30,7 @@ const tabs = [
 </nav>
 <script>
   // Show the current tab when it is past the edge of a phone.
-  const row = document.querySelector<HTMLElement>(".lesson-tabs");
+  const row = document.querySelector<HTMLElement>(".guide-tabs");
   const tab = row?.querySelector<HTMLElement>("[aria-current]");
   if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.clientWidth) / 2;
 </script>

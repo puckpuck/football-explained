@@ -1,10 +1,10 @@
-import { DRIVE_STEPS, LESSONS, stepFigure, type FieldFigure } from "@football/content";
+import { DRIVE_STEPS, GUIDES, stepFigure, type FieldFigure } from "@football/content";
 import { expect, it } from "vitest";
 import { buildWholeField, type Shape } from "../src";
 
 const figures: [string, FieldFigure][] = [
   ...DRIVE_STEPS.map((s, i): [string, FieldFigure] => [s.play.id, stepFigure(DRIVE_STEPS, i)]),
-  ...LESSONS.flatMap((l) =>
+  ...GUIDES.flatMap((l) =>
     l.sections.flatMap((s): [string, FieldFigure][] =>
       s.figure ? [[`${l.id}: ${s.heading}`, s.figure]] : [],
     ),

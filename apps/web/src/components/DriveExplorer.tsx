@@ -45,7 +45,7 @@ export default function DriveExplorer({ children }: { children?: ReactNode }) {
   }, [index]);
 
   return (
-    <div className="screen lesson">
+    <div className="screen guide">
       <div className="bar">{children}</div>
       <div className="app">
         <div

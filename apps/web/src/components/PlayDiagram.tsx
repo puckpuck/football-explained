@@ -1,0 +1,115 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { findLesson, pathToView } from "@football/content";
+import { buildMotion } from "@football/field";
+import { isPhone, swipeProps } from "../lib/gestures";
+import { sitePath, viewHref } from "../lib/url";
+import Field from "./Field";
+
+interface Props {
+  topic: string;
+  id: string;
+  previous: string;
+  next: string;
+}
+
+/** An animated play, with a switch between the things that can happen. */
+export default function PlayDiagram({ topic, id, previous, next }: Props) {
+  const { versions } = findLesson(topic, id)!;
+  const [versionId, setVersionId] = useState(versions[0].id);
+  const version = versions.find((v) => v.id === versionId)!;
+  const motion = useMemo(() => buildMotion(version), [version]);
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const touch = useRef(null);
+  const done = time >= motion.duration;
+
+  // The page is static HTML, so a version named in the address applies after it loads.
+  useEffect(() => {
+    const view = pathToView(sitePath(location));
+    if (view?.kind === "lesson" && view.version) setVersionId(view.version);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    let frame = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const passed = Math.min(now - last, 100) / 1000;
+      last = now;
+      setTime((t) => Math.min(t + passed, motion.duration));
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, motion]);
+  useEffect(() => {
+    if (done) setPlaying(false);
+  }, [done]);
+
+  const play = () => {
+    if (playing) return setPlaying(false);
+    // Readers who ask for less motion get the end of the play. They can still step with the slider.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setTime(done ? 0 : motion.duration);
+    if (done) setTime(0);
+    setPlaying(true);
+  };
+  const choose = (chosen: string) => {
+    setVersionId(chosen);
+    setTime(0);
+    setPlaying(false);
+    const version = chosen === versions[0].id ? undefined : chosen;
+    history.replaceState(null, "", viewHref({ kind: "lesson", topic, id, version }));
+  };
+
+  return (
+    <div
+      className="diagram"
+      {...swipeProps(touch, (direction, target) => {
+        if (!isPhone() || direction === "down" || target.closest("input")) return;
+        location.assign(direction === "left" ? next : previous);
+      })}
+    >
+      <Field
+        formation={motion.teams.offense}
+        opponent={motion.teams.defense}
+        highlight={version.key.offense}
+        highlightOpponent={version.key.defense}
+        arrows={motion.arrows}
+        play={{ motion, time, zones: !!version.zones }}
+      />
+      <div className="player needs-js">
+        <button type="button" onClick={play}>
+          {playing ? "Pause" : done ? "Play again" : "Play"}
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={motion.duration}
+          step={0.05}
+          value={time}
+          aria-label="Moment of the play"
+          aria-valuetext={`${time.toFixed(1)} seconds after the snap`}
+          onChange={(e) => {
+            setPlaying(false);
+            setTime(Number(e.target.value));
+          }}
+        />
+      </div>
+      <div className="looks" role="group" aria-label="What happens">
+        {versions.map((v) =>
+          versions.length > 1 ? (
+            <button key={v.id} type="button" aria-pressed={v.id === versionId} onClick={() => choose(v.id)}>
+              <b>{v.name}</b>
+              <span>{v.text}</span>
+            </button>
+          ) : (
+            <p key={v.id}>
+              <b>{v.name}</b>
+              <span>{v.text}</span>
+            </p>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}

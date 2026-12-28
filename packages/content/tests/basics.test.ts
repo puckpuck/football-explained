@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRIVE, DRIVE_STEPS, LESSONS, TOPICS, driveSteps, spotName, stepFigure } from "../src";
+import { DRIVE, DRIVE_STEPS, GUIDES, TOPICS, driveSteps, spotName, stepFigure } from "../src";
 
 const step = (id: string) => DRIVE_STEPS.find((s) => s.play.id === id)!;
 
@@ -66,9 +66,9 @@ it("names spots from each side of midfield", () => {
   expect([30, 50, 70].map(spotName)).toEqual(["own 30", "midfield", "Gold's 30"]);
 });
 
-it("gives every lesson its own id, a real topic, and something to read", () => {
-  expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
-  for (const l of LESSONS) {
+it("gives every guide its own id, a real topic, and something to read", () => {
+  expect(new Set(GUIDES.map((l) => l.id)).size).toBe(GUIDES.length);
+  for (const l of GUIDES) {
     expect(
       TOPICS.some((t) => t.id === l.topicId),
       l.id,
@@ -79,5 +79,5 @@ it("gives every lesson its own id, a real topic, and something to read", () => {
 
 it("keeps ids that links depend on", () => {
   expect(DRIVE.map((p) => p.id)).toMatchSnapshot();
-  expect(LESSONS.map((l) => l.id)).toMatchSnapshot();
+  expect(GUIDES.map((l) => l.id)).toMatchSnapshot();
 });

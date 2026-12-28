@@ -1,19 +1,19 @@
 import { useState, type ReactNode } from "react";
-import { LESSONS, TOPICS, lessonById } from "@football/content";
+import { GUIDES, TOPICS, guideById } from "@football/content";
 import { viewHref } from "../lib/url";
 import Cites from "./Cites";
 import WholeField from "./WholeField";
 
-/** A lesson. A phone shows each picture with its text. A computer shows one large picture beside all the text. */
-export default function LessonPage({ id, children }: { id: string; children?: ReactNode }) {
-  const { name, summary, sections, topicId } = lessonById[id];
-  const pages = LESSONS.filter((l) => l.topicId === topicId);
+/** A guide. A phone shows each picture with its text. A computer shows one large picture beside all the text. */
+export default function GuidePage({ id, children }: { id: string; children?: ReactNode }) {
+  const { name, summary, sections, topicId } = guideById[id];
+  const pages = GUIDES.filter((l) => l.topicId === topicId);
   const next = pages[pages.findIndex((l) => l.id === id) + 1];
   const figures = sections.flatMap((s, i) => (s.figure ? [i] : []));
   const [shown, setShown] = useState(figures[0]);
   const rules = sections.flatMap((s) => s.rules ?? []);
   return (
-    <div className="screen lesson">
+    <div className="screen guide">
       <div className="bar">{children}</div>
       <div className={`app${figures.length ? "" : " text-only"}`}>
         <div className="stage">
@@ -29,7 +29,7 @@ export default function LessonPage({ id, children }: { id: string; children?: Re
             </div>
           )}
         </div>
-        <aside id="info" aria-label="Lesson" tabIndex={0}>
+        <aside id="info" aria-label="Guide" tabIndex={0}>
           {sections.map((s, i) => (
             <section key={s.heading} className={i === shown && figures.length > 1 ? "shown" : ""}>
               <h2>{s.heading}</h2>
@@ -63,7 +63,7 @@ export default function LessonPage({ id, children }: { id: string; children?: Re
           <Cites cites={rules.map((rule) => ({ field: "sections", source: "rulebook", rule }))} />
           <a
             className="onward"
-            href={viewHref(next ? { kind: "lesson", id: next.id } : { kind: "topic", id: topicId })}
+            href={viewHref(next ? { kind: "guide", id: next.id } : { kind: "topic", id: topicId })}
           >
             {next ? `Next: ${next.name}` : `Back to ${TOPICS.find((t) => t.id === topicId)!.name}`}
           </a>

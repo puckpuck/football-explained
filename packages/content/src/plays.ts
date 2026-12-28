@@ -87,7 +87,7 @@ const LIST: Play[] = [
           [5.85, 5.6],
           [1.2, 7],
         ],
-        qb: [[0, -8.2]],
+        qb: [[2.2, -7]],
         rb: [
           [-3, -5.8],
           [-7.4, -3.4],
@@ -112,7 +112,7 @@ const LIST: Play[] = [
         "dt-right": [[1.5, -5]],
         "de-right": [
           [7.4, -2.6],
-          [2, -7],
+          [4.4, -5.6],
         ],
         // Quarters coverage: four defenders go deep and three guard the short area.
         w: [[-0.8, 7.6]],
@@ -157,7 +157,7 @@ const LIST: Play[] = [
           [9.6, -1.6],
           [12, 0.6],
         ],
-        qb: [[0.8, -8.4]],
+        qb: [[-2.2, -7]],
       },
       defense: {},
     },
@@ -197,7 +197,7 @@ const LIST: Play[] = [
     defense: "3-4",
     moves: {
       offense: {
-        qb: [[0, -8.6]],
+        qb: [[2.2, -7]],
         c: [[-0.4, -2.4]],
         lt: [[-5.2, -4.3]],
         rt: [[5.2, -4.3]],
@@ -210,7 +210,7 @@ const LIST: Play[] = [
         ],
         "olb-right": [
           [8, -2.6],
-          [1.8, -7.2],
+          [4.4, -5.6],
         ],
       },
     },

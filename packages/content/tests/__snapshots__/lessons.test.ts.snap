@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`never changes a published id 1`] = `
+[
+  "routes/flat: route",
+  "routes/slant: route",
+  "routes/comeback: route",
+  "routes/curl: route",
+  "routes/out: route",
+  "routes/dig: route",
+  "routes/corner: route",
+  "routes/post: route",
+  "routes/go: route",
+  "routes/slant-flat: flat-covered slant-covered",
+  "routes/stick: flat-covered stick-covered",
+  "routes/curl-flat: flat-covered curl-covered",
+  "routes/smash: corner-covered short-covered",
+  "routes/mesh: nickel-back-stuck safety-stuck",
+  "routes/four-verticals: safety-right safety-left",
+  "routes/flood: short-covered middle-covered",
+  "routes/dagger: safety-deep safety-short",
+  "routes/play-action-boot: flat-covered flat-open",
+  "routes/rb-screen: rush stay",
+]
+`;
