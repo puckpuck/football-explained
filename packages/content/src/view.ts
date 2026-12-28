@@ -1,4 +1,6 @@
+import { playIndex } from "./drive";
 import { formationById } from "./formations";
+import { lessonById } from "./lessons";
 import { positionById } from "./positions";
 import { TOPICS } from "./topics";
 
@@ -9,6 +11,10 @@ export const NO_OPPONENT = "none";
 export type View =
   | { kind: "home" }
   | { kind: "topic"; id: string }
+  /** One play of the example drive in the basics topic. */
+  | { kind: "drive"; playId: string }
+  /** A short page inside a topic. */
+  | { kind: "lesson"; id: string }
   /** `look` is one kind of play, such as "run". Leave it out for the first one. */
   | { kind: "position"; id: string; look?: string }
   | {
@@ -30,6 +36,10 @@ export function viewToPath(view: View): string {
       return "";
     case "topic":
       return `${view.id}/`;
+    case "drive":
+      return `basics/?play=${view.playId}`;
+    case "lesson":
+      return `${lessonById[view.id].topicId}/${view.id}/`;
     case "position":
       return `positions/${view.id}/${view.look ? `?play=${view.look}` : ""}`;
     case "formation": {
@@ -48,19 +58,22 @@ export function pathToView(path: string): View | null {
   const parts = address.split("/").filter(Boolean);
   if (parts.length === 0) return { kind: "home" };
   const [topicId, id] = parts;
-  if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
   const query = Object.fromEntries(
     search
       .replaceAll("%2C", ",")
       .split("&")
       .map((pair) => pair.split("=")),
   );
+  if (parts.length === 1 && topicId === "basics" && playIndex(query.play) >= 0)
+    return { kind: "drive", playId: query.play };
+  if (parts.length === 1) return TOPICS.some((t) => t.id === topicId) ? { kind: "topic", id: topicId } : null;
   if (parts.length > 2) return null;
   // Anything in the query that doesn't fit this view is ignored, so the link still opens.
   if (topicId === "positions" && Object.hasOwn(positionById, id)) {
     const known = positionById[id].looks.some((l) => l.id === query.play);
     return { kind: "position", id, ...(known && { look: query.play }) };
   }
+  if (Object.hasOwn(lessonById, id) && lessonById[id].topicId === topicId) return { kind: "lesson", id };
   if (topicId !== "formations" || !Object.hasOwn(formationById, id)) return null;
 
   const { vs, players } = formationById[id];

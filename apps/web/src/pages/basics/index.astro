@@ -1,0 +1,23 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/lesson.css";
+import DriveExplorer from "../../components/DriveExplorer";
+import LessonTabs from "../../components/LessonTabs.astro";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="How a football game works, play by play | Football Explained"
+  description="Step through one NFL drive from kickoff to touchdown. See the down, the distance, the score, and the reason for every choice."
+>
+  <noscript>
+    <style>
+      .plays .no-js {
+        display: block !important;
+      }
+    </style>
+  </noscript>
+  <DriveExplorer client:load>
+    <LessonTabs topicId="basics" first="One drive" />
+  </DriveExplorer>
+</Base>

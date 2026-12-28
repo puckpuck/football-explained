@@ -1,4 +1,6 @@
+import { DRIVE } from "./drive";
 import { FORMATIONS } from "./formations";
+import { LESSONS } from "./lessons";
 import { DEFENSE_PACKAGES, OFFENSE_PERSONNEL, PERSONNEL_SEASON } from "./personnel";
 import { PLAYS } from "./plays";
 import { POSITIONS } from "./positions";
@@ -6,6 +8,7 @@ import { ROLES } from "./roles";
 import { SOURCES } from "./sources";
 import { TERMS } from "./terms";
 import { TOPICS } from "./topics";
+import { RULES_SEASON } from "./wholeField";
 
 /** The folder that holds the JSON files. A breaking change to their shape needs a new version. */
 export const CONTENT_PATH = "content/v1";
@@ -16,6 +19,7 @@ export const CONTENT_FILES: Record<string, object> = {
   formations: { formations: FORMATIONS, roles: Object.values(ROLES) },
   positions: { positions: POSITIONS, plays: Object.values(PLAYS) },
   personnel: { season: PERSONNEL_SEASON, offense: OFFENSE_PERSONNEL, defense: DEFENSE_PACKAGES },
+  lessons: { season: RULES_SEASON, lessons: LESSONS, drive: DRIVE },
   terms: { terms: TERMS },
   sources: { sources: SOURCES },
 };

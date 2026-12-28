@@ -1,0 +1,279 @@
+/* Used with explorer.css, on the pages that show the whole field. */
+.whole text {
+  stroke: rgba(10, 30, 18, 0.55);
+  stroke-width: 0.12em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.whole text[fill="var(--light-ink)"] {
+  stroke: none;
+}
+.ball {
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.lesson-tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+.lesson-tabs a {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.lesson-tabs a:hover {
+  border-color: var(--border-strong);
+}
+.lesson-tabs a[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+/* The strip of score, down, and spot, as on TV. */
+.bug {
+  display: flex;
+  margin: 0 0 0.6rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.bug div {
+  flex: 1;
+  padding: 0.35rem 0.8rem;
+}
+.bug div + div {
+  border-left: 1px solid var(--border);
+}
+.bug .blue,
+.bug .gold {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.bug .blue {
+  background: var(--db);
+  color: var(--dark-ink);
+}
+.bug .gold {
+  background: var(--rb);
+  color: var(--light-ink);
+}
+.bug dt {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.bug .blue dt,
+.bug .gold dt {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: inherit;
+}
+.bug dd {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bug .blue dd,
+.bug .gold dd {
+  font-size: 1.35rem;
+}
+.bug .up {
+  animation: score 0.9s;
+}
+@keyframes score {
+  40% {
+    transform: scale(1.5);
+    color: var(--pick);
+  }
+}
+.play h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.play h3 {
+  margin-top: 0.7rem;
+}
+.play .result {
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.play .learn {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+.next {
+  width: 100%;
+  margin: 0.9rem 0 1.2rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.onward {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.onward:hover {
+  border-color: var(--border-strong);
+}
+.list-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.plays {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plays button {
+  display: grid;
+  grid-template-columns: 5.8rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  line-height: 1.3;
+}
+.plays button:hover {
+  background: var(--surface-2);
+}
+.plays button[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.plays .no-js {
+  display: none;
+}
+.steps button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lesson #info section + section {
+  margin-top: 1.4rem;
+}
+.lesson #info section p + p {
+  margin-top: 0.5rem;
+}
+.lesson #info section ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+.lesson #info section h2 {
+  margin-bottom: 0.3rem;
+  font-size: 1.1rem;
+}
+.lesson .small {
+  margin: 0.5rem 0 0.7rem;
+}
+.lesson .small .field svg {
+  position: static;
+}
+.lesson .big,
+.lesson .show {
+  display: none;
+}
+@media (min-width: 1080px) {
+  .lesson .app {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 480px);
+  }
+  .lesson .app.text-only {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson #info {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .lesson .full text {
+    font-size: 2.7px;
+  }
+  .lesson .big {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .lesson .small {
+    display: none;
+  }
+  .lesson .show {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .lesson .show[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+  /* The play stays in place, and only the list scrolls. */
+  .lesson #info:has(.plays) {
+    display: flex;
+    flex-direction: column;
+  }
+  .plays {
+    flex: 1;
+    min-height: 120px;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 860px) {
+  .lesson-tabs {
+    margin-inline: calc(-1 * var(--side));
+    padding: 3px var(--side);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lesson .bar {
+    display: block;
+  }
+  .bug {
+    margin-top: 0.7rem;
+  }
+  .bug div {
+    padding-inline: 0.6rem;
+  }
+  .lesson #info {
+    margin-top: 0.9rem;
+  }
+  /* In reach of a thumb, however long the text is. */
+  .next {
+    position: sticky;
+    bottom: calc(var(--tabbar) + 0.6rem);
+    min-height: 48px;
+    box-shadow: 0 0 0 0.6rem var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ball {
+    transition: none;
+  }
+  .bug .up {
+    animation: none;
+  }
+}
