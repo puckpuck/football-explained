@@ -363,7 +363,7 @@
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
   /* Five numbers fit a small phone when each team's name sits above its score. */
   .endgame .bug .blue,
   .endgame .bug .gold {
@@ -380,5 +380,20 @@
   /* Only one button sits beside this title. */
   .endgame .name {
     padding-right: calc(var(--side) + 54px);
+  }
+}
+@media (max-width: 400px) {
+  .bug div:not(.blue, .gold) dd {
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
+  }
+}
+/* Tablets: these pages have no list on the left, so the field gets that room. */
+@media (min-width: 861px) and (max-width: 1079px) {
+  .guide .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide.drive .app {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
 }

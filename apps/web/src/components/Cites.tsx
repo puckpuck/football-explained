@@ -2,7 +2,8 @@ import { sourceById, type Citation } from "@football/content";
 
 /** Names the sources behind a page. One source can support several claims, so each shows once. */
 export default function Cites({ cites }: { cites: Citation[] }) {
-  if (!cites.length) return null;
+  if (!cites.length)
+    return <p className="note">This page is general football knowledge, not taken from a source.</p>;
   const ids = [...new Set(cites.map((c) => c.source))];
   return (
     <p className="note">

@@ -135,3 +135,13 @@ test("the header has room for eight topics at 1024px", async ({ page, isMobile }
   });
   expect(height).toBeLessThan(50);
 });
+
+for (const path of ["basics/", "clock/"])
+  test(`the field has room on a tablet: ${path}`, async ({ page, isMobile }) => {
+    test.skip(isMobile);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto(path);
+    expect((await page.locator(".field:visible").first().boundingBox())!.width).toBeGreaterThan(450);
+    const bug = page.locator(".bug");
+    expect(await bug.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+  });

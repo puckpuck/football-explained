@@ -6,7 +6,7 @@ export interface Term {
   group: TermGroup;
 }
 
-export const TERM_GROUPS = ["Playing the game", "Lining up", "Offense", "Defense"] as const;
+export const TERM_GROUPS = ["Playing the game", "The clock", "Lining up", "Offense", "Defense"] as const;
 export type TermGroup = (typeof TERM_GROUPS)[number];
 
 export const TERMS: Term[] = [
@@ -42,39 +42,39 @@ export const TERMS: Term[] = [
   },
   {
     id: "play-clock",
+    group: "The clock",
     term: "Play clock",
     meaning: "The countdown to the next snap.",
-    group: "Playing the game",
   },
   {
     id: "spike",
+    group: "The clock",
     term: "Spike",
     meaning: "Throwing the ball into the ground right after the snap to stop the clock. It costs a down.",
-    group: "Playing the game",
   },
   {
     id: "kneel-down",
+    group: "The clock",
     term: "Kneel-down",
     meaning: "Ending a play at once, by dropping to a knee, to let the clock run.",
-    group: "Playing the game",
   },
   {
     id: "victory-formation",
+    group: "The clock",
     term: "Victory formation",
     meaning: "The tight group that a team uses to kneel safely.",
-    group: "Playing the game",
   },
   {
     id: "runoff",
+    group: "The clock",
     term: "Runoff",
     meaning: "Time that officials take off the clock as a penalty.",
-    group: "Playing the game",
   },
   {
     id: "untimed-down",
+    group: "The clock",
     term: "Untimed down",
     meaning: "A play that is run with no time on the clock.",
-    group: "Playing the game",
   },
   {
     id: "challenge",
@@ -84,9 +84,9 @@ export const TERMS: Term[] = [
   },
   {
     id: "hurry-up",
+    group: "The clock",
     term: "Hurry-up",
     meaning: "Running plays without a huddle to save time.",
-    group: "Playing the game",
   },
   {
     id: "field-goal-range",

@@ -43,6 +43,6 @@ exports[`never changes a published id 1`] = `
   "coverages/2-man: strong weak",
   "coverages/man-blitz: free picked-up",
   "coverages/zone-blitz: strong weak",
-  "coverages/simulated-pressure: pressure",
+  "coverages/simulated-pressure: pressure weak",
 ]
 `;

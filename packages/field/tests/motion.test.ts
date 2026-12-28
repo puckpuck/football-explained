@@ -91,4 +91,75 @@ describe.each(ALL)("%s", (_, version) => {
       );
       expect(near).toBeGreaterThan(2);
     });
+
+  /* The story: the players do what the text says. */
+  if (version.type === "run" && version.focus !== "defense")
+    it("gives the runner a clear path until the end", () => {
+      const runner = motion.carrier!;
+      const { offense, defense } = motion.teams;
+      const has = version.ball[version.ball.length - 1]?.at ?? 0;
+      // A quarterback sneak goes into a pile on purpose.
+      if (version.ball.length === 0 && version.offense === "i-formation") return;
+      for (const time of times.filter((t) => t > has && t < motion.duration - 0.6)) {
+        const places = motion.places(time);
+        const at = places[`0:${runner}`];
+        for (const d of defense.players) {
+          const place = places[`1:${d.id}`];
+          const blocked = offense.players.some(
+            (o) => o.id !== runner && o.kind !== "QB" && gap(places[`0:${o.id}`], place) < 2.3,
+          );
+          expect(gap(at, place), `${d.id} at ${time}`).toBeGreaterThan(blocked ? 1.1 : 1.5);
+        }
+      }
+    });
+  if (version.type === "run")
+    it("keeps blockers at a believable speed, and out of other blocks", () => {
+      const line = motion.teams.offense.players.filter((p) => p.kind === "OL");
+      const end = motion.places(motion.duration);
+      let last = motion.places(0);
+      for (const time of times.slice(1)) {
+        const places = motion.places(time);
+        for (const p of line) {
+          const id = `0:${p.id}`;
+          expect(gap(places[id], last[id]) / times[1], `${p.id} at ${time}`).toBeLessThan(6);
+          if (version.focus === "defense") continue;
+          // He may touch the man he blocks, but not run through a man whom someone else is blocking.
+          for (const d of motion.teams.defense.players) {
+            const other = line.find((o) => o !== p && gap(end[`0:${o.id}`], end[`1:${d.id}`]) < 2.2);
+            if (!other || gap(end[id], end[`1:${d.id}`]) < 2.6 || time < 0.4) continue;
+            expect(gap(places[id], places[`1:${d.id}`]), `${p.id} and ${d.id} at ${time}`).toBeGreaterThan(
+              0.9,
+            );
+          }
+        }
+        last = places;
+      }
+    });
+  if (version.type === "run" && version.focus === "defense")
+    it("brings a tackler to the runner", () => {
+      const end = motion.places(motion.duration);
+      const near = motion.teams.defense.players.filter(
+        (d) => gap(end[`1:${d.id}`], end[`0:${motion.carrier}`]) < 1.6,
+      );
+      expect(near.length).toBeGreaterThan(0);
+    });
+  if (version.id === "strong" || version.denied)
+    it("takes the throw away", () => {
+      expect(version.ball).toEqual([]);
+      if (!version.denied) return;
+      const { to, at } = version.denied;
+      const places = motion.places(at);
+      const near = Math.min(
+        ...motion.teams.defense.players.map((d) => gap(places[`1:${d.id}`], places[`0:${to}`])),
+      );
+      expect(near).toBeLessThan(2);
+    });
+  if (version.type === "pass" && !version.ball.length && !version.denied && !version.paths.offense.qb)
+    it("reaches the quarterback when nobody throws", () => {
+      const places = motion.places(motion.duration);
+      const near = Math.min(
+        ...motion.teams.defense.players.map((d) => gap(places[`1:${d.id}`], places["0:qb"])),
+      );
+      expect(near).toBeLessThan(1.7);
+    });
 });

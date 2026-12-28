@@ -87,15 +87,19 @@ test("a player in a play opens the same popup as in Formations", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cover 2");
 });
 
-test("on a phone, the choices, the field, and Play fit on one screen", async ({ page, isMobile }) => {
-  test.skip(!isMobile);
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto("run-game/power/");
-  await page.waitForLoadState("networkidle");
-  const choices = (await page.locator(".looks").boundingBox())!;
-  const field = (await page.locator(".field").boundingBox())!;
-  const player = (await page.locator(".player").boundingBox())!;
-  const bar = (await page.locator(".tabbar").boundingBox())!;
-  expect(choices.y).toBeLessThan(field.y);
-  expect(player.y + player.height).toBeLessThanOrEqual(bar.y);
-});
+for (const path of ["run-game/power/", "routes/smash/", "coverages/cover-3/"])
+  test(`on a phone, the choices, the field, and Play fit on one screen: ${path}`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const choices = (await page.locator(".looks").boundingBox())!;
+    const field = (await page.locator(".field").boundingBox())!;
+    const player = (await page.locator(".player").boundingBox())!;
+    const bar = (await page.locator(".tabbar").boundingBox())!;
+    expect(choices.y).toBeLessThan(field.y);
+    expect(player.y + player.height).toBeLessThanOrEqual(bar.y);
+  });
