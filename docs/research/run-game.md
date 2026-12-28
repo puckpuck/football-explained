@@ -18,7 +18,8 @@ A tag such as [Zone] points to the source list at the end. Text with no tag is *
 
 - Coordinates match `src/data/formations.ts`. x is sideways, positive to the right. y is depth, and the line is 0.
 - Each path is a list of **offsets from the player's starting spot**, visited in order.
-- The defense is the `4-3-over` diagram. Under-center plays use `i-formation`. Shotgun plays use these starts:
+- The zone runs use `singleback`, which has 11 personnel, against `nickel-4-2-5`, because that is the matchup that
+  fans see most. For the other plays, the defense is the `4-3-over` diagram. Under-center plays use `i-formation`. Shotgun plays use these starts:
   QB (0, -5.4), RB (2.3, -5.4), H (-10, -2.9), and the line, Y, X, and Z as in `11-personnel`.
 - Defender names: LDE and RDE are the ends, NT the tackle left of the ball, RDT the other tackle, then Will,
   Mike, and Sam from left to right.
@@ -34,19 +35,19 @@ A tag such as [Zone] points to the source list at the end. Text with no tag is *
 - **Defense stops it by:** Linemen hold their gaps, linebackers fill, and the backside end chases from behind.
 - **Ball carrier:** RB. **Not blocked:** FS, SS.
 
-| Player | Start (x, y)  | Job                                      | Path offsets (dx, dy)                               |
-| ------ | ------------- | ---------------------------------------- | --------------------------------------------------- |
-| LT     | (-3.9, -1.7)  | Block the left end                       | (-1.1, 2.1)                                         |
-| LG     | (-1.9, -1.5)  | Help on the nose, then climb to Will     | (0.8, 1.9) → (-2.5, 5.4)                            |
-| C      | (0, -1.1)     | Take over the nose tackle                | (-1, 1.5)                                           |
-| RG     | (1.9, -1.5)   | Block the right tackle of the defense    | (0.9, 1.9)                                          |
-| RT     | (3.9, -1.7)   | Help the right guard, then climb to Mike | (-0.5, 2.1) → (-3.4, 5.6)                           |
-| Y      | (5.8, -1.7)   | Block the right end                      | (1, 2.1)                                            |
-| QB     | (0, -3)       | Hand off, then fake a pass               | (0.8, -1.8) → (-2, -3)                              |
-| FB     | (0, -5.2)     | Lead through and block Sam               | (2, 3.2) → (4.6, 6.2) → (6, 9.1)                    |
-| RB     | (0, -7.6)     | Run at the right guard, then one cut     | (1.2, 2.6) → (1.6, 6.1) → (1.4, 10.6) → (1.4, 15.6) |
-| X      | (-16.5, -1.7) | Block the left cornerback                | (0, 7)                                              |
-| Z      | (16.5, -2.9)  | Block the right cornerback               | (0, 8.2)                                            |
+| Player | Start (x, y)  | Job                                                        | Path offsets (dx, dy)                              |
+| ------ | ------------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| LT     | (-3.9, -1.7)  | Block the left end                                         | (-1.1, 2.1)                                        |
+| LG     | (-1.95, -1.5) | Help on the left tackle of the defense, then climb to Will | (-0.15, 1.7) → (-1.05, 4.9)                        |
+| C      | (0, -1.1)     | Take over the left tackle                                  | (-1, 1.5)                                          |
+| RG     | (1.95, -1.5)  | Block the right tackle of the defense                      | (0.95, 1.9)                                        |
+| RT     | (3.9, -1.7)   | Help the right guard, then climb to Mike                   | (0.5, 1.9) → (0, 5.2)                              |
+| Y      | (5.85, -1.7)  | Block the right end                                        | (1, 2.1)                                           |
+| QB     | (0, -3)       | Hand off, then fake a pass                                 | (0.8, -1.8) → (-2, -3)                             |
+| RB     | (0, -7.4)     | Run at the right guard, then one cut                       | (0.9, 2.4) → (0.95, 5.9) → (1, 10.4) → (0.8, 15.4) |
+| X      | (-16.5, -1.7) | Block the left cornerback                                  | (0, 7)                                             |
+| H      | (-10, -2.9)   | Block the slot corner                                      | (0, 5.9)                                           |
+| Z      | (16.5, -2.9)  | Block the right cornerback                                 | (0, 8.2)                                           |
 
 ### Outside zone (`outside-zone`)
 
@@ -54,19 +55,19 @@ A tag such as [Zone] points to the source list at the end. Text with no tag is *
 - **Defense stops it by:** The end stays wide to set the edge, linemen keep their gaps, and pursuit closes the cutback.
 - **Ball carrier:** RB. **Not blocked:** FS, SS.
 
-| Player | Start (x, y)  | Job                                       | Path offsets (dx, dy)                          |
-| ------ | ------------- | ----------------------------------------- | ---------------------------------------------- |
-| LT     | (-3.9, -1.7)  | Skip the end and cut off Will             | (1.4, 1.7) → (-0.6, 5.6)                       |
-| LG     | (-1.9, -1.5)  | Climb to Mike                             | (1.9, 1.5) → (2.5, 5.4)                        |
-| C      | (0, -1.1)     | Reach the nose tackle's far shoulder      | (-1, 1.5)                                      |
-| RG     | (1.9, -1.5)   | Reach the defensive tackle                | (1.1, 0.9) → (0.9, 1.9)                        |
-| RT     | (3.9, -1.7)   | Step wide, then climb to Sam              | (1.5, 1.1) → (2.1, 5.6)                        |
-| Y      | (5.8, -1.7)   | Reach the right end                       | (1, 2.1)                                       |
-| QB     | (0, -3)       | Reach the ball back, then fake a pass     | (0.8, -1.8) → (-2, -3)                         |
-| FB     | (0, -5.2)     | Lead outside and block the first free man | (4, 2.2) → (8.5, 5.2) → (9, 11.2)              |
-| RB     | (0, -7.6)     | Aim outside the right end, then cut up    | (3, 1.6) → (6, 4.6) → (7.2, 8.6) → (7.4, 15.6) |
-| X      | (-16.5, -1.7) | Block the left cornerback                 | (0, 7)                                         |
-| Z      | (16.5, -2.9)  | Block the right cornerback                | (0, 8.2)                                       |
+| Player | Start (x, y)  | Job                                    | Path offsets (dx, dy)                           |
+| ------ | ------------- | -------------------------------------- | ----------------------------------------------- |
+| LT     | (-3.9, -1.7)  | Cut off the left end                   | (-0.5, 2)                                       |
+| LG     | (-1.95, -1.5) | Climb to Will                          | (1.05, 1.2) → (0.35, 4.9)                       |
+| C      | (0, -1.1)     | Reach the left tackle of the defense   | (-0.4, 1.5)                                     |
+| RG     | (1.95, -1.5)  | Reach the right tackle of the defense  | (1.05, 0.9) → (1.55, 1.9)                       |
+| RT     | (3.9, -1.7)   | Step wide, then climb to Mike          | (1.3, 1.1) → (0.7, 5.1)                         |
+| Y      | (5.85, -1.7)  | Reach the right end                    | (1.35, 1) → (2.05, 2)                           |
+| QB     | (0, -3)       | Reach the ball back, then fake a pass  | (0.8, -1.8) → (-2, -3)                          |
+| RB     | (0, -7.4)     | Aim outside the right end, then cut up | (3, 1.4) → (9.4, 4.6) → (10, 8.8) → (9.6, 15.4) |
+| X      | (-16.5, -1.7) | Block the left cornerback              | (0, 7)                                          |
+| H      | (-10, -2.9)   | Block the slot corner                  | (0, 5.9)                                        |
+| Z      | (16.5, -2.9)  | Block the right cornerback             | (0, 8.2)                                        |
 
 ### Power (`power`)
 

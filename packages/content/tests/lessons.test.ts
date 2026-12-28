@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS, ROUTES, TOPICS, formationById, sourceById } from "../src";
+import { FORMATIONS, LESSONS, ROUTES, TOPICS, formationById, sourceById } from "../src";
 
 it("never changes a published id", () => {
   expect(
@@ -39,4 +39,25 @@ describe.each(LESSONS.map((l) => [`${l.topic}/${l.id}`, l] as const))("%s", (_, 
       expect(times).toEqual([...times].sort((a, b) => a - b));
     }
   });
+});
+
+/* A new fan meets these names here first, whatever page he starts on. */
+const PAGES: [string, string[]][] = [
+  ...LESSONS.map((l): [string, string[]] => [
+    `${l.topic}/${l.id}`,
+    [...l.versions.flatMap((v) => [v.name, v.text]), l.sum, ...l.facts.map((f) => f.text)],
+  ]),
+  ...FORMATIONS.map((f): [string, string[]] => [
+    `formations/${f.id}`,
+    [f.sum, f.spot, f.when, f.why, f.risk, f.answer ?? ""],
+  ]),
+];
+it.each(PAGES)("%s says who Mike, Will, Sam, and the slot corner are", (_, texts) => {
+  const text = texts.join(" ").replaceAll("Mike Zimmer", "");
+  for (const name of ["Mike", "Will", "Sam"]) {
+    const first = text.search(new RegExp(`\\b${name}\\b`));
+    if (first >= 0) expect(text.slice(0, first), name).toMatch(/linebackers? \([^)]*$/);
+  }
+  expect(text.replaceAll("slot corner (nickel back)", "")).not.toMatch(/nickel back/);
+  if (text.includes("slot corner")) expect(text).toMatch(/^((?!slot corner).)*slot corner \(nickel back\)/s);
 });

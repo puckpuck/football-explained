@@ -238,7 +238,7 @@ const LIST: Entry[] = [
         denied: { to: "x", at: 2.8, result: "broken up" },
       }),
       weak("cover-1", {
-        text: "Receivers who cross make defenders run through traffic. H gets away from the nickel back.",
+        text: "Receivers who cross make defenders run through traffic. H gets away from the slot corner (nickel back).",
         paths: {
           offense: conceptPaths.mesh,
           defense: {
@@ -481,7 +481,7 @@ const LIST: Entry[] = [
       version("cover-1", {
         id: "free",
         name: "Nobody blocks him",
-        text: "The line expected four rushers, so two linemen block the same tackle. Will runs through the open gap. The back has left to catch a pass, so nobody stops him.",
+        text: "The line expected four rushers, so two linemen block the same tackle. The weakside linebacker (Will) runs through the open gap. The back has left to catch a pass, so nobody stops him.",
         paths: {
           offense: {
             ...conceptPaths["curl-flat"],
@@ -570,7 +570,7 @@ const LIST: Entry[] = [
       version("cover-3", {
         id: "weak",
         name: "Where it is weak",
-        text: "The nickel back rushed, so the flat behind him is empty. Throw it to H.",
+        text: "The slot corner (nickel back) rushed, so the flat behind him is empty. Throw it to H.",
         zones: false,
         paths: {
           offense: {
@@ -619,7 +619,7 @@ const LIST: Entry[] = [
       version("mug", {
         id: "pressure",
         name: "Four rush, but which four?",
-        text: "Six defenders stand at the line. Will rushes, while Mike and the right end drop back. The defense still has seven in coverage.",
+        text: "Six defenders stand at the line. The weakside linebacker (Will) rushes, while the middle linebacker (Mike) and the right end drop back. The defense still has seven in coverage.",
         zones: false,
         paths: {
           offense: conceptPaths["curl-flat"],

@@ -136,8 +136,8 @@ const LIST: Role[] = [
   role("cornerback", "Cornerback", "Covers the outside receivers.", "cornerback"),
   role(
     "nickel-back",
-    "Nickel back",
-    "The fifth defensive back, also called the slot corner. He covers the slot, blitzes, and tackles.",
+    "Slot corner (nickel back)",
+    "The fifth defensive back. He covers the slot, blitzes, and tackles.",
     "slot-corner",
   ),
   role("extra-defensive-back", "Extra defensive back", "Added to cover another receiver.", "slot-corner"),

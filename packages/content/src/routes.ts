@@ -193,7 +193,9 @@ const routeLessons: Lesson[] = ROUTE_LIST.map((r) => ({
     {
       id: "route",
       name: `Number ${r.number} on the route tree`,
-      text: r.shown ?? "The slot receiver runs it here. The nickel back follows him, a step behind.",
+      text:
+        r.shown ??
+        "The slot receiver runs it here. The slot corner (nickel back) follows him, a step behind.",
       offense: TREE_FORMATION,
       defense: "cover-1",
       type: "pass",
@@ -285,14 +287,14 @@ const CONCEPT_LIST: Concept[] = [
     cases: [
       {
         id: "flat-covered",
-        name: "The nickel back runs to the flat",
+        name: "The slot corner (nickel back) runs to the flat",
         text: "The slant is open behind him. Throw it to X.",
         defense: { nb: [[-16.4, 3.4]] },
         ball: [{ to: "x", at: 1.6 }],
       },
       {
         id: "slant-covered",
-        name: "The nickel back stays inside",
+        name: "The slot corner stays inside",
         text: "He is in the way of the slant. Throw the flat to H.",
         defense: { nb: [[-11.6, 6.6]] },
         ball: [{ to: "h", at: 1.6 }],
@@ -390,14 +392,14 @@ const CONCEPT_LIST: Concept[] = [
     cases: [
       {
         id: "flat-covered",
-        name: "The nickel back runs to the flat",
+        name: "The slot corner (nickel back) runs to the flat",
         text: "The curl is open behind him. Throw it to X.",
         defense: { nb: [[-16.2, 4.4]] },
         ball: [{ to: "x", at: 2.7 }],
       },
       {
         id: "curl-covered",
-        name: "The nickel back drops back",
+        name: "The slot corner drops back",
         text: "He is under the curl. Throw the flat to H.",
         defense: { nb: [[-14, 8.8]] },
         ball: [{ to: "h", at: 1.9 }],
@@ -498,7 +500,7 @@ const CONCEPT_LIST: Concept[] = [
     cases: [
       {
         id: "nickel-back-stuck",
-        name: "The nickel back gets stuck",
+        name: "The slot corner (nickel back) gets stuck",
         text: "He has to run around the other pair. Throw it to H.",
         defense: {
           nb: [

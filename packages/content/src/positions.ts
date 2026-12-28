@@ -274,7 +274,7 @@ export const POSITIONS: Position[] = [
     watch:
       "X is usually alone on one side. In this diagram, the slot receiver is on his side. Z is often the one who moves before the snap, which is called motion. The slot receiver is inside, a step off the line.",
     works:
-      "Receivers run routes together that cross or stretch the defense. The slot receiver has more room on both sides, and faces a slot corner, a safety, or a linebacker.",
+      "Receivers run routes together that cross or stretch the defense. The slot receiver has more room on both sides, and faces a slot corner (nickel back), a safety, or a linebacker.",
     also: "A defender can shove X right away because he is on the line. Z is harder to reach. While the passer is in the pocket, a defender can't start contact more than five yards past the line. The slot receiver is often labeled H or S, but letters vary by team.",
     cites: [...cite("where", "wiki-wide-receiver", "wiki-h-back"), rule("also", "8-4-3")],
   },

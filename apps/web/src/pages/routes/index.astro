@@ -2,6 +2,7 @@
 import "../../styles/explorer.css";
 import "../../styles/positions.css";
 import "../../styles/plays.css";
+import CoverageIntro from "../../components/CoverageIntro.astro";
 import LessonList from "../../components/LessonList.astro";
 import RouteTree from "../../components/RouteTree";
 import Base from "../../layouts/Base.astro";
@@ -50,7 +51,9 @@ const facts = [
         </div>
       </div>
       <aside id="info" aria-label="How passing plays work" tabindex="0">
-        <Facts sum={sum} facts={facts} />
+        <Facts sum={sum} facts={facts}>
+          <CoverageIntro />
+        </Facts>
         <p class="note">
           These are teaching drawings made for this site. The numbers are a common system, and some teams use
           another one.
