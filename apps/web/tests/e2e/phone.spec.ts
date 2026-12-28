@@ -95,7 +95,15 @@ test("a touch near a player selects him", async ({ page }) => {
 });
 
 test("targets are at least 44 pixels, and form fields do not zoom the page", async ({ page }) => {
-  for (const path of ["", "formations/", "offline/", "positions/", "positions/guard/"]) {
+  for (const path of [
+    "",
+    "formations/",
+    "basics/",
+    "basics/scoring/",
+    "offline/",
+    "positions/",
+    "positions/guard/",
+  ]) {
     await open(page, path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
