@@ -12,7 +12,7 @@ test("a player on the start screen opens his page, for the same kind of play", a
   await expect(page.getByRole("button", { name: /On a pass/ })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the run and pass switch changes the picture and the address", async ({ page }) => {
+test("the run and pass switch changes the picture and the address", { tag: "@safari" }, async ({ page }) => {
   await page.goto("positions/guard/");
   await page.waitForLoadState("networkidle");
   const paths = () =>
@@ -49,7 +49,7 @@ test("a formation leads to the position pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nose tackle");
 });
 
-test("position pages fit the screen without errors", async ({ page, isMobile }) => {
+test("position pages fit the screen without errors", { tag: "@safari" }, async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

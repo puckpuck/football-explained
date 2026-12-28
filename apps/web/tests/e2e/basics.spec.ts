@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the drive steps through downs, spots, and score", async ({ page }) => {
+test("the drive steps through downs, spots, and score", { tag: "@safari" }, async ({ page }) => {
   await page.goto("basics/");
   await page.waitForLoadState("networkidle");
   const bug = page.locator(".bug");
@@ -36,16 +36,29 @@ test("a lesson shows its pictures", async ({ page, isMobile }) => {
   }
 });
 
-test("computer screens don't scroll, and nothing is wider than the screen", async ({ page, isMobile }) => {
-  const paths = ["", "field/", "downs/", "scoring/", "fourth-down/", "possession/", "kickoffs/", "quarters/"];
-  for (const path of paths) {
-    await page.goto(`basics/${path}`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
-    if (isMobile) continue;
-    const box = (await page.locator(".screen").boundingBox())!;
-    expect(box.y + box.height, path).toBeLessThanOrEqual(801);
-  }
-});
+test(
+  "computer screens don't scroll, and nothing is wider than the screen",
+  { tag: "@safari" },
+  async ({ page, isMobile }) => {
+    const paths = [
+      "",
+      "field/",
+      "downs/",
+      "scoring/",
+      "fourth-down/",
+      "possession/",
+      "kickoffs/",
+      "quarters/",
+    ];
+    for (const path of paths) {
+      await page.goto(`basics/${path}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+      if (isMobile) continue;
+      const box = (await page.locator(".screen").boundingBox())!;
+      expect(box.y + box.height, path).toBeLessThanOrEqual(801);
+    }
+  },
+);
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });

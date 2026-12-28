@@ -9,7 +9,7 @@ test("a route on the tree opens its page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Slant");
 });
 
-test("a play runs, stops at the end, and can start again", async ({ page }) => {
+test("a play runs, stops at the end, and can start again", { tag: "@safari" }, async ({ page }) => {
   await page.goto("routes/slant-flat/");
   await page.waitForLoadState("networkidle");
   const slider = page.getByRole("slider", { name: "Moment of the play" });
@@ -43,28 +43,32 @@ test("readers who ask for less motion see the end of the play at once", async ({
   await expect(page.getByRole("button", { name: "Play again" })).toBeVisible({ timeout: 500 });
 });
 
-test("play pages and start screens fit the screen without errors", async ({ page, isMobile }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  for (const path of [
-    "routes/",
-    "routes/flood/",
-    "positions/",
-    "coverages/",
-    "coverages/cover-3/",
-    "run-game/",
-    "run-game/read-option/",
-  ]) {
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
-    if (isMobile) continue;
-    const { y, height } = (await page.locator(".screen").boundingBox())!;
-    expect(y + height, path).toBeLessThanOrEqual(801);
-  }
-  expect(errors).toEqual([]);
-});
+test(
+  "play pages and start screens fit the screen without errors",
+  { tag: "@safari" },
+  async ({ page, isMobile }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    for (const path of [
+      "routes/",
+      "routes/flood/",
+      "positions/",
+      "coverages/",
+      "coverages/cover-3/",
+      "run-game/",
+      "run-game/read-option/",
+    ]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path).toBe(true);
+      if (isMobile) continue;
+      const { y, height } = (await page.locator(".screen").boundingBox())!;
+      expect(y + height, path).toBeLessThanOrEqual(801);
+    }
+    expect(errors).toEqual([]);
+  },
+);
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
@@ -76,7 +80,7 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("a player in a play opens the same popup as in Formations", async ({ page }) => {
+test("a player in a play opens the same popup as in Formations", { tag: "@safari" }, async ({ page }) => {
   await page.goto("routes/smash/");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Slot receiver" }).click();

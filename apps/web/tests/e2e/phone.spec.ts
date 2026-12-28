@@ -7,17 +7,26 @@ const open = async (page: Page, path: string) => {
   await page.waitForLoadState("networkidle");
 };
 
+/** Playwright has no swipe, and only Chromium can send a real one, so this sends the events of a finger. */
 async function swipe(page: Page, from: [number, number], to: [number, number]) {
-  const client = await page.context().newCDPSession(page);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
-    client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
-  await touch("touchStart", [from]);
-  await touch("touchMove", [[(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]]);
-  await touch("touchMove", [to]);
-  await touch("touchEnd", []);
+  const middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  await page.evaluate(
+    ([from, middle, to]) => {
+      const target = document.elementFromPoint(from[0], from[1])!;
+      const send = (type: string, [clientX, clientY]: number[], down = true) => {
+        const finger = [{ identifier: 1, target, clientX, clientY }];
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        target.dispatchEvent(Object.assign(event, { touches: down ? finger : [], changedTouches: finger }));
+      };
+      send("touchstart", from);
+      send("touchmove", middle);
+      send("touchend", to, false);
+    },
+    [from, middle, to],
+  );
 }
 
-test("the tab bar is the main navigation", async ({ page }) => {
+test("the tab bar is the main navigation", { tag: "@safari" }, async ({ page }) => {
   await open(page, "");
   const bar = page.getByRole("navigation", { name: "Main" });
   await expect(bar.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "true");
@@ -49,7 +58,7 @@ test("the title and arrows stay on screen while the reader scrolls", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("12 personnel");
 });
 
-test("a swipe changes the formation, and a scroll does not", async ({ page }) => {
+test("a swipe changes the formation, and a scroll does not", { tag: "@safari" }, async ({ page }) => {
   await open(page, "formations/11-personnel/");
   const { y, height } = (await page.locator(".field").boundingBox())!;
   const middle = y + height / 2;
@@ -61,7 +70,7 @@ test("a swipe changes the formation, and a scroll does not", async ({ page }) =>
   await expect(page).toHaveURL(/11-personnel\/$/);
 });
 
-test("a player opens a sheet that never covers him", async ({ page }) => {
+test("a player opens a sheet that never covers him", { tag: "@safari" }, async ({ page }) => {
   await open(page, "formations/11-personnel/");
   // The running back is the lowest player on the field.
   await page.evaluate(() => {
@@ -90,47 +99,51 @@ test("a player opens a sheet that never covers him", async ({ page }) => {
   await expect(sheet).toBeHidden();
 });
 
-test("a touch near a player selects him", async ({ page }) => {
+test("a touch near a player selects him", { tag: "@safari" }, async ({ page }) => {
   await open(page, "formations/11-personnel/");
   const marker = (await page.getByRole("button", { name: "Split end (X)" }).boundingBox())!;
   await page.touchscreen.tap(marker.x + marker.width / 2, marker.y + marker.height + 8);
   await expect(page.getByRole("dialog")).toContainText("Split end (X)");
 });
 
-test("targets are at least 44 pixels, and form fields do not zoom the page", async ({ page }) => {
-  for (const path of [
-    "",
-    "formations/",
-    "offline/",
-    "basics/",
-    "basics/scoring/",
-    "clock/",
-    "clock/kneel-down/",
-    "positions/",
-    "positions/guard/",
-    "routes/",
-    "routes/flood/",
-    "coverages/cover-3/",
-    "run-game/",
-  ]) {
-    await open(page, path);
-    const small = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
-        // Links inside a sentence are as tall as the text.
-        // Players on the field are smaller, so a touch picks the nearest one.
-        .filter((e) => e.checkVisibility() && !e.closest("p.note, .field svg"))
-        .filter((e) => {
-          const { width, height } = e.getBoundingClientRect();
-          const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;
-          // A defined word is part of a sentence, but it gets extra height.
-          if (e.matches(".term")) return height < 36;
-          return width < 43.5 || height < 43.5 || zooms;
-        })
-        .map((e) => e.outerHTML.slice(0, 80)),
-    );
-    expect(small, path).toEqual([]);
-  }
-});
+test(
+  "targets are at least 44 pixels, and form fields do not zoom the page",
+  { tag: "@safari" },
+  async ({ page }) => {
+    for (const path of [
+      "",
+      "formations/",
+      "offline/",
+      "basics/",
+      "basics/scoring/",
+      "clock/",
+      "clock/kneel-down/",
+      "positions/",
+      "positions/guard/",
+      "routes/",
+      "routes/flood/",
+      "coverages/cover-3/",
+      "run-game/",
+    ]) {
+      await open(page, path);
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("a, button, select, input")]
+          // Links inside a sentence are as tall as the text.
+          // Players on the field are smaller, so a touch picks the nearest one.
+          .filter((e) => e.checkVisibility() && !e.closest("p.note, .field svg"))
+          .filter((e) => {
+            const { width, height } = e.getBoundingClientRect();
+            const zooms = e.matches("select, input") && parseFloat(getComputedStyle(e).fontSize) < 16;
+            // A defined word is part of a sentence, but it gets extra height.
+            if (e.matches(".term")) return height < 36;
+            return width < 43.5 || height < 43.5 || zooms;
+          })
+          .map((e) => e.outerHTML.slice(0, 80)),
+      );
+      expect(small, path).toEqual([]);
+    }
+  },
+);
 
 test("visited pages open without a connection", async ({ page, context }) => {
   await open(page, "formations/cover-3/");
@@ -184,7 +197,7 @@ test("long names fit in the title bar on a small phone", async ({ page }) => {
   }
 });
 
-test("a swipe and a near touch work on the position pages", async ({ page }) => {
+test("a swipe and a near touch work on the position pages", { tag: "@safari" }, async ({ page }) => {
   await open(page, "positions/quarterback/");
   const { y, height } = (await page.locator(".field").boundingBox())!;
   await swipe(page, [300, y + height / 2], [120, y + height / 2]);

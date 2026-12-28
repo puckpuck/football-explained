@@ -92,6 +92,14 @@ select {
   padding: 0.4rem 0.8rem;
   cursor: pointer;
 }
+/* Safari ignores the height of a select that has its own look. The arrow is a drawing in a middle gray. */
+select {
+  appearance: none;
+  padding-right: 2rem;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23808a96' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.7rem;
+}
 button:hover,
 select:hover {
   border-color: var(--border-strong);
