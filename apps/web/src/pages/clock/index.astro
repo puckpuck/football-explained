@@ -1,0 +1,23 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/guide.css";
+import EndgameExplorer from "../../components/EndgameExplorer";
+import GuideTabs from "../../components/GuideTabs.astro";
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="NFL clock management: you make the call | Football Explained"
+  description="Down 3 with 40 seconds left. Choose the throw, the timeout, the spike, or the kick, and see what each one does to the clock."
+>
+  <noscript>
+    <style>
+      .guide .no-js {
+        display: block !important;
+      }
+    </style>
+  </noscript>
+  <EndgameExplorer client:load>
+    <GuideTabs topicId="clock" first="Your call" also={[{ id: "basics", name: "Basics" }]} />
+  </EndgameExplorer>
+</Base>

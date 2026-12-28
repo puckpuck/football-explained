@@ -7,10 +7,12 @@ interface Props {
   topicId: string;
   /** Name of the topic's first page. */
   first: string;
+  /** Topics to lead to at the end of the row. The phone has no room for them in its tab bar. */
+  also?: { id: string; name: string }[];
   /** Id of the guide on screen. Leave it out on the first page. */
   current?: string;
 }
-const { topicId, first, current } = Astro.props;
+const { topicId, first, current, also = [] } = Astro.props;
 const tabs = [
   { name: first, link: viewHref({ kind: "topic", id: topicId }), on: !current },
   ...GUIDES.filter((l) => l.topicId === topicId).map((l) => ({
@@ -18,6 +20,7 @@ const tabs = [
     link: viewHref({ kind: "guide", id: l.id }),
     on: l.id === current,
   })),
+  ...also.map((t) => ({ name: `${t.name} →`, link: viewHref({ kind: "topic", id: t.id }), on: false })),
 ];
 ---
 

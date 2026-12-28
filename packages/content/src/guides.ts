@@ -1,3 +1,6 @@
+import { CLOCK_GUIDES } from "./clockGuides";
+import { OVERTIME } from "./overtime";
+import type { Citation } from "./types";
 import type { FieldFigure } from "./wholeField";
 
 export interface GuideSection {
@@ -19,18 +22,9 @@ export interface Guide {
   tab: string;
   summary: string;
   sections: GuideSection[];
+  /** Sources other than the rulebook. */
+  cites?: Citation[];
 }
-
-/** The overtime rule. Every page that needs it uses this text. */
-export const OVERTIME: GuideSection = {
-  heading: "Overtime",
-  text: [
-    "In the regular season, a tied game gets one extra 10-minute period. Both teams get a chance with the ball, unless the team that kicked off first scores a safety.",
-    "If one team is ahead after both have had a chance, it wins. If they are tied, the next score wins. The game can still end in a tie.",
-    "In the playoffs, teams play 15-minute periods until one wins.",
-  ],
-  rules: ["16-1-3", "16-1-4"],
-};
 
 export const BASICS_GUIDES: Guide[] = [
   {
@@ -425,5 +419,5 @@ export const BASICS_GUIDES: Guide[] = [
   },
 ];
 
-export const GUIDES: Guide[] = [...BASICS_GUIDES];
+export const GUIDES: Guide[] = [...BASICS_GUIDES, ...CLOCK_GUIDES];
 export const guideById: Record<string, Guide> = Object.fromEntries(GUIDES.map((l) => [l.id, l]));

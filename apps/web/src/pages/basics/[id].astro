@@ -16,6 +16,11 @@ const { guide } = Astro.props;
   description={`${guide.summary} NFL rules explained in plain language.`}
 >
   <GuidePage client:load id={guide.id}>
-    <GuideTabs topicId="basics" first="One drive" current={guide.id} />
+    <GuideTabs
+      topicId="basics"
+      first="One drive"
+      also={[{ id: "clock", name: "The clock" }]}
+      current={guide.id}
+    />
   </GuidePage>
 </Base>

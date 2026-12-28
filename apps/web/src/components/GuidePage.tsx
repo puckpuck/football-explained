@@ -11,7 +11,12 @@ export default function GuidePage({ id, children }: { id: string; children?: Rea
   const next = pages[pages.findIndex((l) => l.id === id) + 1];
   const figures = sections.flatMap((s, i) => (s.figure ? [i] : []));
   const [shown, setShown] = useState(figures[0]);
-  const rules = sections.flatMap((s) => s.rules ?? []);
+  const cites = [
+    ...sections.flatMap((s) =>
+      (s.rules ?? []).map((rule) => ({ field: "sections", source: "rulebook", rule })),
+    ),
+    ...(guideById[id].cites ?? []),
+  ];
   return (
     <div className="screen guide">
       <div className="bar">{children}</div>
@@ -60,7 +65,7 @@ export default function GuidePage({ id, children }: { id: string; children?: Rea
               )}
             </section>
           ))}
-          <Cites cites={rules.map((rule) => ({ field: "sections", source: "rulebook", rule }))} />
+          <Cites cites={cites} />
           <a
             className="onward"
             href={viewHref(next ? { kind: "guide", id: next.id } : { kind: "topic", id: topicId })}

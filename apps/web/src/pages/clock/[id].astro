@@ -1,0 +1,26 @@
+---
+import "../../styles/explorer.css";
+import "../../styles/guide.css";
+import { CLOCK_GUIDES } from "@football/content";
+import GuidePage from "../../components/GuidePage";
+import GuideTabs from "../../components/GuideTabs.astro";
+import Base from "../../layouts/Base.astro";
+
+export const getStaticPaths = () =>
+  CLOCK_GUIDES.map((guide) => ({ params: { id: guide.id }, props: { guide } }));
+const { guide } = Astro.props;
+---
+
+<Base
+  title={`${guide.name} | Football Explained`}
+  description={`${guide.summary} NFL rules explained in plain language.`}
+>
+  <GuidePage client:load id={guide.id}>
+    <GuideTabs
+      topicId="clock"
+      first="Your call"
+      also={[{ id: "basics", name: "Basics" }]}
+      current={guide.id}
+    />
+  </GuidePage>
+</Base>

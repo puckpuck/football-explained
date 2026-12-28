@@ -7,6 +7,51 @@ export interface Term {
 
 export const TERMS: Term[] = [
   {
+    id: "play-clock",
+    term: "Play clock",
+    meaning: "The countdown to the next snap.",
+  },
+  {
+    id: "spike",
+    term: "Spike",
+    meaning: "Throwing the ball into the ground right after the snap to stop the clock. It costs a down.",
+  },
+  {
+    id: "kneel-down",
+    term: "Kneel-down",
+    meaning: "Ending a play at once, by dropping to a knee, to let the clock run.",
+  },
+  {
+    id: "victory-formation",
+    term: "Victory formation",
+    meaning: "The tight group that a team uses to kneel safely.",
+  },
+  {
+    id: "runoff",
+    term: "Runoff",
+    meaning: "Time that officials take off the clock as a penalty.",
+  },
+  {
+    id: "untimed-down",
+    term: "Untimed down",
+    meaning: "A play that is run with no time on the clock.",
+  },
+  {
+    id: "challenge",
+    term: "Challenge",
+    meaning: "A coach's request for a video review.",
+  },
+  {
+    id: "hurry-up",
+    term: "Hurry-up",
+    meaning: "Running plays without a huddle to save time.",
+  },
+  {
+    id: "field-goal-range",
+    term: "Field goal range",
+    meaning: "How far from the goal a team's kicker can be trusted.",
+  },
+  {
     id: "snap",
     term: "Snap",
     meaning: "The quick backward pass from the center that starts a play.",
