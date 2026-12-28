@@ -1,5 +1,5 @@
 import { ROUTES, TREE_FORMATION, TREE_PLAYER, formationById } from "@football/content";
-import { PLAY_VIEW, buildScene, pathArrow } from "@football/field";
+import { PATH_COLOR, PLAY_VIEW, buildScene, pathArrow } from "@football/field";
 import { viewHref } from "../lib/url";
 import { ArrowHeads, Shapes } from "./Shapes";
 
@@ -52,7 +52,7 @@ export default function RouteTree() {
                 stroke="transparent"
                 strokeWidth={2.2}
               />
-              <Shapes shapes={pathArrow(points, true)} />
+              <Shapes shapes={pathArrow(points, PATH_COLOR.offense, true)} />
               <text
                 x={LABELS[r.id][0]}
                 y={-LABELS[r.id][1]}

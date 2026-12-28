@@ -6,24 +6,35 @@ import { viewHref } from "../lib/url";
 const HOME = "M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.5a.5.5 0 0 1-.5-.5z";
 const TERMS =
   "M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 21H19M9 7.5h6";
+const LEARN = "M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11";
 const ICONS: Record<string, string> = {
-  basics: "M3 6h18v12H3zM12 6v12M7 6v12M17 6v12",
   formations:
     "M4 5l5 5M9 5l-5 5M15 14l5 5M20 14l-5 5M17.5 4.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6M6.5 13.5a3 3 0 1 0 0 6 3 3 0 1 0 0-6",
-  positions: "M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M5 20c0-4 3-6 7-6s7 2 7 6",
+  penalties: "M6 21V4M6 4c5-3 7 3 13 0v9c-6 3-8-3-13 0",
 };
 const path = Astro.url.pathname.replace(/\/?$/, "/");
-const home = viewHref({ kind: "home" });
-const topics = TOPICS.filter((t) => t.live && t.tab).map((t) => {
-  const link = viewHref({ kind: "topic", id: t.id });
-  return { name: t.short, link, icon: ICONS[t.id], current: path.startsWith(link) };
-});
-const terms = viewHref({ kind: "terms" });
+const link = (kind: "home" | "learn" | "terms" | "stats") => viewHref({ kind });
+const topicLink = (id: string) => viewHref({ kind: "topic", id });
+const live = TOPICS.filter((t) => t.live);
 const tabs = [
-  // The other topics start from Home, so its tab stays marked there.
-  { name: "Home", link: home, icon: HOME, current: path !== terms && !topics.some((t) => t.current) },
-  ...topics,
-  { name: "Terms", link: terms, icon: TERMS, current: path === terms },
+  { name: "Home", link: link("home"), icon: HOME, current: path === link("home") },
+  {
+    name: "Learn",
+    link: link("learn"),
+    icon: LEARN,
+    // The topics without a tab start from here.
+    current: path === link("learn") || live.some((t) => !t.tab && path.startsWith(topicLink(t.id))),
+  },
+  ...live
+    .filter((t) => t.tab)
+    .map((t) => ({
+      name: t.short,
+      link: topicLink(t.id),
+      icon: ICONS[t.id],
+      // The numbers and sources belong to Formations.
+      current: path.startsWith(topicLink(t.id)) || (t.id === "formations" && path === link("stats")),
+    })),
+  { name: "Terms", link: link("terms"), icon: TERMS, current: path === link("terms") },
 ];
 ---
 

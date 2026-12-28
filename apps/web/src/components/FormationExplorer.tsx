@@ -288,9 +288,9 @@ export default function FormationExplorer({
           ))}
         </nav>
         <div className="more">
-          <a href="#stats">Stats</a>
+          <a href={`${viewHref({ kind: "stats" })}#stats`}>Stats</a>
           <a href={viewHref({ kind: "terms" })}>Terms</a>
-          <a href="#sources">Sources</a>
+          <a href={`${viewHref({ kind: "stats" })}#sources`}>Sources</a>
         </div>
       </div>
       <div
@@ -374,7 +374,7 @@ export default function FormationExplorer({
           <Legend formation={formation} />
           <p id="hint">
             {[formation, opponent].some((f) => f?.zones || f?.man) &&
-              "Shaded areas are zones, and dashed white lines are man coverage. White arrows lead to zones, and yellow arrows are pass rushers. "}
+              "Shaded areas are zones, and dashed white lines are man coverage. White arrows lead to zones, and orange arrows are pass rushers. "}
             {formation.drawing && `${formation.drawing} `}
             <span className="needs-js">
               Select a player to see his job

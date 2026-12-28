@@ -5,7 +5,7 @@ export interface Topic {
   live: boolean;
   /** The name in the menus. Keep it to one word if you can: the header has room for eight topics. */
   short: string;
-  /** True for the three topics with a tab on phones. */
+  /** True for a topic with its own tab on phones: the ones that people look up during a game. */
   tab?: true;
 }
 
@@ -17,7 +17,6 @@ export const TOPICS: Topic[] = [
     short: "Basics",
     summary: "The field, downs, possession, and every way to score.",
     live: true,
-    tab: true,
   },
   {
     id: "positions",
@@ -25,7 +24,6 @@ export const TOPICS: Topic[] = [
     short: "Positions",
     summary: "What each of the 22 players does, and what makes one good at it.",
     live: true,
-    tab: true,
   },
   {
     id: "formations",
@@ -62,6 +60,7 @@ export const TOPICS: Topic[] = [
     short: "Penalties",
     summary: "What each flag means, what it costs, and why it was called.",
     live: true,
+    tab: true,
   },
   {
     id: "clock",

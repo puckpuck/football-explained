@@ -1,5 +1,5 @@
 import type { Play, Teams } from "@football/content";
-import { boldArrow } from "./scene";
+import { PATH_COLOR, isRush, pathLine } from "./scene";
 import type { Shape } from "./shapes";
 
 /** Which players' paths to draw. "all" draws the whole team. */
@@ -10,7 +10,7 @@ export interface PlayPaths {
   defense?: Who;
 }
 
-/** The paths of a play as arrows. `strong` paths are yellow, and `soft` ones are thin and white. */
+/** The paths of a play as arrows. `strong` paths are thicker than `soft` ones. */
 export function playArrows(play: Play, teams: Teams, strong: PlayPaths, soft: PlayPaths = {}): Shape[] {
   const draw = (who: PlayPaths, bold: boolean) =>
     (["offense", "defense"] as const).flatMap((side) =>
@@ -23,13 +23,8 @@ export function playArrows(play: Play, teams: Teams, strong: PlayPaths, soft: Pl
         if (bold && move.length === 1 && Math.hypot(x - p.x, y - p.y) < 1.1) return [];
         const share = Math.min(0.9 / Math.hypot(x - p.x, y - p.y), 0.8);
         const points = [[p.x + (x - p.x) * share, p.y + (y - p.y) * share] as [number, number], ...move];
-        const arrow = boldArrow(points);
-        return bold
-          ? arrow
-          : arrow.map(
-              (s, i) =>
-                (i ? { ...s, stroke: "chalk", strokeWidth: 0.13 } : { ...s, strokeWidth: 0.26 }) as Shape,
-            );
+        const isRusher = play.name === "Pass" && side === "defense" && isRush(move);
+        return pathLine(points, PATH_COLOR[isRusher ? "rush" : side], bold);
       }),
     );
   return [...draw(soft, false), ...draw(strong, true)];

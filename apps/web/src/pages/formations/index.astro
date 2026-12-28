@@ -1,7 +1,6 @@
 ---
 import "../../styles/explorer.css";
 import FormationExplorer from "../../components/FormationExplorer";
-import FormationReference from "../../components/FormationReference.astro";
 import Base from "../../layouts/Base.astro";
 import { formationLinks } from "../../lib/formationLinks";
 ---
@@ -11,5 +10,4 @@ import { formationLinks } from "../../lib/formationLinks";
   description="Interactive diagrams of NFL offensive, defensive, and special teams formations: how to spot them, when teams use them, and why they work."
 >
   <FormationExplorer client:load links={formationLinks} initialId="11-personnel" />
-  <FormationReference />
 </Base>

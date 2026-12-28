@@ -40,7 +40,7 @@ function ShapeView({ shape: s, className }: { shape: Shape; className?: string }
   }
 }
 
-const ARROW_COLORS: Color[] = ["chalk", "pick"];
+const ARROW_COLORS: Color[] = ["chalk", "pick", "rush"];
 
 /** The heads for arrows in the same SVG. Older browsers can't copy the color of the line, so each has its own. */
 export function ArrowHeads() {

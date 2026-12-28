@@ -53,10 +53,6 @@
     font-size: 0.9rem;
   }
 }
-.field.play .p.second:not(.on) .mark {
-  stroke: var(--chalk);
-  stroke-width: 0.3;
-}
 .shown {
   margin-bottom: 0.7rem;
 }

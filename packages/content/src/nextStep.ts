@@ -12,8 +12,12 @@ export function viewName(view: View): string {
   switch (view.kind) {
     case "home":
       return "Home";
+    case "learn":
+      return "Learn";
     case "terms":
       return "Terms";
+    case "stats":
+      return "Stats and sources";
     case "lesson":
       return findLesson(view.topic, view.id)!.name;
     case "position":
